@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 4.0</title>
+<title>Project Redline • 4.0.1</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -526,10 +526,10 @@ nav button:last-child{flex:1.13}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 4.0 • Engine audio</small>
+  <small class="kicker">Version 4.0.1 • Louder idle</small>
   <h2>Hear your build.</h2>
   <p>Try the Coyote, LS7 or 392 HEMI in Engine swaps. Your engine determines the exhaust note, even after a swap.</p>
-  <p>Open Parts → Camshafts to compare four idle sounds. Listen before you buy. The chop fades as you accelerate.</p>
+  <p>Hear the louder exhaust and stronger cam chop with Idle &amp; Rev. Compare four camshafts in Parts. The boost fades as you accelerate.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -2458,12 +2458,17 @@ function soundProfile(v=vehicle()){
 }
 function engineLabel(v){return soundProfile(v).name+' '+(engine(v)==='Flat8'?'V8':engine(v))}
 function camPulse(profile,tier,rpm,load,t){
- const depth=([0,.29,.62,.94,1.12][tier]||0)*profile.lope*Math.max(0,Math.min(1,(1800-rpm)/720))**2*(1-Math.min(1,load))
- if(!depth)return [1,1]
+ // Shared idle envelope for the recording, exhaust and engine harmonics.
+ const x=Math.max(0,Math.min(1,(1800-rpm)/720))
+ const idle=x*x*(3-2*x)*(1-Math.min(1,load))
+ const depth=([0,.29,.62,.94,1.12][tier]||0)*profile.lope*idle
+ const gain=1+idle*(2+.18*tier)
+ if(!depth)return [1,gain,idle]
  const cycle=t*(3.86-.29*tier)*6.283/profile.body
  const phase=cycle+.47*Math.sin(t*6.71)+.17*Math.sin(t*15.8)
  const beat=.67*Math.sin(phase)+.27*Math.sin(phase*2+.65)+.16*Math.cos(phase*.51)
- return [1+depth*(beat*.122+.019*Math.sin(t*41)),Math.max(.14,1+depth*beat*.76)]
+ const chop=Math.max(.1,1+depth*beat*1.24)
+ return [1+depth*(beat*.122+.019*Math.sin(t*41)),gain*chop,idle]
 }
 
 // Scan downsampled windows for a sustained firing frequency and stable level.
@@ -2812,7 +2817,7 @@ function motor(rpm,load,speed=0,slip=false,boost=0,spraying=false,tone=exhaustTo
  const vq=profile.key.startsWith('vq')
  set('resonance',base*(vq?12:deep?4:6),(.024+.048*pressure)*tone.volume*synth*pulse[1],220+rev*(vq?770:410))
  set('block',base,low*(.11+pressure*(.28+rev*.14)),320*profile.body+rev*profile.brightness*(bull?2700:1120)+pressure*(600+tone.cutoff*280))
- set('pipe',base*tone.pitch*(1+.001*Math.sin(now*17)),low*(.17+.25*pressure)*tone.volume,((deep?175:245)+rev*390)*tone.cutoff*profile.body)
+ set('pipe',base*tone.pitch*(1+.001*Math.sin(now*17)),low*(.17+.25*pressure)*tone.volume,((deep?175:245)+rev*390+230*pulse[2])*tone.cutoff*profile.body)
  set('intake',0,.017+pressure*(.06+.12*rev),(310+rev*1550)*profile.brightness)
  set('wind',0,Math.min(.052,(speed/155)**2*.037),1900-speed*4)
  set('jet',0,spraying?.24:0,2600+rev*900+Math.sin(now*39)*150)
