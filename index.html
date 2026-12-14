@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 3.8</title>
+<title>Project Redline • 3.9</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -458,6 +458,44 @@ nav button:last-child{flex:1.13}
 #results .panel .row [data-do=worldOpen]{color:#76f5e8}
 
 
+.mpPage .row{margin-bottom:12px}
+.mpPage #mpAlert{color:#ffca75;max-width:560px;font:700 15px Arial}
+.mpPage small{color:#b2c5dc}
+.mpGrid{display:grid;grid-template-columns:1.52fr 1fr;gap:18px;height:432px}
+.mpHost.panel,.mpRight .panel{padding:20px 24px}
+.mpHost .row{justify-content:space-between;margin:0}
+.mpHost .row b{color:#ffd070;font:900 18px monospace}
+.mpHost .row button{flex:1}
+.mpHost .row .primary{flex:1.5}
+.mpFields{display:grid;grid-template-columns:1fr 1fr;gap:11px 20px}
+.mpFields label{display:flex;flex-direction:column;gap:5px;color:#9eb6d3;text-transform:uppercase;font:900 14px monospace;letter-spacing:1px}
+.mpPage input,.mpPage select{width:100%;height:43px;border:2px solid #3c5069;border-radius:5px;background:#0d1727;color:#f4f8ff;padding:6px 12px;font:800 18px Arial}
+.mpPage select:focus,.mpPage input:focus{outline:2px solid #65eade}
+.mpRight{display:grid;grid-template-rows:1fr 1.1fr;gap:14px}
+.mpRight .row{margin:0}
+.mpRight .mpRank{gap:6px;background:linear-gradient(115deg,#142030 35%,#263954 35%,#172942 52%,#172338 52%);border-left:5px solid var(--tier)}
+.mpRank h2,.mpRank strong{color:var(--tier);font:italic 1000 36px Arial;text-transform:uppercase}
+.mpRank .row{justify-content:space-between}
+.mpRank meter{width:100%;height:16px}
+.mpRank meter::-webkit-meter-optimum-value{background:var(--tier)}
+.mpRank button{font-size:13px;padding:4px 15px}
+.mpJoin p{font:16px/1.3 Arial;color:#bdd0df;margin:0}
+.mpJoin #mpCode{letter-spacing:5px;text-transform:uppercase;height:50px}
+.mpJoin button{width:140px}
+.mpPage .mpCodeTag{font:1000 24px monospace;letter-spacing:5px;color:#75fff1;padding:10px 20px}
+.mpRules{padding:10px 18px;font:900 16px monospace;letter-spacing:1px;background:#132439;color:#a3d6e8;text-transform:uppercase;border-left:4px solid #6de6d8}
+.mpCards{display:flex;gap:14px;height:310px;margin:13px 0}
+.mpCard{flex:1;min-width:0;background:linear-gradient(160deg,#25344e,#101827);border-radius:8px;border:2px solid #374a61;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;font:800 16px Arial}
+.mpCard h3,.mpCard small{max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;margin:0}
+.mpCard h3{font-size:21px}
+.mpCard canvas{width:232px;height:87px}
+.mpCard.myCard{border-color:#68f6ec;background:linear-gradient(150deg,#184150,#101a2c)}
+.mpCard strong{margin-top:6px;color:#ffcb69;text-transform:uppercase}
+.mpCard .mpGreen,.mpStat{color:#64edd9}
+.mpCard.mpOpen{background:#101b2c;border-style:dashed;color:#758da9;text-transform:uppercase}
+.mpPage .mpActions{margin:0}
+.mpActions small{font-size:15px}
+
 </style>
 </head>
 <body>
@@ -470,10 +508,10 @@ nav button:last-child{flex:1.13}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 3.8 • NoHesi</small>
-  <h2>Global leaderboard</h2>
-  <p>Visit Cruise → NoHesi → Leaderboard to view the top 100 and your worldwide rank when online standings are connected.</p>
-  <p>Join to submit new runs automatically. Your local records and Certified Swimmer rewards still work offline.</p>
+  <small class="kicker">Version 3.9 • Multiplayer</small>
+  <h2>Race your friends.</h2>
+  <p>Create a private room for 2–4 drivers. Choose your track and rules, then share the six-character code. Everyone must ready up.</p>
+  <p>Wins pay 2,500 credits. Pick Ranked to climb from Bronze to Elite. Online races keep running when you switch tabs.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -3112,7 +3150,24 @@ async function worldPost(path,body,token){
   const headers={apikey:worldKey,'Content-Type':'application/json'}
   if(token)headers.Authorization='Bearer '+token
   const res=await fetch(worldURL+path,{method:'POST',headers,body:JSON.stringify(body),signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'})
-  if(!res.ok)throw Error(res.status===429?'Too many attempts. Try again later.':res.status===401?'Session expired. Rejoin the board.':path.startsWith('/auth')?'Sign-in failed. Check anonymous access.':res.status===400?'Run rejected or expired.':'Leaderboard unavailable. Check connection and setup.')
+  if(!res.ok){
+   const data=await res.json().catch(()=>null)
+   const code=String(data?.code||data?.error_code||'')
+   const tag='HTTP '+res.status+(/^[a-z0-9_]{3,40}$/i.test(code)?' / '+code:'')
+   const auth=path.startsWith('/auth')
+   if(path.endsWith('/redline_mp')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run multiplayer.sql in Supabase SQL Editor. ('+tag+')')
+   const hint=res.status===429?'Too many attempts. Try again later.':
+    auth?'Sign-in failed. Check anonymous access.':
+    code==='PGRST202'?'Leaderboard function missing or outdated. Run leaderboard.sql in your Supabase project.':
+    code==='42501'?'Database permission denied. Restore the grants in leaderboard.sql.':
+    res.status===404?'Check the project URL, Data API and leaderboard.sql installation.':
+    res.status===403?'Access denied. Check the Data API and function permissions.':
+    res.status===401?(token?'Session expired. Rejoin the board.':'Check the project URL and publishable key.'):
+    res.status===400&&path.endsWith('_finish')?'Run rejected or expired.':
+    res.status>=500?'Check project status and database logs. Retry shortly.':
+    'Check the Supabase Data API and database setup.'
+   throw Error(hint+' ('+tag+')')
+  }
   return res.status===204?null:res.json()
  }catch(e){throw Error(e.name==='AbortError'||e instanceof TypeError?'Connection unavailable. Local play still works.':e.message)}
  finally{clearTimeout(timer)}
@@ -3135,6 +3190,349 @@ async function worldSession(join=false){
 async function worldRPC(name,body={},auth=true){
  return worldPost('/rest/v1/rpc/redline_'+name,body,auth?await worldSession():null)
 }
+// Multiplayer • room snapshots are authoritative. Broadcasts only animate opponents.
+const mpLengths={660:'⅛ mile',1320:'¼ mile',2640:'½ mile',5280:'1 mile'}
+const mpTiers=[[0,'Bronze','#e8a576'],[900,'Silver','#c3d9f3'],[1100,'Gold','#ffcd58'],[1300,'Platinum','#5df4db'],[1500,'Diamond','#73baff'],[1750,'Elite','#ee92fd']]
+const mpRank=n=>mpTiers.filter(x=>n>=x[0]).pop()||mpTiers[0]
+const mpEsc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const mp={room:null,timer:0,busy:false,stats:worldRead(':ranks'),msg:'',sprites:new Map(),gen:0,ping:0,ws:null,live:false,old:null,errors:0}
+function mpSpec(){
+ const v=vehicle()
+ return {name:save.driver.name,id:v.id,hp:power(),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false)}
+}
+function mpCar(s){
+ const v=fresh(Number.isInteger(s.id)&&cars[s.id]?s.id:0)
+ for(const k of s.gear.slice(0,80)){
+  if(typeof k!=='string'||!Object.hasOwn(byId,k))continue
+  const p=byId[k]
+  if(!p.limited||v.id===fastID)v.equipped[p.cat]=k
+ }
+ for(const a of s.art.slice(0,200))if(Array.isArray(a)&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&/^#[0-9a-f]{6}$/i.test(a[2]))v.art.push({x:a[0],y:a[1],color:a[2]})
+ return v
+}
+function mpSelf(room=mp.room){return room.players.find(p=>p.mine)}
+function mpLabel(n){
+ const [,name,c]=mpRank(n)
+ return `<b style="color:${c}">${name} · ${n}</b>`
+}
+function mpSelect(id,title,items,value){
+ return `<label>${title}<select id="mp-${id}">${items.map(([v,t])=>`<option value="${v}" ${v==value?'selected':''}>${t}</option>`).join('')}</select></label>`
+}
+function mpMessage(msg){
+ mp.msg=msg
+ if($('mpAlert'))$('mpAlert').textContent=msg
+}
+function mpHome(){
+ const profile=mp.stats||{rating:1000,wins:0,races:0}
+ const rank=mpRank(profile.rating),next=mpTiers[mpTiers.indexOf(rank)+1]
+ const pairs=xs=>xs.map(x=>[x,x])
+ screenEl.innerHTML=`<div class="page mpPage"><div class="row"><h1>Multiplayer</h1><span id="mpAlert" role="status"></span><small>${mpEsc(cars[vehicle().id].name)} · ${power()} HP</small></div>
+ <div class="mpGrid"><div class="panel mpHost"><div class="row"><h2>Create race</h2><b>WIN +2,500 CR</b></div>
+ <div class="mpFields">
+ ${mpSelect('ranked','Format',[[0,'Casual'],[1,'Ranked']],0)}
+ ${mpSelect('slots','Players',pairs([2,3,4]),4)}
+ ${mpSelect('map','Track',routes.map((name,i)=>[i,name]),0)}
+ ${mpSelect('feet','Distance',Object.entries(mpLengths),1320)}
+ ${mpSelect('roll','Start',[[0,'Standing start'],...[20,30,40,50,60,70,80].map(n=>[n,'Roll · '+n+' MPH'])],0)}
+ ${mpSelect('nos','Nitrous',[[1,'Allowed'],[0,'Disabled']],1)}
+ ${mpSelect('manual','Shifting',[[0,'Unrestricted'],[1,'Manual only']],0)}
+ <label>HP limit<input id="mp-cap" placeholder="Unlimited" type="number" min="0" max="20000"></label></div>
+ <div class="row bottom">${btn('mpShift',autoEnabled(false)?'Auto shifts':'Manual shifts','',gearbox().mode!=='select')}${btn('mpCreate','Create room →','primary')}</div></div>
+ <div class="mpRight"><div class="panel mpRank" style="--tier:${rank[2]}"><small>RANKED  /  ${profile.wins} WINS · ${profile.races} RACES</small>
+ <div class="row"><h2>${rank[1]}</h2><strong>${profile.rating}</strong></div>
+ <meter min="${rank[0]}" max="${next?.[0]||profile.rating}" value="${profile.rating}"></meter>
+ <small>${next?next[0]-profile.rating+' points to '+next[1]:'Top division'} · ${btn('mpProfile','Sync')}</small></div>
+ <div class="panel mpJoin"><h2>Join race</h2><div class="row"><input id="mpCode" maxlength="6" placeholder="ROOM CODE" aria-label="Room code" autocomplete="off">${btn('mpJoin','Join','swimSelected')}</div>
+ <p>Share your nickname, car and race stats with the room. Your anonymous rank stays in this browser.</p></div></div></div></div>`
+ mpMessage(mp.msg)
+ $('mpCode').onkeydown=e=>{if(e.key==='Enter')action('mpJoin')}
+}
+function mpLobby(){
+ const room=mp.room,s=room.settings,me=mpSelf(),end=room.phase==='results'
+ const active=room.players.filter(p=>!p.gone),all=active.length>1&&active.every(p=>p.ready)
+ const order=room.players.slice().sort((a,b)=>(a.place||9)-(b.place||9))
+ const cards=order.map(p=>{
+  const v=mpCar(p.spec),status=p.gone?'Left':p.ready?'Ready':'Waiting'
+  return `<article class="mpCard ${p.mine?'myCard':''}">
+  <small>${end?p.place?'#'+p.place:'DNF':'Lane '+p.lane} ${p.host?'· HOST':''} ${p.mine?'· YOU':''}</small>
+  <h3>${mpEsc(p.spec.name)}</h3>
+  <canvas id="mpCar${p.lane}" width="240" height="90"></canvas>
+  <small>${mpEsc(cars[v.id].name)}</small>
+  <div>${Number(p.spec.hp)} HP · ${s.manual||!p.spec.auto?'Manual':'Auto'}</div>
+  <div>${mpLabel(p.rating)} ${end&&p.delta?(p.delta>0?'+':'')+p.delta:''}</div>
+  ${end?`<div class="mpStat">${p.ms>0?(p.ms/1000).toFixed(3)+' s · '+p.v+' MPH':'Did not finish'}</div><small>${p.ms>0?'Reaction '+p.rt+' ms':''} ${p.place===1?' · +2,500 CR':''}</small>`:''}
+  <strong class="${p.ready?'mpGreen':''}">${status}</strong></article>`
+ }).join('')
+ screenEl.innerHTML=`<div class="page mpPage"><div class="row"><h1>${end?'Results':'Race lobby'}</h1>
+ <span id="mpAlert" role="status"></span><small>${s.ranked?'Ranked':'Casual'} · ${routes[s.map]} · ${mpLengths[s.feet]}</small>
+ ${btn('mpCopy',room.code,'mpCodeTag')}</div>
+ <div class="mpRules">${s.roll?s.roll+' MPH roll':'Standing start'}  /  ${s.nos?'NOS allowed':'No NOS'}  /  ${s.cap?s.cap+' HP limit':'Unlimited HP'}  /  ${s.manual?'Manual only':'Open transmission'}  /  ${active.length} of ${s.slots} players</div>
+ <div class="mpCards">${cards}${end?'':'<article class="mpCard mpOpen">Open lane</article>'.repeat(Math.max(0,s.slots-order.length))}</div>
+ <div class="row mpActions">${btn('mpLeave','Leave')}<small class="push">${end&&me.place===1?'Victory · 2,500 credits':all?'All drivers ready':end?'Ready up for a rematch':'Share the room code with friends'}</small>
+ ${btn('mpReady',me.ready?'Unready':end?'Rematch':'Ready up','swimSelected')}
+ ${me.host?btn('mpStart',end?'Start rematch':'Start race','primary',!all):''}</div></div>`
+ for(const p of order)drawPreview('mpCar'+p.lane,p.mine?vehicle():mpCar(p.spec))
+ mpMessage(mp.msg)
+}
+function mpPage(){if(mp.room)mpLobby();else mpHome()}
+function mpConnect(op,payload){
+ return worldSerial(async()=>{
+  if(!worldReady)throw Error('Supabase is not configured.')
+  await worldSession(['profile','create','join'].includes(op))
+  const start=performance.now()
+  const data=await worldRPC('mp',{op,payload})
+  const now=performance.now()
+  if(data.error)throw Error(data.error)
+  mp.ping=Math.round(now-start)
+  data.localGreen=now-mp.ping/2+(data.green-data.now)
+  return data
+ })
+}
+function mpCredit(data){
+ if(data.profile){
+  mp.stats=data.profile
+  try{localStorage.setItem(worldStore+':ranks',JSON.stringify(mp.stats))}catch{}
+ }
+ for(const id of data.receipts||[]){
+  const saved=worldRead(':receipt:'+id)
+  save.mpWins=Array.isArray(save.mpWins)?save.mpWins:[]
+  if(!saved&&!save.mpWins.includes(id)){
+   if(blocked)continue
+   const cash=save.cash
+   save.cash+=2500;save.mpWins.push(id)
+   try{
+    localStorage.setItem('redline-save',JSON.stringify(save))
+   }catch{save.cash=cash;save.mpWins.pop();mpMessage('Save full. Sync later for payout.');continue}
+   notify('Victory  +2,500 CR')
+  }
+  try{localStorage.setItem(worldStore+':receipt:'+id,'true')}catch{}
+  mpConnect('ack',{receipt:id}).catch(()=>{})
+ }
+}
+function mpClose(){
+ clearTimeout(mp.timer);mp.gen++;mp.busy=false;mp.errors=0;mp.room=null;mpSocketClose()
+ if(mp.old){route=mp.old.route;street=mp.old.street;tournament=mp.old.cup;mp.old=null}
+ mp.msg='';mp.sprites.clear()
+}
+function mpExit(){
+ const room=mp.room
+ if(room)mpConnect('leave',{code:room.code,heat:room.heat}).catch(()=>{})
+ mpClose();page='multiplayer';render()
+}
+function mpSync(){
+ const r=race
+ if(mp.room.phase==='race'&&r?.online){
+  if(r.outcome)return mpRequest(r.outcome.op,r.outcome.body)
+  return mpRequest('sync',mpMotion(r))
+ }
+ return mpRequest('sync')
+}
+async function mpRequest(op,extra={}){
+ if(mp.busy)return
+ clearTimeout(mp.timer);mp.busy=true
+ const gen=mp.gen,prev=mp.room
+ const payload={code:prev?.code,heat:prev?.heat,...extra}
+ if(op!=='sync')mpMessage('Connecting…')
+ try{
+  const data=await mpConnect(op,payload)
+  if(gen!==mp.gen)return
+  mpCredit(data)
+  if(mp.errors||op!=='sync')mpMessage('')
+  mp.errors=0
+  if(op==='profile'){render();return}
+  for(const p of data.players)if(!p.spec)p.spec=prev?.players.find(q=>q.lane===p.lane)?.spec
+  mp.room=data
+  if(data.phase==='race'){
+   if(prev?.heat!==data.heat||page!=='driving')mpLaunch(data)
+   else{
+    const r=race
+    if(r.outcome&&mpSelf(data).ms!==null)r.outcome=null
+    for(const p of data.players)if(!p.mine)mpReceive(p,false)
+    if(r.done)$('signal').textContent='Waiting for results · '+data.players.filter(p=>p.ms!==null).length+'/'+data.players.length
+   }
+  }else{
+   if(page==='driving'){mpSocketClose();page='multiplayer'}
+   if(!prev||prev.phase!==data.phase||JSON.stringify(prev.players)!==JSON.stringify(data.players)||op!=='sync')render()
+  }
+ }catch(e){
+  if(gen!==mp.gen)return
+  mp.errors++
+  mpMessage(e.message)
+  if(page==='driving'&&race?.online){
+   if(e.message.includes('Finish could not'))race.outcome={op:'dnf',body:{}}
+   if(race.done)$('signal').textContent=e.message+' · Retrying'
+   else flash('RECONNECTING')
+  }
+ }finally{
+  if(gen===mp.gen){
+   mp.busy=false
+   if(mp.room)mp.timer=setTimeout(mpSync,mp.errors?2000:mp.room.phase==='race'?(race.outcome?20:race.done?750:mp.live?850:270):1300)
+  }
+ }
+}
+function mpAction(k){
+ if(k==='multiplayer'&&!mp.room){mp.msg='';page='multiplayer';render();return true}
+ if(k==='mpLeave'){mpExit();return true}
+ if(k==='mpCopy'){navigator.clipboard?.writeText(mp.room.code).then(()=>notify('Room code copied')).catch(()=>notify(mp.room.code));return true}
+ if(k==='mpShift'){automatic=!automatic;document.querySelector('[data-do=mpShift]').textContent=autoEnabled(false)?'Auto shifts':'Manual shifts';return true}
+ if(k==='mpReady'||k==='mpStart'){
+  if(mp.busy){mpMessage('Syncing room. Try again.');return true}
+  if(k==='mpReady')mpRequest('ready',{ready:!mpSelf().ready});else mpRequest('start')
+  return true
+ }
+ if(k==='mpProfile'){mpRequest('profile');return true}
+ if(k==='mpCreate'||k==='mpJoin'){
+  const spec=mpSpec()
+  if(k==='mpCreate'){
+   const val=id=>Number($('mp-'+id).value)
+   const settings={map:val('map'),feet:val('feet'),cap:val('cap'),slots:val('slots'),roll:val('roll'),manual:!!val('manual'),nos:!!val('nos'),ranked:!!val('ranked')}
+   if(!Number.isInteger(settings.cap)||settings.cap<0||settings.cap>20000||settings.cap&&spec.hp>settings.cap){mpMessage('Set the limit at or above your HP, or leave it blank.');return true}
+   mpRequest('create',{settings,spec})
+  }else{
+   const code=$('mpCode').value.trim().toUpperCase()
+   if(!/^[A-F0-9]{6}$/.test(code)){mpMessage('Enter the six-character code.');return true}
+   mpRequest('join',{code,spec})
+  }
+  return true
+ }
+ if(mp.room&&page==='driving'&&!['full','gas','brake','up','down','clutch','nos','burn','launch','pause','dismiss'].includes(k))return true
+ if(page==='multiplayer'&&mp.room&&!['full','dismiss'].includes(k)){mpMessage('Leave the room first.');return true}
+ if(page==='multiplayer'&&mp.busy)return true
+ return false
+}
+
+function mpMotion(r){
+ return {d:Math.floor(r.d),v:Math.round(r.speed),fire:r.jet?1:r.pop>0?r.overrunTone?.whistle?3:2:0}
+}
+function mpSocketClose(){
+ clearInterval(mp.heartbeat)
+ const ws=mp.ws;mp.ws=null;mp.live=false
+ if(ws)ws.close()
+}
+function mpSocket(room){
+ mpSocketClose()
+ if(!window.WebSocket)return
+ try{
+  const ws=mp.ws=new WebSocket(worldURL.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(worldKey)+'&vsn=1.0.0')
+  const topic='realtime:redline-'+room.heat
+  let seq=0
+  const send=(event,payload,ch=topic)=>{
+   if(ws===mp.ws&&ws.readyState===1&&ws.bufferedAmount<65536)ws.send(JSON.stringify({topic:ch,event,payload,ref:String(++seq),join_ref:ch===topic?'1':null}))
+  }
+  ws.onopen=()=>{
+   if(mp.ws!==ws){ws.close();return}
+   send('phx_join',{access_token:worldRead(':session')?.access,config:{private:true,broadcast:{self:false,ack:false},presence:{enabled:false},postgres_changes:[]}})
+   mp.heartbeat=setInterval(()=>send('heartbeat',{},'phoenix'),20000)
+  }
+  ws.onmessage=e=>{
+   if(ws!==mp.ws||typeof e.data!=='string'||e.data.length>4096)return
+   try{
+    const m=JSON.parse(e.data)
+    if(m.topic!==topic)return
+    if(m.event==='phx_reply'&&m.ref==='1')mp.live=m.payload.status==='ok'
+    if(m.event==='broadcast'&&m.payload.event==='car')mpReceive(m.payload.payload,true)
+    if(m.event==='phx_error'||m.event==='phx_close')mp.live=false
+   }catch{}
+  }
+  ws.onclose=()=>{if(ws===mp.ws){mp.live=false;clearInterval(mp.heartbeat)}}
+  mp.send=state=>send('broadcast',{type:'broadcast',event:'car',payload:state})
+ }catch{mp.live=false}
+}
+function mpReceive(p,quick){
+ const obj=mp.sprites.get(p.lane),now=performance.now()
+ if(!obj||obj.mine||!Number.isFinite(p.d)||!Number.isFinite(p.v))return
+ if(!quick&&p.ms==null&&now-obj.quick<600)return
+ if(quick)obj.quick=now
+ obj.d=Math.max(0,Math.min(mp.room.settings.feet,p.d))
+ obj.v=Math.max(0,Math.min(650,p.v));obj.fire=p.fire;obj.at=now
+ if(!quick)obj.finished=p.ms!=null
+}
+function mpLaunch(room){
+ if(!mp.old)mp.old={route,street,cup:tournament}
+ const s=room.settings
+ route=s.map;street=route!==0;tournament=false;trial=null;launchCruise=false
+ mp.sprites.clear()
+ for(const p of room.players){
+  const v=p.mine?vehicle():mpCar(p.spec)
+  mp.sprites.set(p.lane,{mine:p.mine,vCar:v,name:String(p.spec.name).slice(0,16),sprite:carSprite(v),d:0,v:s.roll,display:0,fire:0,quick:-999,at:performance.now()})
+ }
+ mp.green=room.localGreen;mp.lastSend=0
+ page='driving';render();mpSocket(room)
+}
+function mpStage(r){
+ const cfg=mp.room.settings
+ r.online=true;r.clock=(performance.now()-mp.green)/1000;r.auto=!cfg.manual&&r.auto
+ r.speed=cfg.roll
+ while(r.gear<r.box.ratios.length&&gearMax(r.gear)<r.speed*1.08)r.gear++
+ r.rpm=Math.max(900,7600*r.speed/gearMax(r.gear))
+ const hud=document.querySelector('.hud')
+ hud.querySelector('button').dataset.do='mpLeave';hud.querySelector('button').textContent='Leave'
+ hud.querySelector('h3').textContent='Grid • '+mp.room.code
+ hud.querySelector('[data-do=pause]').remove()
+ hud.querySelector('h2').textContent=routes[route]+' · '+mpLengths[cfg.feet]
+ if(!cfg.nos){const b=document.querySelector('[data-do=nos]');b.disabled=true;b.firstChild.textContent='No NOS'}
+ if(cfg.roll)document.querySelector('[data-do=launch]').disabled=true
+}
+function mpEnd(r,reason=''){
+ if(r.done)return
+ r.done=true;cancelAnimationFrame(frame);silence()
+ document.querySelector('.controls').inert=true
+ $('staging').hidden=true;$('splitTime').hidden=true
+ $('signal').textContent=reason||'FINISH · '+r.time.toFixed(3)+' s'
+ r.outcome=reason?{op:'dnf',body:{}}:{op:'finish',body:{...mpMotion(r),ms:Math.round(r.time*1000),rt:r.rt??0}}
+ if(!mp.busy){clearTimeout(mp.timer);mpSync()}
+}
+function mpTick(r,t){
+ if(mp.live&&t-mp.lastSend>=100){
+  mp.lastSend=t;mp.send({...mpMotion(r),lane:mpSelf().lane})
+ }
+ if(r.time>=120){mpEnd(r,'TIME LIMIT');return true}
+ if(r.d>=mp.room.settings.feet){paintRace(0,r);mpEnd(r);return true}
+ return false
+}
+function mpDraw(r,g){
+ const now=performance.now(),s=mp.room.settings,all=[...mp.sprites.values()]
+ const {box:b,poly:p}=pens(g),n=all.length,step=104/n,w=[0,105,132,102,88][n]||88
+ let pos=1
+ b(0,98,512,110,'#282e40')
+ b(0,98,512,2,'#98a1b9')
+ for(let i=0;i<n;i++){
+  const y=100+(i+1)*step
+  for(let x=(-r.d*3)%80;x<512;x+=80)b(x,y-2,39,1,i===n-1?'#ffc758':'#81899e')
+ }
+ const cam=155
+ for(const mark of [0,s.feet]){
+  const x=cam+w+(mark-r.d)*1.9
+  if(x>=0&&x<512)for(let i=0;i<26;i++){b(x,100+i*4,8,4,ink);b(x+i%2*4,100+i*4,4,4,snow)}
+ }
+ all.forEach((o,i)=>{
+  const age=Math.max(0,now-o.at)/1000
+  const target=o.d+(o.finished||r.clock<0?0:Math.min(age,.82)*o.v*1.46667)
+  const blend=1-Math.exp(-Math.max(0,now-(o.drawAt??now-80))/55)
+  o.display=o.mine?r.d:Math.min(s.feet,o.display+(target-o.display)*blend)
+  o.drawAt=now
+  if(!o.mine&&o.display>r.d+.5)pos++
+  const gap=o.display-r.d,x=cam+gap*1.7/(1+Math.abs(gap)*.0098)
+  const y=100+step*(i+1)-w*.38-2
+  if(o.mine)b(x,y+w*.38-1,w,2,'#6affed')
+  o.sprite(g,x,y,w,o.mine?r.turn:o.display/7,!save.low,o.mine?r.rearSlip:0)
+  if(o.mine&&(r.jet||r.pop>0)){
+   g.save();g.translate(x,y);g.scale(w/158,w/158);tailFire(g,r,0,0);g.restore()
+  }else if(!o.mine&&o.fire&&!o.finished&&age<1.2){
+   const z=y+w*.31
+   if(o.fire===3)isrFire(g,x+3,z,.4+r.time%1.5)
+   else{p(o.fire===1?'#65cfff':'#ff822d',x+3,z-2,x-18-Math.random()*10,z,x+3,z+2);p('#fffbd8',x,z-1,x-13,z,x,z+1)}
+  }
+  g.font='bold 8px Arial';g.fillStyle=o.mine?'#7cfff1':'#fff';g.textAlign='left'
+  const tx=x>300?x-74:x+w+4,ty=y+w*.38-8
+  b(tx-2,ty-8,73,10,'#080e1de6');g.fillStyle=o.mine?'#7cfff1':'#fff';g.fillText(o.mine?'YOU':o.name,tx,ty,69)
+ })
+ r.position=pos
+ const head=document.querySelector('.hud h3')
+ head.textContent='P'+pos+' / '+n+' · '+(mp.live?'LIVE':'SYNC')+' · '+mp.ping+' ms'
+ r.ai.d=Math.max(0,...all.filter(o=>!o.mine).map(o=>o.display))
+}
+
 function worldStart(r){
  r.chains=[]
  if(!worldJoined)return
@@ -3551,6 +3949,7 @@ function failureSound(engine){
 }
 function breakCar(r,reason){
  if(r.done)return true
+ if(r.online){mpEnd(r,reason==='engine'?'ENGINE BLOWN':'GEARBOX BROKEN');return true}
  const engine=reason==='engine'
  cancelAnimationFrame(frame);silence()
  r.done=true;r.failure=reason;r.elapsed=0;r.nextRound=0
@@ -3956,7 +4355,7 @@ function crateCard(grant){
   <b>View in inventory ›</b></span></button>`
 }
 const rivals=['Rin','Jules','Nova','Kai','Sol']
-const limit=()=>street?2640:1320
+const limit=()=>mp.room?.phase==='race'?mp.room.settings.feet:street?2640:1320
 const gearbox=()=>byId[vehicle().equipped.transmission]||stockBox
 const autoEnabled=cruise=>gearbox().mode==='select'&&(cruise?cruiseAuto:automatic)
 function shiftOption(cruise){
@@ -4055,10 +4454,12 @@ function stage(){
  race.g=$('raceScene').getContext('2d',{alpha:false,willReadFrequently:!!save.low});race.g.imageSmoothingEnabled=false
  race.dash=$('dash').getContext('2d',{willReadFrequently:!!save.low})
  if(cruise)configureCamera(race)
+ if(mp.room?.phase==='race')mpStage(race)
  paintRace(0);race.last=performance.now();frame=requestAnimationFrame(tick)
 }
 function pauseRace(){
  const r=race
+ if(r.online){r.gas=r.brake=r.spray=r.clutch=false;r.nosHeld.clear();return}
  if(r.done)return
  r.paused=!r.paused
  if(r.paused){cancelAnimationFrame(frame);silence();r.nosHeld.clear();r.spray=r.jet=false;r.nosHP=0;document.querySelector('[data-do=nos]').classList.remove('held');r.armed=0;r.clutch=r.gas=r.brake=r.burn=false;$('signal').textContent='PAUSED';document.querySelector('[data-do=pause]').textContent='Resume • P'}
@@ -4082,7 +4483,7 @@ function raceKey(e,down){
  }
  if(race.cruise&&['KeyL','KeyB'].includes(e.code))return
  const k={ControlLeft:'clutch',ControlRight:'clutch',KeyC:'clutch',KeyW:'gas',ArrowUp:'gas',KeyS:'brake',ArrowDown:'brake',KeyE:'up',KeyQ:'down',ShiftLeft:'nos',ShiftRight:'nos',Space:'nos',KeyL:'launch',KeyB:'burn',KeyP:'pause'}[e.code]
- if(e.code==='Enter'&&down&&race.done&&!e.target.matches('button')){action(race.cruise?'freeway':'start');return}
+ if(!race.online&&e.code==='Enter'&&down&&race.done&&!e.target.matches('button')){action(race.cruise?'freeway':'start');return}
  if(!k||race.done||k==='clutch'&&race.box.mode!=='clutch')return
  e.preventDefault();if(e.repeat)return
  if(k==='pause'){if(down)pauseRace();return}
@@ -4093,6 +4494,7 @@ function gearMax(gear){return 52*3.5*4.1/(vehicle().ratios[gear-1]*vehicle().fin
 function drive(k,down,source=k){
  const r=race
  if(r.done||r.paused)return
+ if(r.online&&((k==='nos'&&!mp.room.settings.nos)||(mp.room.settings.roll&&['burn','launch'].includes(k))))return
  if(k==='clutch'&&r.box.mode==='clutch'){
   if(down){r.clutch=true;r.armed=1.25}
   else r.clutch=false
@@ -4169,6 +4571,7 @@ function paintStage(r){
  $('gripRead').textContent=gripText(r)
  $('gripRead').style.color=tooHot?ember:peak?'#69ffd0':gold
  el.querySelector('i').style.left=(r.burnTime*20)+'%'
+ if(r.online&&mp.room.settings.roll){$('phase').textContent='ROLL · '+mp.room.settings.roll+' MPH';$('stageTime').textContent=(-r.clock).toFixed(1)+' s';$('stageHint').textContent='HOLD GAS FOR GREEN';$('gripRead').textContent='';document.querySelector('[data-do=burn]').disabled=true;document.querySelector('[data-do=launch]').disabled=true}
 }
 function curve(rpm){return Math.max(.08,Math.sin(Math.min(7000,rpm)/7000*Math.PI/2)**1.28-Math.max(0,rpm-7000)/6000)}
 function simulate(dt){
@@ -4199,6 +4602,7 @@ function simulate(dt){
   return
  }
  r.time+=dt;r.delay=Math.max(0,r.delay-dt)
+ if(r.online&&r.rt==null&&throttle&&!r.brake)r.rt=Math.round((r.time-dt)*1000)
  let max=gearMax(r.gear)
  if(!r.misshift&&r.auto&&r.gas&&r.rpm>=7100&&!r.slip&&r.speed>max*.9)drive('up',true)
  max=gearMax(r.gear)
@@ -4229,6 +4633,7 @@ function simulate(dt){
  r.d+=(before+r.speed)*.73333*dt;r.turn+=advanceWheel(r.speed,dt)
  if(checkDamage(r,dt,spraySeconds))return
  if(r.cruise){highwayStep(r,dt);return}
+ if(r.online)return
  a.delay-=dt
  if(a.delay<=0){
   a.v+=dt*Math.max(.15,13.9*a.strength/(1+.29*(a.gear-1))-.0003*a.v*a.v)
@@ -4253,11 +4658,14 @@ function tick(t){
  const elapsed=(t-r.last)/1000
  if(elapsed<(save.low?.031:.015)){frame=requestAnimationFrame(tick);return}
  r.last=t
- if(elapsed>1){pauseRace();return}
+ if(r.online&&elapsed>2){mpEnd(r,'CONNECTION INTERRUPTED');return}
+ if(!r.online&&elapsed>1){pauseRace();return}
+ if(r.online&&r.clock<0)r.clock=Math.min(-.00001,(t-mp.green)/1000-elapsed)
  const dt=elapsed,n=Math.ceil(dt*120)
  for(let i=0;i<n;i++){
   simulate(dt/n)
   if(r.done)return
+  if(r.online){if(mpTick(r,t))return;continue}
   if(!r.cruise&&(trial?r.d:Math.max(r.d,r.ai.d))>=limit()){paintRace(dt);finish();return}
  }
  motor(r.rpm,r.gas&&!r.delay&&!r.brake?1:0,r.speed,r.slip,r.boost,r.jet,exhaustTone(),!!r.inside)
@@ -4318,6 +4726,7 @@ function paintRace(dt,r=race){
   const x=-Math.round((r.d*[0,.18,.91,2.88][i])%512)
   g.drawImage(r.layers[i],x,0);g.drawImage(r.layers[i],x+512,0)
  }
+ if(r.online){mpDraw(r,g)}else{
  b(0,161,512,3,'#39394a');b(0,198,512,2,'#ffc264')
  for(let x=(anchor-r.d*3.92)%114-114;x<512;x+=114)b(x,161,55,2,snow)
  speedLines(g,r,fast)
@@ -4342,11 +4751,13 @@ function paintRace(dt,r=race){
   g.globalAlpha=Math.max(0,q.life*.43);d(q.x,q.y,Math.round(3+(1-q.life)*15),'#dae3ef')
  }
  r.smoke=r.smoke.filter(q=>q.life>0).slice(-64);g.restore()
+ }
  if(r.done)return
  const split=$('splitTime')
  split.hidden=r.clock<0
  if(!split.hidden){
-  const gapText=trial?'SOLO':Math.abs(gap)<3?'EVEN':Math.round(Math.abs(gap))+' FT '+(gap>0?'BEHIND':'AHEAD')
+  const gap=r.ai.d-r.d
+  const gapText=r.online?'P'+r.position+' / '+mp.room.players.length:trial?'SOLO':Math.abs(gap)<3?'EVEN':Math.round(Math.abs(gap))+' FT '+(gap>0?'BEHIND':'AHEAD')
   const left=Math.max(0,Math.ceil(limit()-r.d))
   const value=gapText+'   /   '+left+' FT LEFT'
   if(split.textContent!==value)split.textContent=value
@@ -4949,7 +5360,7 @@ const manual=[
  ['Garage',[
   ['1 / 2','Garage / Dealership','Use the arrows to switch cars. In Garage, press G for skins and cockpit gear. In Dealership, press B to browse.'],
   ['3 / 4','Parts / Workshop','Buy and equip upgrades, then tune your gearing. Lower the final drive number if you hit the limiter too early.'],
-  ['5 / 6','Race / Multiplayer','Race opens events and Cruise Mode. Multiplayer opens the release notice.'],
+  ['5 / 6','Race / Multiplayer','Race opens events and Cruise. Multiplayer lets you create or join private rooms with a six-character code.'],
   ['F / Esc','Fullscreen / back','F toggles fullscreen. Esc closes this guide or exits to the garage from most menus. Settings lets you export your save.']
  ]],
  ['Reliability',[
@@ -4968,23 +5379,23 @@ function overlayAction(k){
   returnFocus?.focus({preventScroll:true})
   return true
  }
- if(k!=='help'&&k!=='multiplayer'&&!/^guide[0-5]$/.test(k))return false
+ if(k!=='help'&&!/^guide[0-5]$/.test(k))return false
  if(panel.hidden){
   returnFocus=document.activeElement
   for(const el of main.children)el.inert=el!==panel
   panel.hidden=false
  }
- const soon=k==='multiplayer'
+
  guideTab=k==='help'?0:k.startsWith('guide')?+k.slice(-1):guideTab
  const rows=manual[guideTab][1]
- panel.innerHTML=`<div class="guideBox ${soon?'soon':''}" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
- <div class="row"><h1 id="guideTitle">${soon?'Multiplayer':'How to play'}</h1><button data-do="dismiss" aria-label="Close" class="closeGuide">×</button></div>
- ${soon?`<div class="onlineBadge">${sym('multiplayer')}</div><h2>Coming soon</h2>
- <p>Multiplayer is currently under development and is coming within the next few updates.</p>
- ${btn('dismiss','Got it','primary')}`:`
+ panel.innerHTML=`<div class="guideBox " role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+ <div class="row"><h1 id="guideTitle">How to play</h1><button data-do="dismiss" aria-label="Close" class="closeGuide">×</button></div>
+
+
+
  <div class="guideTabs">${manual.map(([title],i)=>btn('guide'+i,title,i===guideTab?'on':'')).join('')}</div>
  <div class="guideRows">${rows.map(([key,title,body])=>`<div><strong>${key}</strong><div><h3>${title}</h3><p>${body}</p></div></div>`).join('')}</div>
- <small>← → Browse topics　 •　 Esc to close</small>`}
+ <small>← → Browse topics　 •　 Esc to close</small>
  </div>`
  panel.querySelector(soon?'.primary':'.on').focus({preventScroll:true})
  return true
@@ -5568,6 +5979,7 @@ function render(){
  main.classList.toggle('racing',page==='driving')
  $('wallet').innerHTML=sym('wins')+save.wins+' <small>Wins</small>'+rep()+' <small>REP</small>'+sym('cash')+'<span class="accent">'+money(save.cash)+'</span>'
  document.querySelector('nav').innerHTML=sections.map((k,i)=>btn(k,sym(k)+titles[i],(page===k||['career','cruise','world'].includes(page)&&k==='race'||page==='browse'&&k==='dealer'||page==='inventory'&&k==='parts'?'on ':'')+(k==='race'?'primary':''))).join('')
+ if(page==='multiplayer')mpPage()
  if(page==='character')characterPage()
  if(page==='sponsors')sponsorPage()
  if(page==='custom')decorPage()
@@ -5585,6 +5997,7 @@ function render(){
 }
 function action(k){
  unlock();hit()
+ if(mpAction(k))return
  if(overlayAction(k)||sponsorAction(k)||driverAction(k))return
  if(worldAction(k))return
  const v=vehicle()
@@ -5703,6 +6116,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.id==='secretEntry'&&e.code==='Escape'){action('settings');return}
  if(e.target.matches('input,select')&&e.code!=='Escape')return
  if(e.code==='Escape'){
+  if(mp.room){action('mpLeave');return}
   if(page==='driving'&&race.cruise)action(race.done?'cruise':'endCruise')
   else action(page==='browse'?'dealer':'garage')
   return
