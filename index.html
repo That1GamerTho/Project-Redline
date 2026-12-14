@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 4.0.1</title>
+<title>Project Redline • 4.0.3</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -315,6 +315,9 @@ kbd{color:white;font-size:14px;background:#0f1421;border:1px solid #778191;paddi
 .styleTag small{max-width:480px}
 .styleTag h2{color:var(--gold);font-size:22px}
 .styleBody .panel{gap:10px;height:432px}
+.styleBody .panel.fiveToys{gap:7px;padding:12px}
+.styleBody .fiveToys button{min-height:45px;padding:9px 13px;font-size:16px}
+.styleBody .fiveToys p{font-size:15px;margin:3px 0}
 .styleBody button{min-height:52px;justify-content:space-between}
 .styleBody button b{font:700 16px Consolas,monospace;color:var(--gold);text-transform:uppercase}
 .styleBody button.bottom{justify-content:center}
@@ -526,9 +529,9 @@ nav button:last-child{flex:1.13}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 4.0.1 • Louder idle</small>
-  <h2>Hear your build.</h2>
-  <p>Try the Coyote, LS7 or 392 HEMI in Engine swaps. Your engine determines the exhaust note, even after a swap.</p>
+  <small class="kicker">Version 4.0.3 • Dash toys</small>
+  <h2>Bro With The Fro</h2>
+  <p>Find the new bobblehead in Customize → Dash toys for 67,000 coins. Press V in Cruise to see it bounce along.</p>
   <p>Hear the louder exhaust and stronger cam chop with Idle &amp; Rev. Compare four camshafts in Parts. The boost fades as you accelerate.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
@@ -655,6 +658,7 @@ function camArt(tier){
  return `<svg width="128" height="100" viewBox="0 0 128 100" aria-hidden="true"><g transform="rotate(-24 64 50)"><rect x="4" y="44" width="120" height="13" fill="#526379"/><path stroke="#c8dbed" stroke-width="4" d="M5 47H124"/>${Array.from({length:8},(_,i)=>`<g transform="translate(${18+i*13} 50) scale(1 ${i%3===0?1:-1})"><path d="M-5 8V-8L-2 -17H4L6 -9V8Z" fill="#273951" stroke="${color}" stroke-width="2"/><path d="M-2 -13V3" stroke="#dbeaff" stroke-width="3"/></g>`).join('')}<rect x="5" y="37" width="9" height="26" fill="${color}"/></g></svg>`
 }
 
+parts.push({id:'ecu5n',label:'ECU upgrades',cat:'ecu',name:'5N Overclock',price:20000,hp:59,tier:8,evOnly:true})
 const byId=Object.fromEntries(parts.map(p=>[p.id,p]));
 // Nitrous power is transient and is excluded from the garage's base HP.
 const shots=[50,75,100,125,150,175,200,250,300]
@@ -940,6 +944,52 @@ for(const row of vehicleRows.trim().split('\n')){
  cars.push({name,region,model,gen,make,alias,motorType,hp:+hp,weight:+weight,price,design})
 }
 // Keep code-only cars outside the numbered dealership and random opponent pools.
+const evID=-5
+const isEV=(v=vehicle())=>v.id===evID
+const evCosmetics=new Set([...styleCats,'spoiler','tint','height','decal','seat','accessory'])
+const evBox={name:'Dual motor AWD',mode:'electric',factor:1,ratios:[1]}
+const evIndex={id:evID,brand:'Hyundai',region:'AS',keywords:'mrolsenshyundaiioniq5nevdual motorelectricawd'.replace(' ','')}
+finishes.PB='#9dc4ea'
+cars[evID]={name:"Mr. Olsen's Ioniq 5N",model:"Mr. Olsen's Ioniq 5N",make:'Hyundai',region:'AS',gen:'IONIQ 5 N',motorType:'EV',hp:641,weight:4861,price:0,
+ design:{ax:[40,166],radius:16,cBase:10,cTop:39,aTop:113,aBase:157,roof:6,belt:32,type:'H',nose:'a',tail:'t',hue:'PB',rim:15,flags:['four'],inset:5}}
+function claimEV(){
+ const field=$('secretEntry')
+ field.value=''
+ if(save.evClaimed||save.cars.some(isEV)){
+  $('entryStatus').textContent='Already redeemed on this save.';field.focus();return
+ }
+ save.evClaimed=true
+ save.active=save.cars.push(fresh(evID))-1
+ persist();page='garage';render();purchaseSound();notify("Mr. Olsen's Ioniq 5N unlocked")
+}
+function evSound(speed,load,inside){
+ if(bankKey)clearBank()
+ if(!voices.inverter){
+  voice('inverter','sine','Motor','lowpass',4400,.5)
+  voice('rotor','triangle','Motor','lowpass',1650,.6)
+ }
+ const now=audio.currentTime,x=Math.min(1,speed/162),roll=Math.min(1,speed/12)
+ const amps={inverter:roll*(.013+.038*load),rotor:roll*(.025+.066*load),wind:x*x*.052,road:x*.043}
+ for(const [k,v] of Object.entries(voices))v.gain.gain.setTargetAtTime(amps[k]||0,now,.035)
+ cabin.frequency.setTargetAtTime(inside?2100:19500,now,.06)
+ voices.inverter.src.frequency.setTargetAtTime(335+3140*x,now,.026)
+ voices.rotor.src.frequency.setTargetAtTime(83+885*x,now,.026)
+}
+function evPreview(){
+ cancelAnimationFrame(frame);silence();bankStatus('Electric • Dual motor AWD')
+ const start=performance.now()
+ function tick(t){
+  const sec=(t-start)/1000
+  if(sec>=5){silence();musicState();return}
+  motor(0,sec<3?1:0,sec<3?sec*22:(5-sec)*33)
+  frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+}
+
+const evTime=v=>v.equipped.ecu==='ecu5n'?2.7:2.9
+const fitsCar=(p,v)=>isEV(v)?p.evOnly||evCosmetics.has(p.cat):!p.evOnly
+
 const horseID=-4
 const horseIndex={id:horseID,brand:'Ford',region:'NA',keywords:'seansdarkhorsefordmustangdarkhorses65050v8'}
 finishes.DH='#39589c'
@@ -1056,6 +1106,7 @@ function modelBody(v,m){
    if(has('beetle'))frame=[L+4,h+9,...arc(L+4,h+9,35,3,92,3),...arc(92,3,131,2,f,h+4)]
   }
   if(angular)frame=[c,h+1,u-4,y+1,u,y,a,y,a+4,y+1,f,h+2]
+  if(id===evID)frame=[9,34,24,11,32,7,48,6,103,6,118,8,132,15,157,33]
   if(id===181)frame=[22,38,48,23,64,16,76,15,108,15,117,17,142,38]
   if(charger)frame=[23,36,41,26,58,17,72,13,92,12,113,13,122,15,152,36]
   if(id===186)frame=[28,35,58,16,67,14,111,14,118,16,145,35]
@@ -1085,6 +1136,7 @@ function modelBody(v,m){
   if(id===181)pane=[52,36,71,19,108,19,116,21,136,36]
   if(id===40)pane=[49,33,68,22,78,19,98,18,109,20,121,25,137,35,72,34]
   if(id===77)pane=[46,33,69,22,82,20,100,20,112,23,f-9,h-2,73,35]
+  if(id===evID)pane=[29,30,47,10,105,10,119,13,135,22,148,31,80,31]
   p(tint,...pane)
   // Put sky reflections entirely inside the window aperture.
   const glass=surface(208,80),q=pens(glass)
@@ -1137,6 +1189,7 @@ function modelBody(v,m){
  if(has('beetle'))shoulder=[L+1,h+14,...arc(L+1,h+14,L+8,h-1,rear,h-1),rear+12,h,134,h,...arc(134,h,E-33,h-8,E-4,lamp+7)]
  if(truck)shoulder=[L+1,h-1,c-2,h-1,c,h+1,f,h,...noseEdge]
  if(has('hotrod'))shoulder=[L+13,h+6,L+24,h,c,h,f,h,E-20,h+1,E-19,base]
+ if(id===evID)shoulder=[6,34,18,31,40,31,142,33,158,33,183,36,201,41]
  if(id===181)shoulder=[7,35,32,32,51,32,82,38,119,38,154,34,180,35,202,38]
  if(charger)shoulder=[6,29,22,30,48,31,81,35,133,35,156,34,181,35,196,38,202,41]
  if(id===186)shoulder=[6,32,37,31,70,35,126,35,159,33,191,34,202,36]
@@ -1203,7 +1256,10 @@ function modelBody(v,m){
   l(x1+2,bottom+1,x2-4,bottom+1,s(1.11))
   if(!hidden){b(x1+3,h+5,8,2,ink);b(x1+4,h+5,6,1,trim===ink?s(.54):snow)}
  }
- if(sedan){
+ if(id===evID){
+  l(49,32,49,40,s(.64));l(49,40,59,56,s(.64))
+  l(84,33,86,59,s(.64));l(139,34,137,58,s(.68))
+ }else if(sedan){
   const split=Math.round((rear+front)/2)-4
   door(rear+8,split);door(split,end)
  }else door(sideStart,end,has('z')||type==='M')
@@ -1326,6 +1382,7 @@ function modelBody(v,m){
  if(acc===7)for(let j=0;j<4;j++)b(E-6-j*4,54,3,2,'#87faff')
  if(acc===8)for(let j=0;j<2;j++)b(E-34+j*10,38,8,3,ink)
  if(acc===6)for(let j=0;j<3;j++)l(E-15,52+j*3,E,55+j*3,ink)
+ if(id!==evID)
  b(L+1,base-3,t('exhaust')?15:9,3,steel);b(L+1,base-2,6,2,ink)
  const level=wing|| (has('high')?4:has('arch')&&![27,137].includes(id)?3:has('wing')?2:has('duck')||has('whale')?1:0)
  if(level){
@@ -1542,6 +1599,43 @@ function modelBody(v,m){
   l(pillar,h-8,f-23,h-8,ink);b(f-23,h-8,1,7,ink)
  }
  coachwork(g,v,m,R,Y,base,color)
+ if(id===evID){
+  // Ioniq's diagonal C pillar, floating roof and black rear glass.
+  p(ink,7,34,23,11,32,9,20,31)
+  p(color,14,31,34,9,48,10,29,30)
+  p(tint,31,29,48,11,52,11,44,29)
+  l(16,30,34,10,s(1.39));l(29,30,48,11,s(.66))
+  l(30,7,107,6,s(1.34));l(112,7,127,12,s(1.45))
+  if(!wing){p(ink,16,8,39,6,32,10,22,12);b(19,8,11,1,'#ff3546')}
+  l(17,31,141,32,s(.58));l(27,32,138,33,s(1.36))
+  p(ink,134,30,137,25,145,25,150,29,148,31);b(138,26,7,1,steel)
+  if(!t('livery')&&!t('decal')){
+   p(s(.91),56,37,95,47,146,36,98,51)
+   p(s(1.06),58,38,96,50,60,58)
+   l(55,36,99,50,s(.72));l(99,50,145,36,s(1.2));l(61,58,98,50,s(.79))
+   l(84,33,86,59,s(.64));l(139,34,137,58,s(.68))
+   for(const x of [57,92]){b(x,36,9,2,s(.63));b(x+1,36,7,1,s(1.22))}
+  }
+  p(ink,6,32,29,32,25,39,6,39)
+  for(let x=7;x<26;x+=3){b(x,34,2,3,'#e3253a');b(x,34,2,1,'#ff8076')}
+  if(!t('lampkit')){
+   p(s(1.12),180,35,198,39,201,43,186,41)
+   p(ink,179,38,201,39,202,46,188,46)
+   for(let x=187;x<199;x+=6){b(x,40,5,4,snow);b(x+1,41,3,2,'#96c6ed')}
+  }
+  if(!kit){
+   p(ink,5,48,19,51,23,63,21,66,5,65)
+   b(6,62,17,4,ink);b(7,59,13,2,'#fc422f')
+   p(ink,57,59,146,57,149,66,57,66)
+   p('#fa422e',57,62,65,55,69,64,57,64)
+   b(58,64,89,2,'#ed3823');b(71,60,70,1,'#43556d')
+   p(ink,183,47,203,47,202,64,181,66,189,57)
+   p(s(.93),184,47,195,49,188,59);l(184,64,203,62,'#ff4329')
+   b(139,51,6,4,ink);b(140,52,1,2,snow);b(142,52,1,2,snow);b(144,52,2,2,ember)
+   b(183,64,19,2,ink);l(183,64,202,62,'#ff4329')
+  }
+ }
+
  return g.canvas
 }
 
@@ -2025,7 +2119,7 @@ function carSprite(v){
  if(byId[v.equipped.turbo]?.twin)openRear(body.getContext('2d'),v,design)
  const team=(!v.playerPreview&&!save.cars.includes(v))?[]:activeBrands()
  const style=byId[v.equipped.wheels]?.tier??factoryWheel(v.id,m)
- const black=!v.equipped.wheels&&[horseID,13,65,167,180,187].includes(v.id)
+ const black=!v.equipped.wheels&&[evID,horseID,13,65,167,180,187].includes(v.id)
  const white=!!m?.flags.includes('whitewall')&&!v.equipped.wheels
  const finish=byId[v.equipped.rimfinish]?.tier||(!v.equipped.wheels&&m?.series?(m.aero>=2?2:1):0),neon=neonColors[(byId[v.equipped.neon]?.tier||0)-1],lens=lampColors[(byId[v.equipped.lampkit]?.tier||0)-1]||'#c6eeff'
  const key=[style,!!v.equipped.tires,black,white,finish].join('-')
@@ -2216,6 +2310,7 @@ function bullVoice(v=vehicle()){
  return swap?swap.bull:cars[v.id].bull
 }
 function engine(v=vehicle()){
+ if(isEV(v))return 'EV'
  const swap=byId[v.equipped.engine];if(swap?.layout)return swap.layout
  if(!swap&&v.id===167)return 'Flat8'
  if(byId[v.equipped.engine]?.bull)return byId[v.equipped.engine].bull
@@ -2452,11 +2547,12 @@ family('renesis','Renesis','rx8',1.44,0,1.32,[78])
 family('kei','Kei','i3',1.26,.4,1.25,[86,101,102])
 for(const [type,name,clip] of [['I4','Sport',null],['I6','Classic','datsun'],['V6','Sport',null],['V8','Vintage','small'],['Flat8','Flat','flat'],['V10','5.2','hur'],['V12','6.5','avent'],['I3','Micro','i3'],['H4','Boxer',null],['Rotary','12A','rx7'],['H6','Boxer','porsche'],['I5','Turbo','five']])family(type.toLowerCase(),name,clip,1,type==='V8'?1:.5,1)
 function soundProfile(v=vehicle()){
+ if(isEV(v))return {key:'ev',name:'Dual motor',lope:0,body:1,brightness:1}
  const p=byId[v.equipped.engine],type=engine(v)
  const key=p?p.voice||(p.id==='spec_engine'?'k20':null)||['k20','ls','jz','vq37','rot','voodoo','hur','avent'][p.tier-1]:factoryVoice[v.id]||({Gallardo:'gall','Huracán':'hur',Revuelto:'avent',Aventador:'avent',Veneno:'avent'})[cars[v.id].design?.series]
  return voiceTable[key]||voiceTable[type.toLowerCase()]
 }
-function engineLabel(v){return soundProfile(v).name+' '+(engine(v)==='Flat8'?'V8':engine(v))}
+function engineLabel(v){return isEV(v)?'EV AWD':soundProfile(v).name+' '+(engine(v)==='Flat8'?'V8':engine(v))}
 function camPulse(profile,tier,rpm,load,t){
  // Shared idle envelope for the recording, exhaust and engine harmonics.
  const x=Math.max(0,Math.min(1,(1800-rpm)/720))
@@ -2527,6 +2623,7 @@ async function recordedBank(clip,type){
  try{return await task}catch(e){recordedBanks.delete(clip);throw e}
 }
 function listenBuild(v){
+ if(isEV(v))return evPreview()
  cancelAnimationFrame(frame);silence()
  const start=performance.now(),tone=exhaustTone(v)
  if(save.synthOnly||bankKey===soundKey(v))bankStatus(save.synthOnly?'Synth only':bankState)
@@ -2789,6 +2886,8 @@ function motor(rpm,load,speed=0,slip=false,boost=0,spraying=false,tone=exhaustTo
   voice('road','noise','Effects','lowpass',750,.2)
   voice('tire','noise','Effects','bandpass',1600,9)
  }
+ if(isEV(build)){lastType="EV";return evSound(speed,load,inside)}
+ if(voices.inverter&&lastType==="EV")silence()
  const type=bull||engine(build),now=audio.currentTime,profile=soundProfile(build)
  const pulse=camPulse(profile,tier('cam',build),rpm,load,now),signature=type+profile.key
  if(signature!==lastType){voices.block.src.setPeriodicWave(makeWave(type,false,profile));voices.pipe.src.setPeriodicWave(makeWave(type,true,profile));lastType=signature}
@@ -3597,13 +3696,14 @@ const mpEsc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceA
 const mp={room:null,timer:0,busy:false,stats:worldRead(':ranks'),msg:'',sprites:new Map(),gen:0,ping:0,ws:null,live:false,old:null,errors:0}
 function mpSpec(){
  const v=vehicle()
- return {name:save.driver.name,id:v.id===horseID?167:v.id,variant:v.id===horseID?'s650dh':undefined,hp:power(),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false)}
+ return {name:save.driver.name,id:isEV(v)?103:v.id===horseID?167:v.id,variant:isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,hp:power(),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false)}
 }
 function mpCar(s){
- const v=fresh(s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0)
+ const v=fresh(s.id===103&&s.variant==='ioniq5n'?evID:s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0)
  for(const k of s.gear.slice(0,80)){
   if(typeof k!=='string'||!Object.hasOwn(byId,k))continue
   const p=byId[k]
+  if(!fitsCar(p,v))continue
   if(!p.limited||v.id===fastID)v.equipped[p.cat]=k
  }
  for(const a of s.art.slice(0,200))if(Array.isArray(a)&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&/^#[0-9a-f]{6}$/i.test(a[2]))v.art.push({x:a[0],y:a[1],color:a[2]})
@@ -3952,6 +4052,7 @@ function worldFinish(r){
  const d=save.driver,body={nickname:d.name,avatar:[...features.map(([,key])=>d[key]),...d.look,...d.dye],car:vehicle().id,points:r.points,chains:r.chains.slice(),mph:Math.round(r.top),elapsed_ms:Math.round(r.time*1000)}
  // Leaderboard v3.8 only stores a car number. Use the spare high bit
  // of the 0–3 face style field to distinguish this Mustang variant.
+ if(body.car===evID){body.car=103;body.avatar[1]|=8}
  if(body.car===horseID){body.car=167;body.avatar[1]|=8}
  worldSerial(async()=>{
   body.token=await r.worldTicket
@@ -3976,8 +4077,8 @@ function worldRow(x){
  row.className='worldLine'+(x.mine?' myLine':'')
  const tag=document.createElement('strong');tag.textContent='#'+x.place;row.append(tag)
  if(x.place<=3)row.style.setProperty('--medal',['#ffd064','#c6d9ef','#f69862'][x.place-1])
- const pic=document.createElement('canvas');pic.width=pic.height=54;const avatar=x.avatar.slice(),horse=x.car===167&&!!(avatar[1]&8);if(horse)avatar[1]&=7;worldAvatar(pic,avatar);row.append(pic)
- for(const val of [x.nickname,cars[horse?horseID:x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',x.points.toLocaleString()]){
+ const pic=document.createElement('canvas');pic.width=pic.height=54;const avatar=x.avatar.slice(),horse=x.car===167&&!!(avatar[1]&8),ev=x.car===103&&!!(avatar[1]&8);if(horse||ev)avatar[1]&=7;worldAvatar(pic,avatar);row.append(pic)
+ for(const val of [x.nickname,cars[ev?evID:horse?horseID:x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',x.points.toLocaleString()]){
   const cell=document.createElement('span');cell.textContent=val;cell.title=val;row.append(cell)
  }
  return row
@@ -4149,7 +4250,7 @@ function checkMerge(r){
 function highwayStep(r,dt){
  if(r.noHesi){
  r.top=Math.max(r.top,r.speed)
- if(!r.spray)r.nos=Math.min(100,r.nos+dt*2.3)
+ if(!r.spray&&!isEV())r.nos=Math.min(100,r.nos+dt*2.3)
  if(!r.misshift&&r.auto&&r.gear>1&&!r.delay&&r.speed<gearMax(r.gear-1)*.72)drive('down',true)
  return noHesiStep(r,dt)
  }
@@ -4158,7 +4259,7 @@ function highwayStep(r,dt){
  r.steer+=(Math.sign(delta)*.59-r.steer)*Math.min(1,dt*(delta?15:9))
  r.lane+=Math.sign(delta)*Math.min(Math.abs(delta),dt*7)
  r.top=Math.max(r.top,r.speed)
- if(!r.spray)r.nos=Math.min(100,r.nos+dt*2.3)
+ if(!r.spray&&!isEV())r.nos=Math.min(100,r.nos+dt*2.3)
  if(!r.misshift&&r.auto&&r.gear>1&&!r.delay&&r.speed<gearMax(r.gear-1)*.72)drive('down',true)
  for(const n of r.traffic){
   let gap=n.d-r.d,pace=n.speed
@@ -4315,6 +4416,7 @@ function nosPreview(v){
  return '+'+hp+' HP • '+pct.toFixed(2)+'% engine risk / sec'
 }
 function checkDamage(r,dt,spraySeconds=dt){
+ if(isEV())return false
  if(r.misshift>0){
   r.misshift-=dt
   if(r.misshift<=1e-8)return breakCar(r,'transmission')
@@ -4672,7 +4774,7 @@ const rep=()=>save.wins+save.medals.length*2
 const racePay=(lv,long)=>Math.round(purses[lv]*(long?1.35:1)/5)*5
 const reward=()=>racePay(level,street)
 const prize=()=>Math.round(reward()*2.5)
-const availablePart=p=>save.owned.includes(p.id)||!p.unlock||rep()>=p.unlock
+const availablePart=p=>p.evOnly?!!save.evClaimed:save.owned.includes(p.id)||!p.unlock||rep()>=p.unlock
 const carMass=v=>Math.round(cars[v.id].weight*(1-.02*tier('light',v)))
 const medalKey=(lv,track)=>lv*5+track
 const medalCash=lv=>650+lv*125
@@ -4740,7 +4842,7 @@ const crateBands=[
  ['Epic',4,'#ce94ff'],['Legendary',1,'#ffce52']
 ]
 function championshipPart(owned,random=Math.random){
- const missing=parts.filter(p=>!owned.includes(p.id)&&availablePart(p))
+ const missing=parts.filter(p=>!p.evOnly&&!owned.includes(p.id)&&availablePart(p))
  const bands=crateBands.map(([name,weight,color])=>({
   name,weight,color,pool:missing.filter(p=>rarity(p)===name)
  })).filter(b=>b.pool.length)
@@ -4762,9 +4864,10 @@ function crateCard(grant){
 }
 const rivals=['Rin','Jules','Nova','Kai','Sol']
 const limit=()=>mp.room?.phase==='race'?mp.room.settings.feet:street?2640:1320
-const gearbox=()=>byId[vehicle().equipped.transmission]||stockBox
-const autoEnabled=cruise=>gearbox().mode==='select'&&(cruise?cruiseAuto:automatic)
+const gearbox=()=>isEV()?evBox:byId[vehicle().equipped.transmission]||stockBox
+const autoEnabled=cruise=>isEV()||gearbox().mode==='select'&&(cruise?cruiseAuto:automatic)
 function shiftOption(cruise){
+ if(isEV())return btn('assist','Single speed • Electric AWD','fixedShift',true)
  const box=gearbox(),locked=box.mode!=='select'
  const label=locked?boxLabel(box)+(box.mode==='clutch'?' • Ctrl then E / Q':' • E / Q'):
   autoEnabled(cruise)?'Automatic shifts':cruise?'Manual shifts • E / Q':'Manual shifts • +¢100'
@@ -4816,6 +4919,7 @@ function stage(){
   jet:false,pop:0,popTimer:0,popCount:0,impact:0,kick:0,pass:0,lead:0,boost:0,nos:100,nosHeld:new Set(),nosLoad:0,nosLimit:nosLimit(),spray:false,turn:0,rearSlip:0,hot:0,perfect:0,flash:0,message:'',paused:false,done:false,
   ai:{v:0,d:0,gear:1,delay:tuned?.19-.025*heat:.22+Math.random()*.27,shift:tuned?.155-.018*heat:0,strength:strengths[level]*(cup?1+.055*heat:.985+Math.random()*.03),turn:0},
   smoke:[],layers:cruise?null:courseArt(route),player:carSprite(vehicle()),opponent:carSprite({...fresh((cars.length+vehicle().id+1+Math.floor(Math.random()*(cars.length-1)))%cars.length),equipped:{paint:'paint'+[1,4,0,5,2][rival],spoiler:'spoiler2',wheels:'wheels1'}})}
+ if(isEV()){race.nos=0;race.rpm=0}
  if(cruise)beginHighway(race)
  screenEl.innerHTML=`<canvas id="raceScene" width="${cruise?768:512}" height="${cruise?312:208}"></canvas><div class="hud"><div class="row">
  ${cruise?`${btn('endCruise','End cruise')}${btn('camera',cameraName(),'cameraSwitch')}<h3 class="push">${highways[highway]}</h3><small id="passCount"></small><strong id="heat"></strong><h2 id="timer" class="accent"></h2>${btn('pause','Pause • P')}</div></div><div id="signal" class="cruiseSignal"></div>`:`
@@ -4839,6 +4943,13 @@ function stage(){
  }
  if(race.noHesi){const hud=document.querySelector('.hud');hud.classList.add('swimHud');hud.querySelector('h3').textContent='NoHesi';hud.insertAdjacentHTML('beforeend','<div class="swimTrack"><i id="swimFill"></i><b id="chainFill"></b></div>')}
  const nos=document.querySelector('[data-do=nos]')
+ if(isEV()){
+  for(const key of ['up','down','nos']){
+   const el=document.querySelector('[data-do='+key+']')
+   if(el){el.disabled=true;el.textContent=({up:'AWD',down:'EV',nos:'Direct drive'})[key]}
+  }
+  $('gas').querySelector('span').textContent='Power'
+ }
  nos.style.touchAction='none'
  nos.onpointerdown=e=>{
   if(e.button!==0)return
@@ -4896,10 +5007,11 @@ function raceKey(e,down){
  drive(k,down,e.code)
 }
 function flash(text){race.message=text;race.flash=.62}
-function gearMax(gear){return 52*3.5*4.1/(vehicle().ratios[gear-1]*vehicle().final)}
+function gearMax(gear){return isEV()?162:52*3.5*4.1/(vehicle().ratios[gear-1]*vehicle().final)}
 function drive(k,down,source=k){
  const r=race
  if(r.done||r.paused)return
+ if(isEV()&&['up','down','nos','clutch'].includes(k))return
  if(r.online&&((k==='nos'&&!mp.room.settings.nos)||(mp.room.settings.roll&&['burn','launch'].includes(k))))return
  if(k==='clutch'&&r.box.mode==='clutch'){
   if(down){r.clutch=true;r.armed=1.25}
@@ -5004,6 +5116,7 @@ function simulate(dt){
  if(prev<0){
   if(prev>=-4&&Math.ceil(-prev)!==Math.ceil(-r.clock))hit(r.clock>=0?990:520,.19,.2,'Effects')
   r.rpm+=((r.gas?r.launch?4400:r.slip?7250:6100:900)-r.rpm)*dt*8
+  if(isEV())r.rpm=r.slip?4800:Math.round(7600*r.speed/162)
   if(r.clock>=0){r.burn=false;r.launch=false;r.impact=.28;r.jump=r.rpm>=3600&&r.rpm<=5100;if(r.jump)flash('CLEAN LAUNCH')}
   return
  }
@@ -5013,7 +5126,7 @@ function simulate(dt){
  if(!r.misshift&&r.auto&&r.gas&&r.rpm>=7100&&!r.slip&&r.speed>max*.9)drive('up',true)
  max=gearMax(r.gear)
  if(r.gas&&!r.delay&&r.popCount&&r.popTimer>0.02)r.popCount=0
- const spray=r.spray&&throttle&&!r.brake&&!r.delay&&!r.slip
+ const spray=!isEV()&&r.spray&&throttle&&!r.brake&&!r.delay&&!r.slip
  r.nosHP=spray?shotPower():0
  if(spray&&!r.usedSpray){r.usedSpray=true;r.firstSpray=r.speed}
  if(spray&&!r.jet){
@@ -5033,9 +5146,15 @@ function simulate(dt){
  const accel=Math.min(17.7*grip*(1+r.nosHP/1000),16.8*strength*torque*Math.sqrt(52/max))*punch*launchGrip
  const before=r.speed
  if(r.brake||r.slip)r.speed=Math.max(0,r.speed-dt*54)
+ else if(isEV()&&throttle){
+  const rate=60/evTime(vehicle())
+  const above=Math.max(0,before-60)
+  r.speed=Math.min(max,before+dt*rate/(1+.014*above+.00023*above*above))
+ }
  else if(throttle&&r.delay<=0)r.speed=r.speed>max?Math.max(max,r.speed-dt*3):Math.min(max,r.speed+dt*(accel-.00028*r.speed*r.speed))
  else r.speed=Math.max(0,r.speed-dt*3.6)
  r.rpm=r.clutch?r.rpm+((r.gas?7600:900)-r.rpm)*Math.min(1,dt*6):r.slip?7100:Math.min(7800,Math.max(900,r.speed/max*7600,r.gas&&r.gear===1?3200:0))
+ if(isEV())r.rpm=r.slip?4800:Math.round(7600*r.speed/max)
  r.d+=(before+r.speed)*.73333*dt;r.turn+=advanceWheel(r.speed,dt)
  if(checkDamage(r,dt,spraySeconds))return
  if(r.cruise){highwayStep(r,dt);return}
@@ -5221,6 +5340,7 @@ function drawDash(r){
  gauge(95,r.rpm/1000,8,'RPM');gauge(373,r.speed,240,'MPH')
  g.textAlign='center';label((r.auto?'AUTO':r.box.mode==='clutch'?'CLUTCH':'GEAR')+' / '+r.box.ratios.length,234,40,14,snow);label(r.gear,234,101,62,gold)
  for(let i=0;i<7;i++)b(193+i*12,111,9,8,r.rpm>4100+420*i?i<4?'#51efbc':ember:steel)
+ if(isEV()){label('DUAL MOTOR',234,145,13,'#8ceaff');label(power()+' HP',234,176,14,gold);return}
  label(r.nosHP?'+'+r.nosHP+' HP':'NOS',234,142,13,r.nosHP?'#58e8ff':snow);b(194,149,80,7,steel);b(194,149,.8*r.nos,7,'#56d9ff')
  label(r.clock<0?gripText(r):tier('turbo')?Math.round(r.boost*(6+tier('turbo')*3))+' PSI':'—',234,176,13,r.clock<0&&r.hot<0?ember:gold)
 }
@@ -5228,6 +5348,7 @@ function drawDash(r){
 
 // Naturally loud powertrains and cars fitted with a performance exhaust or ECU.
 function overrun(r,lift){
+ if(isEV())return
  if(r.popCount||r.pop>0)return
  const tone=liftTone()
  if(!lift&&tone.tune)return
@@ -5318,7 +5439,7 @@ const showroomIndex=cars.map((c,i)=>({
 }))
 function matches(){
  const f=dealerFilter,words=f.query.trim().split(/\s+/).map(clean)
- const catalog=showroomIndex.concat(f.owned&&save.bonus?[specialIndex]:[],f.owned&&save.fast?[fastIndex]:[],f.owned&&save.certified?[swimIndex]:[],f.owned&&save.horseClaimed?[horseIndex]:[])
+ const catalog=showroomIndex.concat(f.owned&&save.evClaimed?[evIndex]:[],f.owned&&save.bonus?[specialIndex]:[],f.owned&&save.fast?[fastIndex]:[],f.owned&&save.certified?[swimIndex]:[],f.owned&&save.horseClaimed?[horseIndex]:[])
  const ids=catalog.filter(o=>(f.region==='ALL'||f.region===o.region)&&(!f.brand||o.brand===f.brand)&&words.every(w=>o.keywords.includes(w))&&(!f.owned||save.cars.some(v=>v.id===o.id))).map(o=>o.id)
  if(f.sort==='price')ids.sort((a,b)=>cars[a].price-cars[b].price)
  if(f.sort==='power')ids.sort((a,b)=>cars[b].hp-cars[a].hp)
@@ -5369,6 +5490,11 @@ function browseAction(k){
  else if(k==='clearFilters')resetDealer()
  else if(k==='less'||k==='more')f.offset=Math.max(0,f.offset+(k==='less'?-8:8))
  else if(k.startsWith('model-')){
+  if(+k.slice(6)===evID){
+   const i=save.cars.findIndex(v=>v.id===evID)
+   if(i>=0&&save.evClaimed){save.active=i;persist();page='garage';resetDealer();render()}
+   return true
+  }
   if(+k.slice(6)===horseID){
    const i=save.cars.findIndex(v=>v.id===horseID)
    if(i>=0&&save.horseClaimed){save.active=i;persist();page='garage';resetDealer();render()}
@@ -5411,7 +5537,7 @@ function cycleDealer(step){
 // Cosmetic purchases are shared. Cockpit selections belong to individual cars.
 const decor=[
  ['Garage','bay',['Service Bay',0],['Neon District',6500],['Alpine Works',12000],['Sunset Marina',19500]],
- ['Dash toys','toy',['Clear dash',0],['Lucky Cat',550],['Pit Pilot',1100],['Rally Duck',1450]],
+ ['Dash toys','toy',['Clear dash',0],['Lucky Cat',550],['Pit Pilot',1100],['Rally Duck',1450],['Bro With The Fro',67000]],
  ['Mirror','charm',['Bare mirror',0],['Fuzzy Dice',450],['Sakura Bell',850],['Gold Star',1250]],
  ['Steering','rim',['Factory Grip',0],['Walnut GT',1800],['Carbon Yoke',3400],['Circuit Pro',4250]],
  ['Gauges','dial',['Factory Twin',0],['Amber Rally',1350],['Ice Digital',2400],['Plasma Shift',3750]]
@@ -5433,7 +5559,7 @@ function decorAction(k){
  if(k==='custom'||k==='trimTab0'||/^trimTab[1-4]$/.test(k)){
   page='custom';decorTab=k==='custom'?0:+k.slice(-1)
   decorPick=decorTarget()[decor[decorTab][1]]||0
- }else if(page==='custom'&&/^style[0-3]$/.test(k))decorPick=+k.slice(-1)
+ }else if(page==='custom'&&/^style[0-9]+$/.test(k)&&+k.slice(5)<decor[decorTab].length-2)decorPick=+k.slice(5)
  else if(page==='custom'&&k==='installStyle'){
   const [,key,...items]=decor[decorTab],id=key+decorPick,[name,cost]=items[decorPick]
   if(cost&&!save.styles.includes(id)){
@@ -5453,13 +5579,25 @@ function decorPage(){
  ${btn('garage','Done')}</div>
  <div class="styleBody"><div class="styleView"><canvas id="styleCanvas" width="768" height="432"></canvas>
  <div class="styleTag"><small>${decorTab?'First person • '+cars[v.id].name:'Garage • Fleet'} </small><h2>${name}</h2></div></div>
- <div class="panel"><small class="kicker">${decorTab?'Cockpit • Buy once for all cars':'Garage skins'}</small>
+ <div class="panel ${key==='toy'?'fiveToys':''}"><small class="kicker">${decorTab?'Cockpit • Buy once for all cars':'Garage skins'}</small>
  ${items.map(([n,c],i)=>btn('style'+i,'<span>'+n+'</span><b>'+(current===i?'Equipped':!i?'Stock':save.styles.includes(key+i)?'Owned':money(c))+'</b>',i===decorPick?'on':'')).join('')}
  <p>${decorTab?'Set per car. Press V in Cruise Mode to switch to the driver’s view.':'Applies to your whole garage. Switch between owned skins for free.'}</p>
  ${btn('installStyle',applied?'Equipped':!cost?'Equip':cost>save.cash?'Need '+money(cost-save.cash)+' more':'Buy + equip '+money(cost),'primary bottom',applied||cost>save.cash)}
  </div></div></div>`
  const g=$('styleCanvas').getContext('2d');g.imageSmoothingEnabled=false
- if(decorTab)cockpitPreview(g,{...v,[key]:decorPick})
+ if(decorTab&&((key==='toy'?decorPick:v.toy)===4)){
+  const bg=surface(768,432)
+  cockpitPreview(bg,{...v,[key]:decorPick,toy:0})
+  const start=performance.now()
+  function showToy(now){
+   if(!g.canvas.isConnected)return
+   const t=(now-start)/1000
+   g.drawImage(bg.canvas,0,0)
+   froToy(g,.08*Math.sin(t*4)+.22*Math.exp(-t*1.8)*Math.sin(t*15),Math.sin(t*8))
+   frame=requestAnimationFrame(showToy)
+  }
+  showToy(start)
+ }else if(decorTab)cockpitPreview(g,{...v,[key]:decorPick})
  else{
   const view=surface(512,192)
   garageScene(view,v,false,decorPick)
@@ -5537,6 +5675,69 @@ function customRoom(id){
  return g.canvas
 }
 
+// The head pivots independently of the vest and the fixed dashboard plinth.
+let froPortrait
+function froHead(){
+ const g=surface(32,32)
+ const b=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
+ const dark='#170f1a',hair='#392026',brown='#633529',shine='#914e35'
+ const skin='#f3ae92',light='#ffccb0',shade='#ce786c',frameColor='#483747'
+ const rows=(y,c,spans)=>spans.forEach(([a,z],i)=>b(a,y+i,z-a+1,1,c))
+ // Shaggy, swept fringe and turned-out locks.
+ rows(0,dark,[[12,17],[9,20],[7,23],[5,25],[4,26],[4,27],[3,28],[2,28],[2,29],[1,29],[2,30],[2,30],[1,30],[1,29],[1,29],[2,29],[1,30],[1,29],[2,29],[1,29],[0,30],[2,31],[2,29],[1,29],[1,30],[0,31],[2,29],[4,28],[3,27],[9,23],[11,21],[13,19]])
+ rows(1,hair,[[12,17],[9,19],[7,23],[6,24],[5,25],[4,26],[4,27],[3,27],[3,28],[3,28],[3,29],[2,28],[2,28],[3,28],[3,28],[2,28],[3,28],[3,28],[2,28],[3,29],[4,28],[3,28],[3,28],[2,29],[4,28],[5,27],[6,26]])
+ for(const [x,y,w] of [[9,3,5],[7,4,4],[5,5,4],[4,7,2],[14,6,5],[12,7,5],[10,8,5],[8,9,4],[22,5,2],[23,6,3],[25,7,2],[26,8,2],[27,9,1],[4,12,2],[3,13,2],[2,14,2],[4,19,1],[3,20,2],[26,21,2],[27,22,2],[5,23,2],[4,24,2],[3,25,2],[25,24,2],[26,25,2]])b(x,y,w,1,brown)
+ b(8,5,2,1,shine);b(13,8,2,1,shine);b(25,8,1,2,shine)
+ rows(8,shade,[[19,20],[17,21],[15,22],[12,23],[8,24],[7,24],[6,25],[6,25],[5,26],[5,26],[5,26],[6,25],[6,25],[7,24],[7,24],[8,23],[8,23],[9,22],[10,21],[11,20],[12,19],[14,18]])
+ rows(9,skin,[[19,20],[17,21],[15,22],[12,22],[9,23],[8,23],[7,24],[7,24],[7,24],[7,24],[7,24],[7,24],[8,23],[8,23],[9,22],[9,22],[10,21],[11,20],[12,19],[14,17]])
+ b(16,12,5,2,light);b(14,14,3,3,light)
+ for(const x of [6,17]){
+  b(x+2,14,6,1,brown)
+  b(x+1,15,7,6,frameColor);b(x,16,9,4,frameColor)
+  b(x+1,16,7,3,'#bb9abd');b(x+2,19,5,1,'#dfacaf')
+  b(x+2,17,5,2,'#fff1db');b(x+4,17,2,2,dark)
+  b(x+1,16,3,1,'#d8dfff');b(x+1,17,1,1,'#fffaff')
+  b(x+6,16,1,2,'#eef7ff');b(x+2,21,4,1,'#ea897c')
+ }
+ b(14,16,4,1,frameColor);b(4,16,2,1,frameColor);b(26,16,2,1,frameColor)
+ b(15,19,1,3,light);b(15,22,3,1,shade)
+ b(11,23,1,1,'#923d44');b(12,24,8,1,'#923d44');b(20,23,1,1,'#923d44')
+ b(13,25,6,1,'#e7897b');b(14,27,4,1,light)
+ return g.canvas
+}
+function froToy(g,tilt,bounce){
+ froPortrait??=froHead()
+ g.save();g.imageSmoothingEnabled=false;g.translate(165,249)
+ const {box:b}=pens(g)
+ b(-23,-3,46,7,ink);b(-20,-6,40,5,'#54637b');b(-18,-6,36,2,gold)
+ b(-15,-18,30,12,ink);b(-12,-21,24,4,ink)
+ for(const x of [-11,2]){
+  b(x,-19,9,13,'#92172d');b(x,-19,7,9,'#d52a39')
+  b(x,-18,6,2,'#ff6456');b(x,-11,8,1,'#75182a')
+ }
+ b(-3,-19,6,4,'#e69480');b(-1,-14,2,8,steel)
+ g.translate(0,-20);g.rotate(tilt)
+ for(let i=0;i<4;i++){b(-5,-2-i*2,10,2,ink);b(-4+i%2,-2-i*2,7,1,steel)}
+ g.translate(0,Math.round(bounce));g.rotate(.055)
+ g.drawImage(froPortrait,-30,-66,60,60)
+ g.restore()
+}
+function froMotion(r){
+ const now=performance.now()/1000,speed=r.speed||0
+ const m=r.froSpring??={time:now,speed,angle:0,velocity:0,gear:r.gear,impact:0}
+ const dt=Math.min(.08,Math.max(0,now-m.time))
+ const accel=Math.max(-1,Math.min(1,(speed-m.speed)/Math.max(.2,dt*32)))
+ if(r.gear!==m.gear||(r.impact||0)>m.impact+.05)m.velocity+=2.7
+ const road=Math.min(1,speed/60)
+ const target=.48*(r.steer||0)-.13*accel+(r.brake?.1:0)+(.011+.035*road)*Math.sin(now*13)
+ for(let remaining=dt;remaining>0;remaining-=.008){
+  const h=Math.min(.008,remaining)
+  m.velocity+=((target-m.angle)*185-5*m.velocity)*h
+  m.angle=Math.max(-.39,Math.min(.39,m.angle+m.velocity*h))
+ }
+ Object.assign(m,{time:now,speed,gear:r.gear,impact:r.impact||0})
+ froToy(r.g,m.angle,road*Math.sin(now*19)+Math.min(2,Math.abs(m.velocity)*.7))
+}
 function cabinExtras(r,v){
  const g=r.g,{box:b,disc:d,line:l,poly:p}=pens(g),t=r.time,move=Math.min(1,r.speed/45)
  if(v.charm){
@@ -5561,7 +5762,8 @@ function cabinExtras(r,v){
   }
   g.restore()
  }
- if(v.toy){
+ if(v.toy===4)froMotion(r)
+ else if(v.toy){
   g.save();g.translate(165,249)
   b(-21,-2,44,6,ink);b(-17,-5,35,5,steel);b(-15,-5,31,2,gold)
   const type=v.toy,c=[null,'#fff0ce','#ff463b','#ffcb27'][type]
@@ -5666,6 +5868,7 @@ function bonusPanel(){
 async function unlockSpecial(){
  const field=$('secretEntry')
  if(!field||field.disabled||!field.value)return
+ if(field.value.trim().toUpperCase()==='ETHAN'){claimEV();return}
  if(field.value.trim().toUpperCase()==='SEAN'){claimHorse();return}
  if(field.value.trim().toUpperCase()==='2FAST'){claimFast();return}
  const raw=field.value
@@ -5821,7 +6024,7 @@ function overlayKey(e){
 
 </script><script>
 const $=id=>document.getElementById(id),main=document.querySelector('main')
-const fresh=id=>({id,equipped:{},ratios:[...stockRatios],final:4.1,art:[]})
+const fresh=id=>({id,equipped:{},ratios:id===evID?[1]:[...stockRatios],final:id===evID?1:4.1,art:[]})
 function cleanTune(t,box){
  const valid=Array.isArray(t?.ratios)&&t.ratios.length===box.ratios.length&&t.ratios.every(n=>Number.isFinite(n)&&n>=.5&&n<=5)
  return {ratios:[...(valid?t.ratios:box.ratios)],final:t?.final>=2&&t.final<=6&&Number.isFinite(t.final)?t.final:4.1}
@@ -6170,6 +6373,7 @@ function purchasablePart(p){return !p.special&&!p.limited&&availablePart(p)&&Num
 function handlePart(p,spare){
  const v=vehicle()
  if(!p||p.special&&!save.bonus||p.limited&&(!save.fast||v.id!==fastID||!save.owned.includes(p.id)))return
+ if(!fitsCar(p,v)||p.evOnly&&!save.evClaimed)return
  if(p.cat==='cam'&&engine(v)==='Rotary'&&!spare){notify('Rotaries have no camshafts');return}
  const fitted=v.equipped[p.cat]===p.id
  const inUse=countInstalled(save.cars).get(p.id)||0
@@ -6186,6 +6390,7 @@ function handlePart(p,spare){
  notify(p.name+(spare?' added to inventory':fitted?' returned to inventory':' installed'))
 }
 function partControls(p,on,free){
+ if(p.evOnly&&!isEV())return '<div class="bottom">Select the Ioniq 5N to install</div>'
  if(p.cat==='cam'&&engine()==='Rotary')return '<div class="bottom">Rotaries have no camshafts</div>'
  const listen=['engine','cam'].includes(p.cat)?btn('listen','▶ Test'):p.cat==='exhaust'?btn('listen','▶ Listen'):''
  const canBuy=purchasablePart(p),need=!on&&!free
@@ -6199,20 +6404,22 @@ function migrate(raw){
  if(!s.migrated)for(let k of s.upgrades||[])if(byId[k+'0']){s.owned.push(k+'0');s.equipped[k]=k+'0'}
  s.certified=s.certified===true;s.swimBest=safeCount(s.swimBest)
  s.fast=s.fast===true
+ s.evClaimed=s.evClaimed===true
  s.horseClaimed=s.horseClaimed===true
  s.bonus=s.bonus===true
  s.migrated=true
  s.cars??=[{...fresh(0),equipped:s.equipped}]
  if(!Number.isInteger(s.active)||!s.cars[s.active]||![s.cash,s.wins].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error()
- s.owned=[...new Set(s.owned.filter(k=>typeof k==='string'&&byId[k]?.id===k&&(!byId[k].special||s.bonus)&&(!byId[k].limited||s.fast)))]
+ s.owned=[...new Set(s.owned.filter(k=>typeof k==='string'&&byId[k]?.id===k&&(!byId[k].evOnly||s.evClaimed)&&(!byId[k].special||s.bonus)&&(!byId[k].limited||s.fast)))]
  for(let v of s.cars){
-  if(!Number.isInteger(v.id)||!cars[v.id]||v.id===horseID&&!s.horseClaimed||v.id===specialID&&!s.bonus||v.id===swimID&&!s.certified||v.id===fastID&&!s.fast)throw Error()
-  v.equipped=Object.fromEntries(Object.entries(v.equipped||{}).filter(([k,id])=>byId[id]?.cat===k&&s.owned.includes(id)&&(!byId[id].limited||v.id===fastID)))
+  if(!Number.isInteger(v.id)||!cars[v.id]||isEV(v)&&!s.evClaimed||v.id===horseID&&!s.horseClaimed||v.id===specialID&&!s.bonus||v.id===swimID&&!s.certified||v.id===fastID&&!s.fast)throw Error()
+  v.equipped=Object.fromEntries(Object.entries(v.equipped||{}).filter(([k,id])=>byId[id]?.cat===k&&fitsCar(byId[id],v)&&s.owned.includes(id)&&(!byId[id].limited||v.id===fastID)))
   if(engine(v)==='Rotary')delete v.equipped.cam
   if(!Object.hasOwn(mapsByTune,v.liftTune))v.liftTune='factory'
   Object.assign(v,cleanTune(v,byId[v.equipped.transmission]||stockBox))
   v.tunes=Object.fromEntries(Object.entries(v.tunes||{}).filter(([id])=>id==='stock'||byId[id]?.cat==='transmission')
    .map(([id,t])=>[id,cleanTune(t,byId[id]||stockBox)]))
+  if(isEV(v)){v.liftTune='factory';v.ratios=[1];v.final=1;v.tunes={}}
   v.art=(v.art||[]).filter(pt=>Number.isFinite(pt.x)&&Number.isFinite(pt.y)&&/^#[a-f0-9]{6}$/i.test(pt.color)).slice(0,200)
  }
  restoreParts(s)
@@ -6232,7 +6439,7 @@ try{save=migrate(JSON.parse(localStorage.getItem('redline-save')));save.low??=lo
 catch{blocked=true;save=migrate({});setTimeout(()=>notify('Save unavailable • use Settings to export this session'),300)}
 let trial=null
 const vehicle=()=>trial?.car||save.cars[save.active],tier=(k,v=vehicle())=>byId[v.equipped[k]]?.tier||0
-function power(v=vehicle()){return (byId[v.equipped.engine]?.crateHP??cars[v.id].hp)+Object.values(v.equipped).reduce((n,k)=>n+byId[k].hp,0)}
+function power(v=vehicle()){return isEV(v)?(v.equipped.ecu==='ecu5n'?700:641):(byId[v.equipped.engine]?.crateHP??cars[v.id].hp)+Object.values(v.equipped).reduce((n,k)=>n+byId[k].hp,0)}
 function persist(){
  save.equipped=vehicle().equipped
  try{if(blocked)throw Error();localStorage.setItem('redline-save',JSON.stringify(save))}
@@ -6270,7 +6477,7 @@ function drawPreview(id,v){
  carSprite(v)(g,16,4,208,0,false)
 }
 function stats(v){
- return `<div class="stats">${[['Engine',engineLabel(v)],['Power',power(v)+' HP'],['Weight',carMass(v)+' LB'],['0–60 est.',(6.1*Math.sqrt(180/power(v)*carMass(v)/2480)).toFixed(1)+' S']].map(([k,n])=>`<div style="font-size:${n.length>10?15:20}px"><small>${k}</small>${n}</div>`).join('')}</div>`
+ return `<div class="stats">${[['Engine',engineLabel(v)],['Power',power(v)+' HP'],['Weight',carMass(v)+' LB'],['0–60 est.',isEV(v)?evTime(v).toFixed(1)+' S':(6.1*Math.sqrt(180/power(v)*carMass(v)/2480)).toFixed(1)+' S']].map(([k,n])=>`<div style="font-size:${n.length>10?15:20}px"><small>${k}</small>${n}</div>`).join('')}</div>`
 }
 let rooms=[],search=''
 function garage(dealer){
@@ -6279,7 +6486,7 @@ function garage(dealer){
  ${dealer?btn('findCars',sym('dealer')+' Browse '+cars.length+' cars','finder primary')+btn('bulls','Lamborghini','bullLink')+btn('testDrive','Test drive','demoButton'):save.cars.length>1?btn('myCars','My cars • '+save.cars.length,'finder'):''}
  ${dealer?'':btn('custom','Customize','demoButton primary')}
  ${dealer?'':btn('sponsors','Sponsors'+(pendingSponsors().length?'<b>'+pendingSponsors().length+' offers</b>':activeBrands().length?'<b>'+activeBrands().length+' active</b>':''),'sponsorLink')}
- ${dealer?'':btn('buildSound','▶ Idle & rev','soundTest')+'<small class=audioReadout id=engineStatus></small>'}
+ ${dealer?'':btn('buildSound',isEV(v)?'▶ EV sound':'▶ Idle & rev','soundTest')+'<small class=audioReadout id=engineStatus></small>'}
  <div class="bar">${btn('prev','❮')}<div class="modelName"><small class="kicker">${dealer?regions[c.region||'RL']+' • '+(idx+1)+' / '+cars.length:'Active car • '+(save.active+1)+' / '+save.cars.length}</small><h2 style="font-size:${c.name.length>28?18:c.name.length>22?21:26}px">${c.name}</h2></div>${btn('next','❯')}${stats(v)}
  ${dealer?btn('buyCar',owned<0?'Buy '+money(c.price):'Drive','primary',owned<0&&save.cash<c.price):btn('inventory','Inventory')}</div>`
  const g=$('scene').getContext('2d');g.imageSmoothingEnabled=false
@@ -6305,6 +6512,7 @@ function garage(dealer){
 }
 function outfitted(p){
  const v={...vehicle(),playerPreview:true,equipped:{...vehicle().equipped}}
+ if(!fitsCar(p,v)||p.evOnly&&!save.evClaimed)return v
  if(v.equipped[p.cat]===p.id)delete v.equipped[p.cat]
  else{
   if(p.cat==='turbo')delete v.equipped.super
@@ -6315,8 +6523,10 @@ function outfitted(p){
  return v
 }
 function shop(inventory){
- const pool=inventory?save.owned.map(k=>byId[k]).filter(p=>!p.limited||vehicle().id===fastID).sort((a,b)=>Number(!!b.special)-Number(!!a.special)):parts
- const list=search?pool.filter(p=>(p.name+' '+p.label).toLowerCase().includes(search.toLowerCase())):inventory?pool:parts.filter(p=>p.cat===category)
+ const ev=isEV(),shown=p=>p.evOnly?save.evClaimed:fitsCar(p,vehicle())
+ if(ev&&!evCosmetics.has(category)&&category!=='ecu')category='body'
+ const pool=(inventory?save.owned.map(k=>byId[k]).filter(p=>!p.limited||vehicle().id===fastID).sort((a,b)=>Number(!!b.special)-Number(!!a.special)):parts).filter(p=>shown(p)&&(!inventory||fitsCar(p,vehicle())))
+ const list=search?pool.filter(p=>(p.name+' '+p.label).toLowerCase().includes(search.toLowerCase())):inventory?pool:pool.filter(p=>p.cat===category)
  if(!list.some(p=>p.id===picked))picked=list[0]?.id
  const p=byId[picked],on=p&&vehicle().equipped[p.cat]===p.id
  const fitted=countInstalled(save.cars),used=fitted.get(picked)||0,total=partTotal(picked),free=total-used
@@ -6328,15 +6538,15 @@ function shop(inventory){
  if(!pool.length){screenEl.innerHTML='<div class="page"><h1>Inventory</h1><br><p>Your shelves are empty. Buy parts in the store to add them here.</p><br>'+btn('parts','Visit parts store','primary')+'</div>';return}
  if(!list.length){screenEl.innerHTML='<div class="page"><div class="row"><h1>No matching parts</h1><input id="search" class="field" placeholder="Search parts" aria-label="Search parts">'+btn('clearSearch','Clear')+'</div></div>';bindSearch();return}
  const preview=outfitted(p)
- screenEl.innerHTML=`<div class="page"><div class="row"><h1>${inventory?'Inventory':'Parts store'}</h1>
- <input id="search" class="field" placeholder="Search parts" aria-label="Search parts">${inventory?'':`<select aria-label="Category" id="category">${groups.map(([n,k])=>`<option value="${k}" ${k===category?'selected':''}>${n}</option>`).join('')}</select>`}
+ screenEl.innerHTML=`<div class="page"><div class="row"><h1>${inventory?'Inventory':ev?'5N parts':'Parts store'}</h1>
+ <input id="search" class="field" placeholder="Search parts" aria-label="Search parts">${inventory?'':`<select aria-label="Category" id="category">${groups.filter(([,k])=>!ev||evCosmetics.has(k)||k==='ecu').map(([n,k])=>`<option value="${k}" ${k===category?'selected':''}>${n}</option>`).join('')}</select>`}
  ${btn(inventory?'parts':'inventory',inventory?'All parts':'Inventory • '+copies)}</div>
  <div class="split"><div class="grid">${list.map(q=>btn('pick-'+q.id,icon(q)+`<small>${q.ratios?q.ratios.length+'-speed':q.label} • ${q.bull?'Crate':q.twin?'TT':q.limited?'LE':q.style?'Custom':q.special?'X':'T'+q.tier}</small>${q.name}<b>${cardLabel(q)}</b>`,'card '+(q===p?'on':''))).join('')}</div>
  <div class="panel preview partView"><small>${cars[vehicle().id].name} / ${on?'Stock preview':'Fit preview'}</small>
  <canvas id="preview" width="240" height="90"></canvas>
  ${p.cat==='seat'?'<canvas id="cabin" width="34" height="24" aria-label="Cabin close-up"></canvas>':''}
  <h2>${p.name}</h2><p>${(p.cat==='cam'&&engine()==='Rotary'?'Incompatible':effect(p))}${p.cat==='cam'&&engine()==='Rotary'?'':p.cat==='light'?' • '+carMass(vehicle())+' → '+carMass(preview)+' lb':styleCats.has(p.cat)||['transmission','nos','seat','fly','diff','pulse'].includes(p.cat)?'':' • '+power()+' → '+power(preview)+' HP'}</p>
- <small>${p.cat==='cam'||p.cat==='engine'?engineLabel(preview)+(engine(preview)==='Rotary'?' • No cams':p.cat==='engine'&&on?' • Stock preview':p.cat==='cam'&&on?' • Stock idle':p.cat==='cam'?' • Fades by 1,800 RPM':p.crateHP?' • Replaces base engine':' • Swap') :p.bull?'Replaces base engine • Keeps bolt-ons':p.twin?'Rear bumper delete included':p.limited?'Limited • 2FAST':p.style?'Custom series':p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
+ <small>${p.evOnly?'Ioniq 5N only • 700 HP • 2.7s to 60':p.cat==='cam'||p.cat==='engine'?engineLabel(preview)+(engine(preview)==='Rotary'?' • No cams':p.cat==='engine'&&on?' • Stock preview':p.cat==='cam'&&on?' • Stock idle':p.cat==='cam'?' • Fades by 1,800 RPM':p.crateHP?' • Replaces base engine':' • Swap') :p.bull?'Replaces base engine • Keeps bolt-ons':p.twin?'Rear bumper delete included':p.limited?'Limited • 2FAST':p.style?'Custom series':p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
   ${['engine','cam'].includes(p.cat)?'<small id="engineStatus">Press Test to hear this build</small>':''}
  <div class="stockBar"><span>Owned <b>${total}</b></span><span>Installed <b>${used}</b></span><span>Free <b>${free}</b></span></div> ${partControls(p,on,free)}</div></div></div>`
  bindSearch();drawPreview('preview',preview)
@@ -6385,7 +6595,8 @@ function exhaustPanel(v){
 }
 function workshopPage(){
  const v=vehicle()
- screenEl.innerHTML=`<div class="page"><div class="row"><h1>Workshop</h1>${['ratios','dyno','livery','exhaust'].map(k=>btn(k,k,k===tab?'on':'')).join('')}</div>
+ if(isEV(v))tab='livery'
+ screenEl.innerHTML=`<div class="page"><div class="row"><h1>Workshop</h1>${(isEV(v)?['livery']:['ratios','dyno','livery','exhaust']).map(k=>btn(k,k,k===tab?'on':'')).join('')}</div>
  <div class="split"><div class="panel"><h2 class="vehicleTitle">${cars[v.id].name} • ${power()} HP</h2>
  <canvas id="art" width="240" height="90"></canvas>
  ${tab==='exhaust'?'<small id="revStatus">Ready • Tap to preview</small><small>'+ (byId[v.equipped.exhaust]?.name||'Stock exhaust')+' • Motor volume '+save.levels.Motor+'%</small>':'<div class="row">'+btn('inventory','Inventory')+btn('parts','Shop parts')+'</div>'}</div>
@@ -6471,6 +6682,7 @@ function action(k){
  if(overlayAction(k)||sponsorAction(k)||driverAction(k))return
  if(worldAction(k))return
  const v=vehicle()
+ if(isEV(v)&&(['ratios','dyno','pull','reset','exhaust','listen'].includes(k)||k.startsWith('map-')))return
  if(!k.startsWith('pick-')&&k!=='fit'&&k!=='spare'&&k!=='listen')search=''
  if(k==='full'){
   if(document.fullscreenElement)document.exitFullscreen()
@@ -6503,6 +6715,7 @@ function action(k){
   return
  }
  if(k==='buildSound'){if(audio)listenBuild(vehicle());return}
+ if(k==='test'&&isEV(v)){if(audio)evPreview();return}
  if(k==='test'||k==='listen'){
   if(audio){
    if(k==='listen'&&['engine','cam'].includes(byId[picked].cat)){listenBuild(outfitted(byId[picked]));return}
@@ -6525,7 +6738,7 @@ function action(k){
   else{save.active=(save.active+step+save.cars.length)%save.cars.length;persist()}
  }
  if(k==='buyCar'){
- if(k==='buyCar'&&dealerId===horseID)return
+ if(k==='buyCar'&&(dealerId===horseID||dealerId===evID))return
   let i=save.cars.findIndex(c=>c.id===dealerId)
   if(i===-1){
    if(save.cash<cars[dealerId].price)return
