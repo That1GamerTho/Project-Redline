@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 3.2</title>
+<title>Project Redline • 3.3.1</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -338,10 +338,10 @@ kbd{color:white;font-size:14px;background:#0f1421;border:1px solid #778191;paddi
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 3.2 • Recorded engines</small>
-  <h2>Hear your build.</h2>
-  <p>Try Settings → Rev engine. Hybrid audio blends recorded loops with your engine and exhaust sound.</p>
-  <p>Press V in Cruise to hear the difference inside the cabin. Synth audio keeps playing while recordings load.</p>
+  <small class="kicker">Version 3.3 • Customization</small>
+  <h2>Build your signature look.</h2>
+  <p>Try 16 body kits and preview new hoods, wheels, lights and graphics on your own car.</p>
+  <p>Enter 2FAST in Settings to claim the limited Afterglow Supra. Your other cars stay untouched.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -418,14 +418,45 @@ performanceLines.forEach(([label,cat,names],line)=>{
   parts.push({label,cat,name,id:cat+i,tier:i+1,price,hp,unlock})
  })
 })
+// All new part IDs are appended. The collector wrap stays out of shop and prize pools.
+const fastID=-2
+const fastIndex={id:fastID,region:'AS',brand:'Toyota',keywords:'toyotasupraa802fastafterglowi6'}
+const buildColors=['#151923','#981532','#feca14','#8fc635','#156a53','#51c9ff','#2640bb','#964ce5','#e85b9d','#cdaf87','#959da5','#f55a0b']
+const metals=['#ebeff3','#222634','#d0a860','#bd7136','#e63c42','#84e3f1','#9dd946','#9856ed']
+const neonColors=['#00faff','#90ec27','#ff3d27','#ffc331','#ad59ff','#ff3398','#497cff','#edfaff']
+const kitNames=['Street Lip','Track Bumper','Wide Arch','Aero Skirt','Race Splitter','Full Aero','Aero Blade','Carbon Sill','Rivet Works','Circuit GT','Drift Line','Touring RS','Box Flare','Time Attack','Street Sweep','Pro Silhouette']
+const kitNotes=['Painted front lip and narrow sills','Open mesh bumper and rear valance','Exposed bolt arches and deep lips','Raised rear sill with side ducts','Long splitter with twin support rods','Molded flares and vented skirts','Split fins and jade blades','Carbon flares and a red pinstripe','Gloss bolt-ons and exposed fasteners','Smooth GT shoulders and brake ducts','Cutaway bumper and side exit','Sculpted sills and painted spats','Squared arches and stepped bumpers','Canards, braced splitter and diffuser','Low curved aprons and flush flares','Full-width fenders and deep race vents']
+const styleLines=[
+ ['Body kits','body',kitNames.slice(8),1450],
+ ['Paint colors','paint','Obsidian|Merlot|Sunflower|Acid Green|Racing Green|Glacier|Ultramarine|Orchid|Sakura|Champagne|Titanium|Tangerine'.split('|'),320],
+ ['Wheel finishes','rimfinish','Polished|Onyx|Satin Gold|Copper|Cherry|Ice|Lime|Amethyst'.split('|'),225],
+ ['Underglow','neon','Cyan|Lime|Lava|Honey|Plasma|Pink|Cobalt|Frost'.split('|'),350],
+ ['Hoods','bonnet','Carbon Weave|Power Bulge|Twin Louvers|Ram Air|Carbon Ducts|Center Scoop|Extractors|Race Cowl'.split('|'),575],
+ ['Custom liveries','livery','Heritage Band|Night Peaks|Sunset Trail|Horizon Lines|Check Fade|Voltage|Rally Sweep|Spectrum'.split('|'),440],
+ ['Wheels','wheels','Split Five|Turbine|Triad|Fine Mesh|Split Six|Monoblock|Thin Ten|Cross Lace'.split('|'),520],
+ ['Headlights','lampkit','Ice White|Amber|Mint|Pink|Ultraviolet|Lemon|Sky|Ruby'.split('|'),260]
+]
+for(const [label,cat,names,price] of styleLines){
+ const start=parts.filter(p=>p.cat===cat).length
+ if(!start)groups.push([label,cat])
+ names.forEach((name,i)=>parts.push({label,cat,name,id:cat+(start+i),tier:start+i+1,price:price+Math.round(price*i*.19/5)*5,hp:0,style:true}))
+}
+const styleCats=new Set(styleLines.map(x=>x[1]))
+const lampColors=['#deffff','#ff9729','#54ffb9','#ff86dc','#b599ff','#ffff69','#66bbff','#ff3448']
+const styleDescription={paint:'Body finish',neon:'Illuminated underbody',lampkit:'Headlamp lens and beam',bonnet:'Hood profile',rimfinish:'Wheel color • fits every rim',wheels:'Wheel design',livery:'Side graphics'}
+
+
 const boxLabel=box=>({select:'Auto / manual',manual:'Manual only',clutch:'Manual + clutch'})[box.mode]
-const rarity=p=>['Common','Uncommon','Rare','Epic','Legendary','Legendary','Prototype','Apex'][p.tier-1];
+const rarity=p=>p.limited?"Limited":p.style?"Rare":['Common','Uncommon','Rare','Epic','Legendary','Legendary','Prototype','Apex'][p.tier-1];
 const cars=[{name:'R-86 Coupe',hp:180,price:0,weight:2480},{name:'Kestrel RS',hp:230,price:4500,weight:2750},{name:'Vortex GT',hp:310,price:9500,weight:3300},{name:'Apex R',hp:390,price:18000,weight:3100}];
 
 const byId=Object.fromEntries(parts.map(p=>[p.id,p]));
 // Nitrous power is transient and is excluded from the garage's base HP.
 const shots=[50,75,100,125,150,175,200,250,300]
 function effect(p){
+ if(p.cat==='body')return kitNotes[p.tier-1]
+ if(p.limited)return 'Afterglow edition only'
+ if(styleCats.has(p.cat))return styleDescription[p.cat]
  if(p.cat==='diff')return '+'+(3*p.tier)+'% traction limit'
  if(p.cat==='light')return '−'+(2*p.tier)+'% vehicle weight'
  if(p.cat==='fly')return (5*p.tier)+'% shorter shift delay'
@@ -433,6 +464,7 @@ function effect(p){
  return p.cat==='transmission'?p.ratios.length+'-speed • '+boxLabel(p)+' • '+Math.round(100-p.factor*100)+'% shorter shifts':p.hp?'+'+p.hp+' HP':p.cat==='nos'?'+'+shots[p.tier]+' HP while spraying • +'+(p.tier*20)+'% duration':p.cat==='tires'?'+'+(p.tier*9)+'% launch grip':'Appearance upgrade'}
 
 function icon(p){
+ if(styleCats.has(p.cat))return '<canvas class="fitted" data-part="'+p.id+'" width="240" height="90" style="width:100%;height:84px;object-fit:contain;image-rendering:pixelated"></canvas>'
  if(p.special)return '<span class="specialPart">'+icon({...p,tier:8,special:false})+'</span>'
  const row=groups.findIndex(([,category])=>category===p.cat)
  return '<span class="component" style="background-position:'+(-(p.tier-1)*128)+'px '+(-row*100)+'px"></span>'
@@ -650,6 +682,30 @@ const vehicleRows=`
 207|NA|Cadillac Fleetwood|Classic|ScvK6 50 155 42 56 117 135 12 35 V8 355 4950 chrome whitewall longbody
 `
 const finishes={S:'#b8c5d5',W:'#f2f1e6',R:'#ee313a',Y:'#ffd133',O:'#fb6819',K:'#343746',B:'#2352cf',U:'#32a4f5',P:'#623b92',M:'#9bc928',C:'#ebd1a7',N:'#763145',T:'#14bcb2',L:'#94b2b5',G:'#17655a'}
+// Axle spacing art guides on a 198px body, ten catalog IDs per row.
+const stanceGuide=[
+ 120,123,111,124,118,112,112,111,113,111,
+ 114,114,116,116,111,112,112,117,111,111,
+ 111,110,110,107,112,121,120,122,109,112,
+ 118,117,125,114,114,114,114,114,111,110,
+ 112,114,111,113,113,114,111,115,119,118,
+ 120,115,118,118,115,117,113,128,119,126,
+ 127,126,126,125,116,117,119,114,117,116,
+ 129,114,111,114,114,110,111,109,120,113,
+ 114,115,119,120,116,120,131,112,113,113,
+ 115,115,115,115,113,114,113,115,117,115,
+ 119,124,138,118,117,113,113,116,120,120,
+ 119,119,117,118,121,117,123,115,118,115,
+ 110,115,115,114,119,120,119,129,122,122,
+ 116,111,124,112,117,120,110,114,118,118,
+ 125,115,115,123,112,121,131,127,125,126,
+ 120,137,113,129,116,112,110,113,119,111,
+ 117,112,111,116,113,123,119,114,111,108,
+ 110,115,109,107,107,107,116,120,114,119,
+ 119,110,110,113,116,118,117,118,109,109,
+ 116,105,114,119,107,113,110,115,120,114,
+ 108,108,114,117,113,122,117,105
+]
 for(const row of vehicleRows.trim().split('\n')){
  const [key,region,model,gen,params]=row.split('|')
  const [code,...data]=params.split(' ')
@@ -661,7 +717,11 @@ for(const row of vehicleRows.trim().split('\n')){
  const inset=flags.includes('micro')?33:flags.includes('mini')?20:flags.includes('short')?12:flags.includes('longbody')?1:5
  const mapX=x=>Math.round(inset+(x-5)*(208-inset*2)/198)
  const radius=inset>=20?12:inset>=12?14:flags.includes('longbody')?13:flags.includes('chrome')?13:14
- const design={ax:[mapX(rear),mapX(front)],radius,cBase:mapX(cBase),cTop:mapX(cTop),aTop:mapX(aTop),aBase:mapX(aBase),roof,belt,type,nose,tail,hue,rim:+alloy,flags,inset}
+ // Taller sidewalls on classic and utility cars, larger alloys on modern sports cars.
+ const bigWheel=[12,13,25,26,27,41,52,54,55,56,65,73,99,104,111,113,119,122,123,124,135,139,141,163,167,177,178,180,183,185,186,187,192,193,201,206].includes(+key)
+ const design={ax:[mapX(rear),mapX(front)],radius:bigWheel?15:radius,cBase:mapX(cBase),cTop:mapX(cTop),aTop:mapX(aTop),aBase:mapX(aBase),roof,belt,type,nose,tail,hue,rim:+alloy,flags,inset}
+ const shift=Math.round((front-rear-stanceGuide[+key])/2)
+ design.ax=[mapX(rear+shift),mapX(front-shift)]
  const alias=+key===202?'initial d trueno panda':+key===27?'G35':+key===83?'axela':''
  const make=model.match(/^(Alfa Romeo|Aston Martin|\S+)/)[0]
  cars.push({name,region,model,gen,make,alias,motorType,hp:+hp,weight:+weight,price,design})
@@ -677,7 +737,7 @@ function modelBody(v,m){
  const E=208-L,H=t('height'),Y=77-R-H,base=has('bed')&&!has('lip')?62:66
  const color=paints[t('paint')-1]||finishes[m.hue],s=k=>shade(color,k),trim=has('chrome')?'#c4d2da':ink
  const wagon=type==='W',hatch=type==='H',open=type==='O',truck=type==='T',sedan=type==='S'||has('four')||wagon
- const id=v.id,charger=id===185||id===187
+ const id=v.id===fastID?40:v.id,charger=id===185||id===187
  const curved=has('arch')||has('porsche')||has('beetle')||has('custom')||has('ghia')||[25,26,38,40,41,60,63,66,75,77,78,86,118,119,132,134,136,137,138,139,141,145,148,150,160,175,183,197].includes(id)
  const angular=[6,7,10,11,14,19,30,31,33,34,35,37,39,46,57,59,76,87,88,89,107,108,115,120,127,130,133,143,146,147,149,161,194,196,202,203].includes(id)
  const wing=t('spoiler'),kit=t('body'),acc=t('accessory')
@@ -730,6 +790,10 @@ function modelBody(v,m){
   if(charger)frame=[23,36,41,26,58,17,72,13,92,12,113,13,122,15,152,36]
   if(id===186)frame=[28,35,58,16,67,14,111,14,118,16,145,35]
   if(id===155)frame=[14,38,53,21,69,15,106,15,113,17,136,38]
+  if(id===40)frame=[19,37,39,31,61,19,74,15,97,14,111,16,124,22,149,37]
+  if([25,26].includes(id))frame=[14,37,34,32,61,19,77,14,94,13,109,15,120,20,f+3,h+2]
+  if(id===77)frame=[17,38,42,31,63,21,77,17,98,16,111,18,125,24,f+2,h+2]
+  if([8,9,10,11].includes(id))frame=[c,h+1,u-10,y+6,u-3,y+2,u+8,y,a-5,y,a+3,y+2,f+1,h+2]
   p(cap,...frame,f,h+5,c,h+5)
   path(has('carbon')?steel:s(1.66),frame)
   if(!curved)l(u,y+1,a-6,y+1,has('cap')?snow:s(1.25))
@@ -749,6 +813,8 @@ function modelBody(v,m){
    pane=[45,31,62,21,74,17,98,16,114,17,122,20,143,34]
   }
   if(id===181)pane=[52,36,71,19,108,19,116,21,136,36]
+  if(id===40)pane=[49,33,68,22,78,19,98,18,109,20,121,25,137,35,72,34]
+  if(id===77)pane=[46,33,69,22,82,20,100,20,112,23,f-9,h-2,73,35]
   p(tint,...pane)
   // Put sky reflections entirely inside the window aperture.
   const glass=surface(208,80),q=pens(glass)
@@ -756,6 +822,9 @@ function modelBody(v,m){
   q.poly('#89c6ed4d',left-4,y,a+6,y,a-7,y+9,left-4,y+13)
   for(let dx of [0,8])q.poly('#dbf3ff38',a-5+dx,y,a+dx,y,a-30+dx,h,a-35+dx,h)
   q.box(left,bot-3,140,4,'#08162c88')
+  q.poly('#070e2173',left,h-6,a,h-10,f,h-4,f,h,left,h)
+  q.line(left+1,bot-2,f-7,bot-2,'#eafaff55')
+  if(sedan||hatch)for(let x of [pillar-12,pillar+17]){q.box(x,h-9,5,6,'#0d192c');q.box(x-1,h-6,8,6,'#0d192c')}
   if(t('seat'))seatArt(q,m.seatX,bot,t('seat'))
   g.drawImage(glass.canvas,0,0)
   if(!truck&&!charger&&id!==181&&!has('z')&&!has('targa')&&pillar>left+1){
@@ -802,6 +871,8 @@ function modelBody(v,m){
  if(id===186)shoulder=[6,32,37,31,70,35,126,35,159,33,191,34,202,36]
  if(id===155||id===156)shoulder=[6,34,42,32,69,39,124,39,155,35,197,36,202,39]
  if(id===180||id===177)shoulder=[6,32,39,31,75,38,125,38,163,34,180,36,200,45]
+ if(id===40)shoulder=[6,37,17,35,38,32,50,32,70,36,123,37,145,36,159,35,176,37,191,40,201,45]
+ if(id===77)shoulder=[7,38,25,34,44,32,64,36,113,39,144,37,161,34,178,36,201,46]
  const shell=surface(208,80),q=pens(shell)
  const snub=nose==='c'||nose==='b'||nose==='r'
  const chin=snub?[E-3,51,E,53,E,58,E-3,59,E-6,base,E-24,base]:[E,52,E-2,58,E,base-2,E-24,base]
@@ -946,6 +1017,7 @@ function modelBody(v,m){
   b(E-21,h-4,5,23,steel);b(E-19,h-3,2,20,snow)
   d(E-17,h+2,4,ink);d(E-16,h+2,3,gold);b(E-18,h+1,4,2,snow)
   b(L+7,h+8,6,4,ember)
+  coachwork(g,v,m,R,Y,base,color)
   return g.canvas
  }
  if(tail==='v'||tail==='f'||tail==='h'){
@@ -984,7 +1056,7 @@ function modelBody(v,m){
  if(acc===8)for(let j=0;j<2;j++)b(E-34+j*10,38,8,3,ink)
  if(acc===6)for(let j=0;j<3;j++)l(E-15,52+j*3,E,55+j*3,ink)
  b(L+1,base-3,t('exhaust')?15:9,3,steel);b(L+1,base-2,6,2,ink)
- const level=wing|| (has('high')?4:has('arch')?3:has('wing')?2:has('duck')||has('whale')?1:0)
+ const level=wing|| (has('high')?4:has('arch')&&![27,137].includes(id)?3:has('wing')?2:has('duck')||has('whale')?1:0)
  if(level){
   const z=trunk-[0,5,9,13,16,19,23,17,24][level],col=has('carbon')?ink:color
   if(has('arch')&&!wing){
@@ -1175,6 +1247,7 @@ function modelBody(v,m){
   l(rear+5,h-1,front-18,h+1,ink);b(L+3,51,E-L-4,3,ink)
   l(pillar,h-8,f-23,h-8,ink);b(f-23,h-8,1,7,ink)
  }
+ coachwork(g,v,m,R,Y,base,color)
  return g.canvas
 }
 
@@ -1211,7 +1284,7 @@ function pens(g){
  return {box,line,poly,disc,label,grad,glow}
 }
 function dice(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
-const paints=['#ee3036','#228bed','#ecf3fd','#646d82','#c27d3d','#aa58ee','#14dcb3','#ff6c28']
+const paints=['#ee3036','#228bed','#ecf3fd','#646d82','#c27d3d','#aa58ee','#14dcb3','#ff6c28',...buildColors]
 const factory=['#ff9d19','#46dfc3','#eb4657','#dceeff']
 function shade(hex,f){return '#'+hex.slice(1).match(/../g).map(v=>Math.round(f>1?255-(255-parseInt(v,16))*(2-f):parseInt(v,16)*f).toString(16).padStart(2,'0')).join('')}
 // Coordinates are in a 208 x 80 chassis space, wheel centers on y=60.
@@ -1221,6 +1294,171 @@ const designs=[
  {ax:[47,158],roof:[24,35,48,30,81,15,91,14,121,14,133,17,160,35],glass:[56,31,87,17,121,17,152,34],pillar:86,body:[4,36,32,30,69,33,153,34,185,38,202,46,204,59,200,64,16,64,5,56],door:79},
  {ax:[43,167],roof:[19,39,67,20,83,17,113,17,128,19,161,38],glass:[49,34,83,20,116,20,149,37],pillar:85,body:[5,35,39,28,61,32,91,37,139,37,166,33,188,38,204,50,200,64,14,64,4,54],door:80}
 ]
+// Draw at native resolution before the separate rotating wheels are composited.
+function coachwork(g,v,shape,R,Y,base,color){
+ const {box:b,line:l,disc:d,poly:p}=pens(g),s=f=>shade(color,f)
+ const t=k=>byId[v.equipped[k]]?.tier||0
+ const [rear,front]=shape.ax,L=shape.inset??5,E=208-L,h=shape.belt??36
+ const id=v.id===fastID?40:v.id,k=t('body'),hood=t('bonnet'),lamp=t('lampkit')
+ const left=rear+R+2,right=front-R-2,z=base,lo=s(.46),hi=s(1.44),dark='#161d2b'
+ const classic=shape.flags?.includes('chrome'),coupe=shape.type==='F'||shape.type==='C'
+ // Clear coat, concave rocker panel and shoulder highlights follow the existing shell.
+ g.save();g.globalCompositeOperation='source-atop'
+ const stripe=g.createLinearGradient(0,h-2,0,base)
+ ;[[0,'#f1fbff23'],[.14,'#cceaff33'],[.24,'#ffffff04'],[.5,'#17153119'],[.78,'#05091945'],[.95,'#b6daff16'],[1,'#00000044']].forEach(([u,c])=>stripe.addColorStop(u,c))
+ g.fillStyle=stripe;g.fillRect(L,h-2,E-L,base-h+2)
+ if(!t('livery')){
+  l(left,h+6,right,h+(coupe?3:6),'#ffffff46')
+  p('#10132831',left+3,base-6,right-3,base-13,right-10,base-7,left+9,base-4)
+  l(left+5,base-5,right-7,base-8,'#ffffff40')
+ }
+ const headX=E-(shape.nose==='p'?9:14),headY=shape.lamp??42
+ if(!classic&&shape.nose!=='p'&&!shape.flags?.includes('hotrod')){
+  l(headX,headY-2,E-4,headY+1,'#f3ffffab')
+  l(headX+2,headY+1,E-4,headY+3,'#26344395')
+  b(E-5,headY+1,2,1,snow)
+ }
+ // Model-specific lens shapes, grilles, fender trim and side vents.
+ if(id===40){
+  p(ink,180,39,189,40,202,45,201,49,188,47)
+  for(const [x,y,r] of [[188,43,2],[194,45,2],[199,46,1]]){d(x,y,r,steel);b(x-1,y-1,2,1,snow)}
+  p('#391629',6,37,26,37,22,44,6,44)
+  for(let i=0;i<3;i++){d(10+i*5,40,2,'#ed3726');b(9+i*5,39,2,1,'#ffbc76')}
+  p(lo,61,50,75,48,66,60,62,60);p(ink,62,51,72,50,65,58,62,58)
+  l(74,49,67,60,hi)
+ }else if([8,9,10,11,12,13].includes(id)){
+  for(let j=0;j<2;j++){d(L+6+j*7,h+5,3,'#560919');d(L+6+j*7,h+5,2,'#ff4741');d(L+6+j*7,h+5,1,'#920c1d')}
+  if(id>=12){p(ink,right-10,42,right-2,44,right-4,57,right-7,54);l(right-9,42,right-5,55,steel)}
+ }else if([25,26,27].includes(id)){
+  p('#293342',E-21,h+2,E-13,h+4,E-2,h+10,E-4,h+13,E-14,h+9)
+  l(E-18,h+4,E-5,h+10,snow);d(E-8,h+9,2,'#bad9ea');b(E-8,h+8,2,1,snow)
+  if(id===27){l(L+3,h+2,L+21,h+5,'#ff6344');l(L+4,h+4,L+14,h+8,'#fe4026')}
+  else{b(left+8,h+2,2,7,steel);b(left+8,h+2,1,6,snow)}
+ }else if([155,156,161,162,164,167].includes(id)){
+  for(let j=0;j<3;j++){b(L+2+j*4,h+1,3,9,'#641527');l(L+3+j*4,h+2,L+2+j*4,h+8,ember)}
+ }else if([107,108,109,110,111,112,113].includes(id)){
+  b(right-11,43,9,3,ink);b(right-10,43,7,1,steel)
+  ;['#4aa2ef','#2345b5','#ef3341'].forEach((c,i)=>b(right-6+i,44,1,2,c))
+ }else if([95,96,97,98,99,87,88,89,90,91,92,93].includes(id)){
+  for(let j=0;j<3;j++)l(right-4-j*3,45,right-6-j*3,50,lo)
+ }else if([77,71,79,80,81,200,201].includes(id)){
+  l(left+4,base-7,right-6,base-10,hi);b(E-9,h+12,6,1,gold)
+ }
+ if(t('livery')===17){
+  // Afterglow • swept silver comet with a segmented jade wake.
+  p('#10212b',47,44,88,46,149,37,128,47,145,47,105,56,72,59,95,51)
+  p('#b3c3cc',46,43,91,45,143,38,110,48,132,48,71,59,99,49)
+  p('#f6f9f2',66,44,92,45,130,40,99,47)
+  p('#0c6657',68,57,109,47,98,54,140,44,121,54,85,60,99,52)
+  p('#99ef39',66,56,108,47,96,53,137,45,108,55,86,58,98,52)
+  for(let j=0;j<6;j++)l(113+j*4,58-j,117+j*4,55-j,ink)
+  b(77,40,11,2,ink);b(78,40,7,1,snow)
+ }
+ g.restore()
+ if(hood){
+  const x=Math.min(E-25,(shape.aBase||151)+3),y=h+1
+  if([1,5,7].includes(hood)){
+   p(dark,x-3,y-1,E-21,y,E-10,y+4,x+2,y+3)
+   l(x,y-1,E-21,y,steel)
+   for(let j=x+3;j<E-19;j+=4)b(j,y+1,2,1,'#45505d')
+  }
+  if([2,4,6,8].includes(hood)){
+   const rise=hood===8?8:hood===2?3:5
+   p(lo,x,y+2,x+3,y-rise,x+16,y-rise,E-20,y+2)
+   l(x+3,y-rise,x+16,y-rise,hi)
+   p(color,x,y,x+3,y-rise+1,x+15,y-rise+1,E-20,y+1)
+   if(hood!==2)b(x+12,y-rise+1,5,rise-1,ink)
+  }
+  if([3,5,7].includes(hood))for(let j=0;j<(hood===7?5:3);j++){l(x+3+j*4,y,x+1+j*4,y+4,ink);b(x+3+j*4,y+1,1,2,steel)}
+ }
+ if(lamp){l(headX,headY-1,E-4,headY+1,lampColors[lamp-1]);b(E-7,headY,4,2,lampColors[lamp-1])}
+ if(!k)return
+ const [width,drop,lip,vent]=[
+ [0,1,1,0],[1,2,2,1],[5,1,1,0],[0,3,0,2],[1,2,5,1],[3,3,3,2],[2,2,4,3],[3,2,3,1],
+ [6,3,3,2],[4,2,3,3],[2,1,4,1],[2,2,1,0],[6,2,2,1],[5,3,5,3],[3,3,2,0],[6,3,4,2]
+ ][k-1]
+ const B=Math.min(z+drop,75-t('height')),tip=Math.min(207,E+lip),back=Math.max(0,L-2)
+ const accent=k===7?'#34ebba':k===8||k===14?'#f64632':hi
+ const carbon=[3,8,9,14].includes(k),boxy=k===13||k===16
+ // Full front bumper profile, lower cooling openings and splitter.
+ const nx=front+R+2
+ p(lo,nx,54,E-4,52,E,55,tip-1,B-1,nx,B)
+ p(color,nx,54,E-3,53,E,56,nx+1,58)
+ if(vent){
+  p(ink,nx+3,56,E-2,55,E-4,B-3,nx+1,B-3)
+  for(let j=57;j<B-3;j+=2)b(nx+4,j,Math.max(2,E-nx-9),1,'#354350')
+  if(vent===2)l(nx+7,56,nx+5,B-3,color)
+  if(vent===3)for(let j=0;j<3;j++)l(E-9,54+j*3,tip,52+j*3,ink)
+ }else{l(nx+1,58,E-2,56,hi);b(E-10,58,7,3,ink)}
+ b(nx,B-3,tip-nx,2,color);b(nx-1,B-1,tip-nx+2,2,ink);b(nx,B-2,tip-nx,1,accent)
+ if(lip>=5)for(const j of [0,7])l(E-8-j,58,E+1-j,B-1,steel)
+ // Rear apron and diffuser. Keep the exhaust opening visible.
+ p(lo,back,z-8,rear-R-1,z-10,rear-R-1,B,back+2,B-2)
+ l(back,z-7,rear-R-2,z-9,hi)
+ b(back,B-4,rear-R-back-1,4,ink)
+ if(vent)for(let j=back+8;j<rear-R-2;j+=5)l(j,B-4,j-2,B,steel)
+ b(back,B-5,8,4,steel);b(back,B-4,6,2,ink)
+ // Sculpted sills and cut-ins
+ p(carbon?dark:lo,left-1,B,left,z-9,right-17,z-5,right,z-11,right+1,B)
+ p(k===8?dark:color,left,z-6,left+13,z-3,right-11,z-5,right,z-9,right,B-2,left,B-2)
+ b(left,B-1,right-left,2,ink);l(left,B-2,right,B-2,accent)
+ if([4,6,7,9,10,14,16].includes(k)){
+  const w=k===16?25:14
+  p(ink,left,z-11,left+w,z-14,left+6,B-4,left,B-4)
+  l(left+1,z-10,left+w-3,z-13,steel);l(left+w,z-13,left+7,B-4,accent)
+ }
+ if(k===11){b(left+2,B-6,15,5,steel);b(left+2,B-5,13,3,ink);b(left+8,B-5,1,3,steel)}
+ if(width)for(const x of [rear,front]){
+  const r=R+1
+  for(let j=-r-width;j<=r+width;j++){
+   const a=Math.abs(j),inner=a<=r?Y-Math.round(Math.sqrt(r*r-j*j)):B-1
+   const outer=Y-Math.round(boxy?Math.min(r+width-2,(r+width-a)*2.7):Math.sqrt((r+width)**2-j*j))
+   const end=Math.min(inner,B)
+   if(end<=outer)continue
+   b(x+j,outer,1,end-outer,carbon?dark:color)
+   b(x+j,outer,1,1,carbon?steel:hi)
+   b(x+j,end-1,1,1,carbon?ink:lo)
+   if((k===3||k===9||k===13)&&j%6===0)b(x+j,outer+2,1,1,snow)
+  }
+ }
+ if(k===16||k===10)for(let j=0;j<3;j++)l(right-4-j*3,47,right-7-j*3,55,ink)
+ // Separate aero profiles for the wide kits, including their upper bodywork.
+ if(k===9||k===13){
+  for(const x of [rear,front]){
+   const w=R+6,top=Y-w
+   if(k===13){
+    p(lo,x-w-2,top+9,x-w+4,top-1,x+w-3,top-1,x+w+2,top+9,x+w-4,top+4,x-w+4,top+4)
+    b(x-w+4,top-1,w*2-7,2,hi)
+   }else{
+    for(let a=0;a<=Math.PI;a+=.32)d(x+Math.round((w-2)*Math.cos(a)),Y-Math.round((w-2)*Math.sin(a)),1,steel)
+   }
+  }
+ }
+ if(k===14){
+  for(let j=0;j<3;j++)p(ink,nx,53+j*4,tip,50+j*5,tip,53+j*5,nx,55+j*4)
+  p(ink,left,B,left+9,B-11,left+14,B-11,left+11,B,right-14,B,right-2,B-13,right,B)
+  b(left,B-1,right-left,2,ember)
+  for(let j=0;j<3;j++)l(back+3+j*5,B-5,back+j*5,B+2,steel)
+ }
+ if(k===11){
+  b(back,z-10,Math.max(7,rear-R-4-back),8,ink)
+  for(let x=back;x<rear-R-7;x+=5)l(x,z-5,x+4,z-9,steel)
+  b(left+18,B-3,right-left-24,2,'#e7ecf0')
+  b(tip-6,58,4,3,ember)
+ }
+ if(k===15||k===12){
+  p(color,left,B-1,left+3,B-9,left+10,B-5,right-13,B-6,right-4,B-10,right,B)
+  l(left+9,B-4,right-10,B-6,hi)
+  if(k===15){b(nx,B-3,tip-nx,3,color);b(back,B-3,rear-R-back-2,2,color)}
+ }
+ if(k===16){
+  p(ink,left+2,43,left+26,46,left+9,61,left+3,61)
+  for(let j=0;j<4;j++)l(left+5,46+j*3,left+20-j*3,47+j*3,steel)
+  p(dark,right-20,B,right-6,47,right,48,right,B)
+  l(right-20,B-1,right-6,47,accent)
+ }
+}
+
 function chassis(v){
  if(cars[v.id].design)return modelBody(v,cars[v.id].design)
  const g=surface(208,80),{box:b,line:l,poly:p,disc:d,label}=pens(g)
@@ -1288,6 +1526,7 @@ function chassis(v){
  if(a===7)for(let j=0;j<4;j++)b(202-6-j*4,54,3,2,'#87faff')
  if(a===8)for(let j=0;j<2;j++)b(202-34+j*10,38,8,3,ink)
  if(a===6)for(let j=0;j<3;j++)l(187,53+j*3,201,56+j*3,ink)
+ coachwork(g,v,designs[id],15,Y,65,color)
  return g.canvas
 }
 // Prime count avoids stepping exactly one spoke on dense mesh rims.
@@ -1296,19 +1535,22 @@ function advanceWheel(speed,dt){
  const roll=Math.abs(speed)*.206
  return dt*roll/(1+roll/3.4)
 }
-function wheel(t,angle,tire,black,white){
+function wheel(t,angle,tire,black,white,finish){
  const g=surface(36,36),{disc:d,line:l,box:b}=pens(g)
  const r=t?13:11
  d(18,18,17,'#090b12');d(18,18,16,'#202331');d(18,18,15,'#10121b')
 
  d(18,18,r,'#83929f');d(18,18,r-1,'#d1d4d6');d(18,18,r-2,'#111929')
  d(18,18,r-4,'#485064');d(18,18,r-5,'#252836');b(9,15,3,6,ember)
- const n=[8,4,5,6,16,8,10,7,9][t],metal=['#a6afbf','#ffbd52',snow,'#8092aa','#ffce76','#e4ecf7','#899eb1','#14dcb3','#ff9245'][t]
+ const n=[8,4,5,6,16,8,10,7,9,5,12,3,20,6,5,10,12][t],metal=metals[finish-1]||['#a6afbf','#ffbd52',snow,'#8092aa','#ffce76','#e4ecf7','#899eb1','#14dcb3','#ff9245','#bec7ce','#939ba9','#f3eddb','#dfb97c','#878f9d','#faf9ed','#9da9b9','#d99d52'][t]
  if(t===6)d(18,18,10,metal)
  for(let i=0;i<n;i++){
   let a=i*6.283185/n+angle,x=Math.cos(a)*(r-2),y=Math.sin(a)*(r-2)
-  if(t===6)d(18+x*.8,18+y*.8,1,ink)
-  else for(let j=0;j<(t===4?1:t===5?2:4);j++)l(18,18,18+x-y*j*.08,18+y+x*j*.08,j?(black?'#394152':metal):steel)
+  if([9,13,16].includes(t)){
+   for(let j of [-1,1])l(18+x*.3,18+y*.3,18+x-j*y*.21,18+y+j*x*.21,metal)
+  }else if(t===10)pens(g).poly(metal,18,18,18+x,18+y,18+x-y*.23,18+y+x*.23,18+x*.45-y*.2,18+y*.45+x*.2)
+  else if(t===6)d(18+x*.8,18+y*.8,1,ink)
+  else for(let j=0;j<(t===4||t===12?1:t===5||t===15?2:t===11?8:t===14?6:4);j++)l(18,18,18+x-y*j*.08,18+y+x*j*.08,j?(black?'#394152':metal):steel)
  }
  d(18,18,4,metal);d(18,18,2,ink);b(18,17,1,2,snow)
  if(white){for(let n=0;n<96;n++)b(17+Math.cos(n*.06545)*14.6,17+Math.sin(n*.06545)*14.6,2,2,snow)}
@@ -1339,37 +1581,60 @@ function seatArt({box:b,poly:p,line:l},x,y,t){
  b(x+8,y-4,5,2,trim);b(x+10,y-4,3,1,snow)
  if(t===5||t===8)for(let i=0;i<4;i++)b(x-2+(i%2),y-7+i*2,2,1,'#c1d3df')
 }
+function factoryWheel(id,m){
+ if([40,77,25,27,71,72,119,155,156,167,177,180,201].includes(id))return 14
+ if([12,13,41,52,54,65,104,111,116,124,163,178,187].includes(id))return 9
+ if([8,10,11,17,35,39,42,48,62,67,95,96,100,202].includes(id))return 3
+ if(m?.flags.includes('chrome')||m?.type==='T')return 0
+ if([4,5,43,44,45,55,105,107,109,110,112,113,118,134,135,190].includes(id))return 12
+ return m?.rim||0
+}
 function carSprite(v){
  const body=chassis(v),m=cars[v.id].design,design=m||designs[v.id],radius=m?.radius||15,inset=m?.inset||5
- const style=byId[v.equipped.wheels]?.tier||m?.rim||0
+ const style=byId[v.equipped.wheels]?.tier??factoryWheel(v.id,m)
  const black=!v.equipped.wheels&&[13,65,167,180,187].includes(v.id)
  const white=!!m?.flags.includes('whitewall')&&!v.equipped.wheels
- const key=[style,!!v.equipped.tires,black,white].join('-')
+ const finish=byId[v.equipped.rimfinish]?.tier||0,neon=neonColors[(byId[v.equipped.neon]?.tier||0)-1],lens=lampColors[(byId[v.equipped.lampkit]?.tier||0)-1]||'#c6eeff'
+ const key=[style,!!v.equipped.tires,black,white,finish].join('-')
  if(!wheelFrames.has(key))wheelFrames.set(key,[])
  const frames=wheelFrames.get(key)
  return (g,x,y,w,turn=0,lights=true,rearSlip=0)=>{
   const scale=w/208,shadow=pens(g)
   g.save();g.translate(Math.round(x),Math.round(y));g.scale(scale,scale)
   shadow.box(inset,74,208-2*inset,4,'#05081699');shadow.box(inset+14,75,180-2*inset,3,'#050713')
-  g.drawImage(body,0,0)
+   if(neon){
+    const [a,b]=design.ax
+    for(let i=0;i<6;i++)shadow.box(a+6+i*3,69+i,b-a-12-i*6,11-i*2,neon+'32')
+    shadow.box(a+13,73,b-a-26,2,neon+'bb')
+   }
+   g.drawImage(body,0,0)
   for(const ax of design.ax){
    const angle=ax===design.ax[0]?turn+rearSlip:turn
-   const i=Math.round(angle*wheelSteps)%wheelSteps
-   frames[i]??=wheel(style,i*2*Math.PI/wheelSteps,v.equipped.tires,black,white)
+   const i=(Math.round(angle*wheelSteps)%wheelSteps+wheelSteps)%wheelSteps
+   frames[i]??=wheel(style,i*2*Math.PI/wheelSteps,v.equipped.tires,black&&!finish,white,finish)
    const z=2*radius+2
    g.drawImage(frames[i],ax-radius-1,76-2*radius,z,z)
 
   }
   if(lights){const h=byId[v.equipped.height]?.tier||0
    const x=208-inset-6,y=(m?.lamp||43)+h
-   shadow.glow(inset+4,(m?.tailY||41)+h,18,'#ff251e88');shadow.glow(x,y,23,'#c6eeff88')
-   shadow.poly('#c5faff18',x+3,y-2,270,48,270,77,x+3,y+3)
+   shadow.glow(inset+4,(m?.tailY||41)+h,18,'#ff251e88');shadow.glow(x,y,23,lens+'88')
+   shadow.poly(lens+'18',x+3,y-2,270,48,270,77,x+3,y+3)
   }
   g.restore()
  }
 }
 
 function drawLivery({box:b,poly:p},lv){
+ if(lv===9){b(6,47,196,7,'#f8f1d9');b(6,49,196,3,'#942232')}
+ if(lv===10){for(let j=0;j<5;j++){let x=45+j*20;p(j%2?ink:'#283655',x,60,x+24,39+j%3*4,x+42,60);p(snow,x+16,46+j%3*4,x+24,39+j%3*4,x+29,45+j%3*4)}}
+ if(lv===11)for(let j=0;j<4;j++)p(['#ffe793','#ffad37','#f04832','#932447'][j],10,41+j*4,65,41+j*4,110,55+j*2,169,54+j*2,105,57+j*2,60,44+j*4,10,44+j*4)
+ if(lv===12)for(let j=0;j<5;j++)b(8+j*15,42+4*j,187-j*15,2,j%2?snow:ink)
+ if(lv===13)for(let i=0;i<20;i++)for(let j=0;j<4;j++)if((i+j)%2)b(42+6*i,39+j*5,Math.max(1,6-Math.floor(i/4)),5,ink)
+ if(lv===14){p(ink,48,60,119,38,100,51,160,42,74,61,93,49);p('#87ff19',60,58,111,42,93,54,148,45,80,60,97,48)}
+ if(lv===15){p('#263675',18,39,74,39,128,57,185,57,185,61,111,61,50,46,18,46);p(snow,41,38,78,38,123,54,148,54,123,56,73,40)}
+ if(lv===16)for(let j=0;j<6;j++)p(['#d52430','#ff7a22','#ffce33','#4cde88','#42a5ef','#955bdb'][j],65+7*j,60,89+7*j,38,95+7*j,38,71+7*j,60)
+
  if(lv===1){b(4,48,192,3,snow);b(4,52,192,1,snow)}
  if(lv===2)for(let x of [74,85,96])p(snow,x,60,x+7,60,x+27,34,x+20,34)
  if(lv===3)for(let i=0;i<34;i++)b(21+i*5,49+(i%2)*5,5,5,snow)
@@ -3148,8 +3413,9 @@ function finish(){
  <h1>${champion?'Champion':win?'Victory':r.cup?'Eliminated':'Defeat'}</h1>
  <h2>${win?r.time.toFixed(3)+' s':Math.floor(r.d/limit()*100)+'% completed'}　 ${Math.round(r.speed)} MPH</h2>
  <p>${win?money(cash)+' earned'+(champion?' • '+money(prize())+' cup bonus':'')+(earned?' • '+money(extra)+' medal':'')+(pb?' • Personal best':''):close?'Close finish • '+money(cash)+' earned'+(r.cup?' • Streak ended':''):r.cup?'Streak ended • Restart from round one':'Try a clean launch or a different final drive.'}</p>
- <small>${careerText}</small>
+  <small>${careerText}</small>
  <div class="row">${btn('garage','Garage')}${btn('race','Events')}${btn('start',r.nextRound?'Round '+(r.nextRound+1)+' / 3 ↵':r.cup?'New tournament ↵':'Retry ↵','primary')}</div></div>`
+ if(r.grant)drawPartCards()
 }
 function paintRace(dt,r=race){
  if(r.cruise){highwayPaint(r);return}
@@ -3344,7 +3610,7 @@ const showroomIndex=cars.map((c,i)=>({
 }))
 function matches(){
  const f=dealerFilter,words=f.query.trim().split(/\s+/).map(clean)
- const catalog=f.owned&&save.bonus?showroomIndex.concat(specialIndex):showroomIndex
+ const catalog=showroomIndex.concat(f.owned&&save.bonus?[specialIndex]:[],f.owned&&save.fast?[fastIndex]:[])
  const ids=catalog.filter(o=>(f.region==='ALL'||f.region===o.region)&&(!f.brand||o.brand===f.brand)&&words.every(w=>o.keywords.includes(w))&&(!f.owned||save.cars.some(v=>v.id===o.id))).map(o=>o.id)
  if(f.sort==='price')ids.sort((a,b)=>cars[a].price-cars[b].price)
  if(f.sort==='power')ids.sort((a,b)=>cars[b].hp-cars[a].hp)
@@ -3378,7 +3644,7 @@ function thumbnails(){
   const c=cars[i],own=save.cars.some(v=>v.id===i)
   return btn('model-'+i,`<div><small>${c.gen||regions[c.region||'RL']}</small><b>${own?'Owned':money(c.price)}</b></div>
    <canvas width="240" height="90" id="thumb${i}"></canvas>
-   <span>${c.model||c.name}</span><small>${engine(fresh(i))} • ${i===specialID?power(save.cars.find(v=>v.id===i)):c.hp} HP</small>`,'model '+(dealerId===i?'on':''))
+   <span>${c.model||c.name}</span><small>${engine(fresh(i))} • ${i<0?power(save.cars.find(v=>v.id===i)):c.hp} HP</small>`,'model '+(dealerId===i?'on':''))
  }).join('')||'<h2>No matches. Reset filters or change your search.</h2>'
  for(const i of subset)drawPreview('thumb'+i,f.owned?save.cars.find(v=>v.id===i):fresh(i))
  $('paginator').innerHTML=btn('dealer','‹ Showroom')+btn('clearFilters','Reset filters')+
@@ -3395,6 +3661,11 @@ function browseAction(k){
  else if(k==='clearFilters')resetDealer()
  else if(k==='less'||k==='more')f.offset=Math.max(0,f.offset+(k==='less'?-8:8))
  else if(k.startsWith('model-')){
+  if(+k.slice(6)===fastID){
+   const i=save.cars.findIndex(v=>v.id===fastID)
+   if(i>=0&&save.fast){save.active=i;persist();page='garage';resetDealer();render()}
+   return true
+  }
   if(+k.slice(6)===specialID){
    const i=save.cars.findIndex(v=>v.id===specialID)
    if(i>=0&&save.bonus){save.active=i;persist();page='garage';resetDealer();render()}
@@ -3624,6 +3895,26 @@ function customCluster(r,style){
 
 </script><script>
 // Offline bonus content. Keep it out of regular stock, opponent picks and rewards.
+cars[fastID]={...cars[40],name:'Toyota Supra • Afterglow',model:'Supra Afterglow',gen:'A80 • 2FAST',price:0,design:{...cars[40].design,hue:'O'}}
+byId.afterglow={id:'afterglow',label:'Limited livery',cat:'livery',tier:17,limited:true,name:'Afterglow',price:0,hp:0}
+function claimFast(){
+ if(save.fast||save.cars.some(v=>v.id===fastID)){
+  $('entryStatus').textContent='Already redeemed. 2FAST can only be used once per save.'
+  const field=$('secretEntry')
+  field.value='';field.focus()
+  return
+ }
+ const v=fresh(fastID)
+ for(const key of ['afterglow','paint19','body9','spoiler2','wheels8','rimfinish0','height2','turbo2','intake2','exhaust2','ecu2','cooler2','tires2']){
+  const p=byId[key]
+  if(!save.owned.includes(key))save.owned.push(key)
+  v.equipped[p.cat]=key
+ }
+ save.fast=true;save.active=save.cars.push(v)-1
+ persist();page='garage';render();purchaseSound()
+ notify('Afterglow Supra unlocked • '+power()+' HP')
+}
+
 const specialID=-1
 const specParts=[
  ['engine','K24 Billet',1100],['turbo','Singularity 98',1450],['super','Cyclone XR',1280],
@@ -3657,6 +3948,7 @@ function bonusPanel(){
 async function unlockSpecial(){
  const field=$('secretEntry')
  if(!field||field.disabled||!field.value)return
+ if(field.value.trim().toUpperCase()==='2FAST'){claimFast();return}
  const input=new TextEncoder().encode(field.value)
  field.value='';field.disabled=true
  let digest
@@ -3802,14 +4094,15 @@ function swapBox(v,next){
 function migrate(raw){
  const s={cash:2500,wins:0,owned:[],equipped:{},active:0,records:{},...raw}
  if(!s.migrated)for(let k of s.upgrades||[])if(byId[k+'0']){s.owned.push(k+'0');s.equipped[k]=k+'0'}
+ s.fast=s.fast===true
  s.bonus=s.bonus===true
  s.migrated=true
  s.cars??=[{...fresh(0),equipped:s.equipped}]
  if(!Number.isInteger(s.active)||!s.cars[s.active]||![s.cash,s.wins].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error()
- s.owned=[...new Set(s.owned.filter(k=>typeof k==='string'&&byId[k]?.id===k&&(!byId[k].special||s.bonus)))]
+ s.owned=[...new Set(s.owned.filter(k=>typeof k==='string'&&byId[k]?.id===k&&(!byId[k].special||s.bonus)&&(!byId[k].limited||s.fast)))]
  for(let v of s.cars){
-  if(!Number.isInteger(v.id)||!cars[v.id]||v.id===specialID&&!s.bonus)throw Error()
-  v.equipped=Object.fromEntries(Object.entries(v.equipped||{}).filter(([k,id])=>byId[id]?.cat===k&&s.owned.includes(id)))
+  if(!Number.isInteger(v.id)||!cars[v.id]||v.id===specialID&&!s.bonus||v.id===fastID&&!s.fast)throw Error()
+  v.equipped=Object.fromEntries(Object.entries(v.equipped||{}).filter(([k,id])=>byId[id]?.cat===k&&s.owned.includes(id)&&(!byId[id].limited||v.id===fastID)))
   if(!Object.hasOwn(mapsByTune,v.liftTune))v.liftTune='factory'
   Object.assign(v,cleanTune(v,byId[v.equipped.transmission]||stockBox))
   v.tunes=Object.fromEntries(Object.entries(v.tunes||{}).filter(([id])=>id==='stock'||byId[id]?.cat==='transmission')
@@ -3907,7 +4200,7 @@ function outfitted(p){
  return v
 }
 function shop(inventory){
- const pool=inventory?save.owned.map(k=>byId[k]).sort((a,b)=>Number(!!b.special)-Number(!!a.special)):parts
+ const pool=inventory?save.owned.map(k=>byId[k]).filter(p=>!p.limited||vehicle().id===fastID).sort((a,b)=>Number(!!b.special)-Number(!!a.special)):parts
  const list=search?pool.filter(p=>(p.name+' '+p.label).toLowerCase().includes(search.toLowerCase())):inventory?pool:parts.filter(p=>p.cat===category)
  if(!list.some(p=>p.id===picked))picked=list[0]?.id
  const p=byId[picked],owned=save.owned.includes(picked),on=p&&tier(p.cat)===p.tier
@@ -3917,14 +4210,20 @@ function shop(inventory){
  screenEl.innerHTML=`<div class="page"><div class="row"><h1>${inventory?'Inventory':'Parts store'}</h1>
  <input id="search" class="field" placeholder="Search parts" aria-label="Search parts">${inventory?'':`<select aria-label="Category" id="category">${groups.map(([n,k])=>`<option value="${k}" ${k===category?'selected':''}>${n}</option>`).join('')}</select>`}
  ${btn(inventory?'parts':'inventory',inventory?'All parts':'Inventory • '+save.owned.length)}</div>
- <div class="split"><div class="grid">${list.map(q=>btn('pick-'+q.id,icon(q)+`<small>${q.ratios?q.ratios.length+'-speed':q.label} • ${q.special?'X':'T'+q.tier}</small>${q.name}<b>${tier(q.cat)===q.tier?'Installed':save.owned.includes(q.id)?'Owned':!availablePart(q)?q.unlock+' REP':money(q.price)}</b>`,'card '+(q===p?'on':''))).join('')}</div>
+ <div class="split"><div class="grid">${list.map(q=>btn('pick-'+q.id,icon(q)+`<small>${q.ratios?q.ratios.length+'-speed':q.label} • ${q.limited?'LE':q.style?'Custom':q.special?'X':'T'+q.tier}</small>${q.name}<b>${tier(q.cat)===q.tier?'Installed':save.owned.includes(q.id)?'Owned':!availablePart(q)?q.unlock+' REP':money(q.price)}</b>`,'card '+(q===p?'on':''))).join('')}</div>
  <div class="panel preview"><small>${cars[vehicle().id].name} / ${on?'Stock preview':'Fit preview'}</small>
  <canvas id="preview" width="240" height="90"></canvas>
  ${p.cat==='seat'?'<canvas id="cabin" width="34" height="24" aria-label="Cabin close-up"></canvas>':''}
- <h2>${p.name}</h2><p>${effect(p)}${p.cat==='light'?' • '+carMass(vehicle())+' → '+carMass(preview)+' lb':['transmission','nos','seat','fly','diff','pulse'].includes(p.cat)?'':' • '+power()+' → '+power(preview)+' HP'}</p>
- <small>${p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
+ <h2>${p.name}</h2><p>${effect(p)}${p.cat==='light'?' • '+carMass(vehicle())+' → '+carMass(preview)+' lb':styleCats.has(p.cat)||['transmission','nos','seat','fly','diff','pulse'].includes(p.cat)?'':' • '+power()+' → '+power(preview)+' HP'}</p>
+ <small>${p.limited?'Limited • 2FAST':p.style?'Custom series':p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
  <div class="fitRow bottom">${p.cat==='exhaust'?btn('listen','▶ Listen'):''}${btn('fit',on?'Remove':owned?'Equip':!availablePart(p)?p.unlock+' REP • '+money(p.price):'Buy + equip  '+money(p.price),'primary',!availablePart(p)||!owned&&save.cash<p.price)}</div></div></div></div>`
  bindSearch();drawPreview('preview',preview)
+ drawPartCards()
+ if(picked&&document.querySelector('.grid .on')){
+  const grid=document.querySelector('.grid'),card=grid.querySelector('.on')
+  const top=card.offsetTop-grid.querySelector('.card').offsetTop
+  if(top+card.offsetHeight>grid.clientHeight)grid.scrollTop=top-10
+ }
  if($('cabin')){
   const m=cars[preview.id].design
   const x=m?m.seatX:designs[preview.id].pillar+10
@@ -3932,6 +4231,14 @@ function shop(inventory){
   $('cabin').getContext('2d').drawImage($('preview'),16+x-13,4+y-22,34,24,0,0,34,24)
  }
  if(!inventory)$('category').onchange=e=>{search='';category=e.target.value;picked=category+'0';render()}
+}
+function drawPartCards(){
+ for(const canvas of document.querySelectorAll('canvas.fitted')){
+  const part=byId[canvas.dataset.part],v=vehicle()
+  const build={...v,equipped:{...v.equipped,[part.cat]:part.id}}
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false
+  carSprite(build)(ctx,16,4,208,0,false)
+ }
 }
 function bindSearch(){
  $('search').value=search
@@ -4093,7 +4400,7 @@ function action(k){
  if(k.startsWith('pick-')&&byId[k.slice(5)]&&(!byId[k.slice(5)].special||save.bonus))picked=k.slice(5)
  if(k==='fit'){
   const p=byId[picked]
-  if(!p||p.special&&!save.bonus)return
+  if(!p||p.special&&!save.bonus||p.limited&&(!save.fast||v.id!==fastID||!save.owned.includes(p.id)))return
   if(!save.owned.includes(picked)){
    if(!availablePart(p)||save.cash<p.price)return
    save.cash-=p.price;save.owned.push(picked);purchaseSound()
