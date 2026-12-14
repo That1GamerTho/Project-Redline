@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 3.0</title>
+<title>Project Redline • 3.2</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -338,10 +338,10 @@ kbd{color:white;font-size:14px;background:#0f1421;border:1px solid #778191;paddi
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Garage update</small>
-  <h2>Make it yours.</h2>
-  <p>Open Garage → Customize to preview three garage skins and twelve cockpit accessories.</p>
-  <p>Buy once for the whole fleet. Set up each car separately and press V in Cruise Mode to see your cockpit.</p>
+  <small class="kicker">Version 3.2 • Recorded engines</small>
+  <h2>Hear your build.</h2>
+  <p>Try Settings → Rev engine. Hybrid audio blends recorded loops with your engine and exhaust sound.</p>
+  <p>Press V in Cruise to hear the difference inside the cabin. Synth audio keeps playing while recordings load.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -1517,13 +1517,181 @@ function engine(v=vehicle()){
 }
 const mixer=['Motor','Effects','Menu','Music']
 let audio,buses={},voices={},lastLoad=0,lastType='',noise
+
+// 3.1 • Shared CC0 loop bank from https://opengameart.org/content/racing-car-engine-sound-loops
+// Local packs override the shared set. See audio/README.md.
+const bankRPM=[900,1800,3000,4400,6000,7600]
+const sharedFiles=bankRPM.map((_,i)=>i?'loop_'+i+'_0.wav':'loop_0.wav')
+const profiles={I3:[1.06,1.15],I4:[1.08,1.18],I5:[1.03,1.04],I6:[1,1.09],V6:[.97,1.12],V8:[.82,.76],Flat8:[1.09,1.22],V10:[1.14,1.24],V12:[1.12,1.06],H4:[.88,.85],H6:[.94,.95],Rotary:[1.23,1.32]}
+let bankKey='',bankToken=0,loops=[],bankState='Ready to rev',sharedBank,cabin,engineMix,packMap
+function bankStatus(msg){
+ bankState=msg
+ const el=document.getElementById('engineStatus')
+ if(el)el.textContent=msg
+}
+function soundKey(){
+ const car=cars[vehicle().id]
+ const model=!tier('engine')?car.name:''
+ const family=/G35|350Z|350GT/i.test(model)?'vq35':/GT-R.*R35|R35.*GT-R/i.test(model+' '+(!tier('engine')?car.gen:''))?'vr38':engine().toLowerCase()
+ return family+(tier('turbo')?'-turbo':tier('super')?'-sc':'')
+}
+async function mediaRequest(url,json=false){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500)
+ try{
+  const response=await fetch(url,{signal:controller.signal,referrerPolicy:'no-referrer',credentials:'omit'})
+  if(!response.ok)throw Error('Missing engine bank')
+  return await (json?response.json():response.arrayBuffer())
+ }finally{clearTimeout(timer)}
+}
+// Freesound previews. The model is the donor, not necessarily the selected car.
+const donors={
+ i4:['BMW 120d',5820033,[401552,401556,401555,401551],[900,2100,3500,4900]],
+ h4:['WRX exhaust',4168822,[273334],[900]],
+ v6:['3.2 VTEC V6',6823432,[754777],[900]],
+ v8:['V8 exhaust',2396512,[651534],[900]]
+}
+const donorCache=new Map()
+function steadySection(buffer,id){
+ const x=buffer.getChannelData(0),sr=buffer.sampleRate
+ // Find a sustained slice, avoiding silence and sudden blips.
+ const stop=Math.min(x.length,Math.floor(sr*(id===273334?2.3:12)))
+ const hop=Math.max(1,Math.round(.05*sr)),blocks=[]
+ for(let i=hop;i+hop<stop;i+=hop){
+  let e=0,edges=0
+  for(let j=i;j<i+hop;j++){e+=x[j]*x[j];if(x[j-1]<0&&x[j]>=0)edges++}
+  blocks.push([Math.sqrt(e/hop),edges])
+ }
+ const count=Math.min(22,blocks.length)
+ if(count<10)throw Error('Short recording')
+ let best=Infinity,start=0
+ for(let i=0;i<=blocks.length-count;i++){
+  const section=blocks.slice(i,i+count)
+  const avg=section.reduce((a,b)=>a+b[0],0)/count
+  if(avg<.001)continue
+  const score=section.reduce((a,b,k)=>a+Math.abs(b[0]/avg-1)+.01*Math.abs(b[1]-section[Math.max(0,k-1)][1]),0)
+  if(score<best){best=score;start=(i+1)*hop}
+ }
+ if(!isFinite(best))throw Error('Silent recording')
+ const clip=audio.createBuffer(buffer.numberOfChannels,count*hop,sr)
+ for(let c=0;c<buffer.numberOfChannels;c++)clip.getChannelData(c).set(buffer.getChannelData(c).subarray(start,start+count*hop))
+ return clip
+}
+async function donorBank(family,map){
+ if(donorCache.has(family))return donorCache.get(family)
+ const [label,author,ids,anchors]=donors[family]
+ const task=Promise.all(ids.map(async id=>{
+  if(map?.recordings?.includes(id)){
+   try{return await decodeLoop('audio/recordings/'+id+'.mp3',id)}catch{}
+  }
+  const path=Math.floor(id/1000)+'/'+id+'_'+author+'-hq.mp3'
+  return decodeLoop('https://cdn.freesound.org/previews/'+path,id)
+ })).then(buffers=>({buffers,anchors,label:label+(ids.length===1?' • idle blend':' • RPM blend')}))
+ donorCache.set(family,task)
+ try{return await task}catch(e){donorCache.delete(family);throw e}
+}
+async function decodeLoop(url,id){
+ const raw=await audio.decodeAudioData(await mediaRequest(url))
+ const buffer=id?steadySection(raw,id):raw
+ const n=buffer.length,fade=Math.min(Math.floor(n/10),Math.floor(buffer.sampleRate*.015))
+ if(fade<16)throw Error('Short loop')
+ const mono=audio.createBuffer(1,n-fade,buffer.sampleRate),data=mono.getChannelData(0)
+ for(let c=0;c<buffer.numberOfChannels;c++){
+  const src=buffer.getChannelData(c)
+  for(let i=0;i<data.length;i++){
+   const j=i+fade,k=j-data.length
+   data[i]+=(k<0?src[j]:src[j]+(src[k]-src[j])*k/fade)/buffer.numberOfChannels
+  }
+ }
+ let energy=0
+ for(const x of data)energy+=x*x
+ const gain=Math.min(8,.17/Math.max(.001,Math.sqrt(energy/data.length)))
+ for(let i=0;i<data.length;i++)data[i]*=gain
+ return mono
+}
+async function getBank(key){
+ const base=key.split('-')[0],family=engine().toLowerCase()
+ if(location.protocol!=='file:'){
+  packMap??=mediaRequest('audio/packs.json',true).catch(()=>({}))
+  const map=await packMap
+  for(const id of new Set([key,base,family])){
+   if(!/^(wav|ogg|mp3)$/.test(map?.[id]))continue
+   try{
+    const buffers=await Promise.all(bankRPM.map(r=>decodeLoop('audio/engines/'+id+'/'+r+'.'+map[id])))
+    return {buffers,label:id,custom:id!=='shared'}
+   }catch{}
+  }
+ }
+ const local=await packMap
+ if(donors[family]){
+  try{return await donorBank(family,local)}catch{}
+ }
+ if(/^(wav|ogg|mp3)$/.test(local?.shared)){
+  try{
+   const buffers=await Promise.all(bankRPM.map(r=>decodeLoop('audio/engines/shared/'+r+'.'+local.shared)))
+   return {buffers,label:'Shared recording',custom:false}
+  }catch{}
+ }
+ sharedBank??=Promise.all(sharedFiles.map(async name=>{
+  const path='yashimosh/border-run@main/public/sfx/engine/'+name
+  try{return await decodeLoop('https://cdn.jsdelivr.net/gh/'+path)}
+  catch{return decodeLoop('https://raw.githubusercontent.com/'+path.replace('@main','/main'))}
+ })).catch(err=>{sharedBank=null;throw err})
+ return {buffers:await sharedBank,label:'Shared recording',custom:false}
+}
+function clearBank(){
+ bankToken++;bankKey=''
+ for(const v of loops){
+  v.gain.gain.setTargetAtTime(0,audio.currentTime,.018)
+  v.src.stop(audio.currentTime+.12)
+ }
+ loops=[]
+}
+async function selectBank(key){
+ clearBank();bankKey=key
+ const token=bankToken
+ bankStatus('Loading engine audio…')
+ try{
+  const bank=await getBank(key)
+  if(token!==bankToken)return
+  for(const buffer of bank.buffers){
+   const src=audio.createBufferSource(),gain=audio.createGain()
+   src.buffer=buffer;src.loop=true;gain.gain.value=0
+   src.connect(gain).connect(engineMix);src.start()
+   loops.push({src,gain,custom:bank.custom,anchors:bank.anchors})
+  }
+  bankStatus(bank.label+' • '+key.toUpperCase())
+ }catch{
+  if(token===bankToken){clearBank();bankKey=key;bankStatus('Recording unavailable • Synth active')}
+ }
+}
+function driveAudio(type,rpm,pressure,tone,cut,inside,now){
+ const key=save.synthOnly?'':soundKey()
+ if(key!==bankKey){if(key)selectBank(key);else clearBank()}
+ const [pitch,color]=profiles[type]||[1,1]
+ cabin.frequency.setTargetAtTime(inside?1350:19500,now,.07)
+ engineMix.frequency.setTargetAtTime((420+rpm*.25+pressure*2700)*tone.cutoff*color,now,.04)
+ const anchors=loops[0]?.anchors||bankRPM
+ const blend=anchors.length===1?Math.max(0,Math.min(1,(2500-rpm)/1150)):1
+ let low=0
+ while(low<anchors.length-2&&rpm>anchors[low+1])low++
+ const t=anchors.length===1?0:Math.max(0,Math.min(1,(rpm-anchors[low])/(anchors[low+1]-anchors[low])))
+ for(let i=0;i<loops.length;i++){
+  const v=loops[i],weight=i===low?Math.cos(t*Math.PI/2):i===low+1?Math.sin(t*Math.PI/2):0
+  const rate=Math.max(.48,Math.min(2.25,rpm/anchors[i]*(v.custom||v.anchors?1:pitch)*tone.pitch))
+  v.src.playbackRate.setTargetAtTime(rate,now,.032)
+  v.gain.gain.setTargetAtTime(blend*weight*(.36*cut+.55*pressure)*tone.volume,now,.021)
+ }
+ return loops.length?1-blend*(loops[0].custom?.74:.44):1
+}
 function unlock(){
  try{
   if(!audio){
    audio=new AudioContext()
    const out=audio.createDynamicsCompressor()
    out.connect(audio.destination)
-   for(const k of mixer){buses[k]=audio.createGain();buses[k].connect(out)}
+   cabin=audio.createBiquadFilter();cabin.frequency.value=19500;cabin.Q.value=-3;cabin.connect(out)
+   for(const k of mixer){buses[k]=audio.createGain();buses[k].connect(k==='Motor'?cabin:out)}
+   engineMix=audio.createBiquadFilter();engineMix.Q.value=-3;engineMix.connect(buses.Motor)
    mix()
    noise=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate)
    const data=noise.getChannelData(0)
@@ -1568,9 +1736,11 @@ function voice(name,kind,bus,filter,cut,q){
  src.connect(f).connect(gain).connect(buses[bus]);src.start()
  voices[name]={src,f,gain}
 }
-function motor(rpm,load,speed=0,slip=false,boost=0,spraying=false,tone=exhaustTone()){
+function motor(rpm,load,speed=0,slip=false,boost=0,spraying=false,tone=exhaustTone(),inside=false){
  if(!audio)return
  if(!voices.block){
+  voice('blower','triangle','Motor','bandpass',2100,1.2)
+  voice('resonance','sine','Motor','lowpass',520,.5)
   voice('block','sine','Motor','lowpass',1200,1.2)
   voice('pipe','sine','Motor','lowpass',350,1.8)
   voice('intake','noise','Motor','bandpass',650,1.6)
@@ -1588,13 +1758,18 @@ function motor(rpm,load,speed=0,slip=false,boost=0,spraying=false,tone=exhaustTo
   const v=voices[name]
   if(freq)v.src.frequency.setTargetAtTime(freq,now,.028)
   if(cut)v.f.frequency.setTargetAtTime(cut,now,.04)
-  v.gain.gain.setTargetAtTime(amp,now,.024)
+  v.gain.gain.setTargetAtTime(amp*(name==='block'||name==='pipe'?synth:1)*(inside&&['road','wind','tire','spool'].includes(name)?.42:1),now,.024)
  }
  const rev=rpm/7800,rough=(1-rev)*.009+.0018
  const base=rpm/120*(1+rough*(Math.sin(now*31)+.6*Math.sin(now*47)))
  const deep=['V8','H4','H6'].includes(type)
  const cut=rpm>=7520&&Math.sin(now*90)>0?.29:1
  const pressure=load*cut
+ const synth=driveAudio(type,rpm,pressure,tone,cut,inside,now)
+ const sc=tier('super')
+ set('blower',rpm*(.255+.014*sc),sc?rev*(.018+.067*pressure):0,620+rev*2200)
+ const vq=bankKey.startsWith('vq35')
+ set('resonance',base*(vq?12:deep?4:6),(.024+.048*pressure)*tone.volume*synth,220+rev*(vq?770:410))
  set('block',base,.11+pressure*(.28+rev*.14),320+rev*1120+pressure*(600+tone.cutoff*280))
  set('pipe',base*tone.pitch*(1+.001*Math.sin(now*17)),(.17+.25*pressure)*tone.volume,((deep?175:245)+rev*390)*tone.cutoff)
  set('intake',0,.017+pressure*(.06+.12*rev),310+rev*1550)
@@ -1609,6 +1784,8 @@ function motor(rpm,load,speed=0,slip=false,boost=0,spraying=false,tone=exhaustTo
  lastLoad=boost*load
 }
 function silence(){
+ for(const v of loops)v.gain.gain.setTargetAtTime(0,audio.currentTime,.022)
+ if(cabin)cabin.frequency.setTargetAtTime(19500,audio.currentTime,.06)
  if(audio)for(let v of Object.values(voices))v.gain.gain.setTargetAtTime(0,audio.currentTime,.023)
  lastLoad=0
 }
@@ -1774,7 +1951,7 @@ function sampleExhaust(tone,preview=false){
  function run(t){
   const sec=(t-start)/1000
   const rpm=sec<1?1250+5500*Math.sin(sec*1.57):Math.max(920,6750-(sec-1)*5400)
-  motor(rpm,sec<1?1:0,0,false,0,false,tone)
+  motor(rpm,sec<1?1:0,0,false,tier('turbo')?rpm/7600:0,false,tone)
   stepExhaust(state,sec-state.clock);state.clock=sec
   const running=sec<2.22||state.popCount||state.pop>0
   if(g){
@@ -2810,6 +2987,8 @@ function drive(k,down,source=k){
  r.delay*=r.box.factor*(1-.05*tier('fly'));r.armed=0
  r.rpm=Math.max(900,Math.min(7800,r.speed/gearMax(r.gear)*7600))
  burst(850,.105,.34,145);hit(104,.135,.24,'Effects')
+ if(k==='down')hit(180+r.gear*13,.15,.11,'Motor')
+ else hit(72,.085,.15,'Effects',.055)
 }
 // Five seconds to warm tires, four seconds to stage. Carry grip into launch only.
 function tireGrip(seconds){
@@ -2927,7 +3106,7 @@ function tick(t){
   if(r.done)return
   if(!r.cruise&&(trial?r.d:Math.max(r.d,r.ai.d))>=limit()){paintRace(dt);finish();return}
  }
- motor(r.rpm,r.gas&&!r.delay&&!r.brake?1:0,r.speed,r.slip,r.boost,r.jet)
+ motor(r.rpm,r.gas&&!r.delay&&!r.brake?1:0,r.speed,r.slip,r.boost,r.jet,exhaustTone(),!!r.inside)
  paintRace(dt);frame=requestAnimationFrame(tick)
 }
 function finish(){
@@ -3826,8 +4005,12 @@ function settings(){
  screenEl.innerHTML=`<div class="page"><div class="row"><h1>Settings</h1>${btn('codes','Enter code')}${btn('garage','Done','primary')}</div><div class="split">
  <div class="panel"><h2>Display</h2><div class="row">${btn('quality',save.low?'Low • 30 FPS':'High • 60 FPS','on')}${btn('full','Fullscreen')}</div><div class="row"><h2 class="push">Audio</h2>${btn('mute',save.muted?'Unmute':'Mute')}</div>
  ${mixer.map(k=>range(k,k,save.levels[k],0,100)).join('')}
- ${btn('test','Rev engine','bottom')}</div>
- <div class="panel"><h2>Driver profile</h2><p>Autosaves in this browser. Export before moving between sites or opening a different file.</p>
+ <div class="row">${btn('test','Rev engine','bottom')}${btn('bankMode',save.synthOnly?'Synth only':'Hybrid audio','bottom')}</div><p id="engineStatus">${save.synthOnly?'Synth only':bankState}</p></div>
+ <div class="panel"><details><summary>Engine recording credits</summary>
+ <p>Edited, looped and pitch-shifted from Freesound. RPM values are game mix points.</p>
+ <p><a style="color:inherit" href="https://freesound.org/people/EvanBoyerman/sounds/754777/" target="_blank" rel="noopener">Sports Car Idling - Exhaust by EvanBoyerman</a> • <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+ <p>CC0 • BMW 120d by GiocoSound, WRX by ulose2piranha, V8 by overmedium. Shared loops from OpenGameArt.</p></details>
+ <h2>Driver profile</h2><p>Autosaves in this browser. Export before moving between sites or opening a different file.</p>
  <div class="row">${btn('export','Export save')}${btn('import','Import save')}</div>
  <h2>Controls</h2><p>1–5 • Main menus　 Esc • Garage　 F • Fullscreen<br>W / ↑ • Gas　 S / ↓ • Brake　 B + gas • Burnout<br>E • Shift up　 Q • Downshift　 Hold Shift / Space • NOS<br>L • Launch control　 P • Pause　 Enter • Stage / retry</p><p>Lift within 3 seconds at redline. Shift back up within 1 second after an overrev.</p><small class="bottom">Project Redline / v3.0</small></div></div></div>`
 }
@@ -3887,6 +4070,9 @@ function action(k){
   return
  }
  if(k==='pull'){cancelAnimationFrame(frame);dyno(true);return}
+ if(k==='bankMode'){
+  save.synthOnly=!save.synthOnly;clearBank();bankStatus(save.synthOnly?'Synth only':'Ready to rev');persist();settings();return
+ }
  if(k==='mute'){save.muted=!save.muted;mix();persist()}
  if(k==='quality'){save.low=!save.low;persist()}
  if(browseAction(k)||highwayAction(k)||careerAction(k))return
