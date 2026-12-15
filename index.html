@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 5.0.1</title>
+<title>Project Redline • 5.0.3</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -598,7 +598,7 @@ nav button:last-child{flex:1.13}
 .crewSummary strong{font-size:35px}
 .crewSummary .crewMark{font-size:18px;align-self:flex-start;padding:6px 10px}
 .crewTable{height:393px;overflow:auto;background:#0d1523}
-.crewLine{grid-template-columns:64px 1.3fr 1.6fr .7fr .8fr .75fr .9fr;height:54px}
+.crewLine{grid-template-columns:70px minmax(0,2fr) 1.25fr 1fr 1fr;height:54px}
 .crewLine:first-child{position:sticky;top:0;background:#324259;height:42px;text-transform:uppercase;font:900 14px Arial;color:#c8e2fd}
 .crewPage .self{box-shadow:inset 4px 0 #60ffe7;background:#15394b}
 .crewPrize{text-align:center}
@@ -637,7 +637,7 @@ main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 5.0.1 · Multiplayer</small>
+  <small class="kicker">Version 5.0.3 · Multiplayer</small>
   <h2>NoHesi crews</h2>
   <p>Bring 2–4 drivers to the same highway. Share a rank in Competitive or drive together without points in Convoy.</p>
   <p>Earn Swim Team at 100,000 crew points and Unstoppable at one million. Your solo badges stay with you.</p>
@@ -3478,7 +3478,7 @@ function throughGlass(r,x,y,w,h,mirror,side=0){
   if(n.crew){
    const ty=Math.max(11,top-2),tx=Math.min(w-38,Math.max(38,cx))
    b(tx-38,ty-10,76,11,'#071525eb');g.textAlign='center';g.fillStyle='#63ffe0';g.font='bold 9px Arial';g.fillText(n.crew,tx,ty-2,72)
-   if(n.fire&&!mirror)glow(cx,bottom-4,Math.min(17,width*.4),n.fire===1?'#50cfffcc':'#ff7722cc')
+   if(!mirror)crewLights(g,n,cx,top,width,height,r.time)
   }
   if(night&&!save.low&&width>13)for(const sign of [-1,1])glow(cx+sign*2.1*s,top+height*.56,1.5*s,mirror?'#b7ebff70':'#ff243692')
   if(police&&n.active){
@@ -3977,8 +3977,9 @@ function crewPage(){
   html=crewHeader('Unstoppable',btn('cBack','Back'))+'<div class="crewPrize"><small>ONE MILLION · CHOOSE ONE CAR TO KEEP</small><div class="redPair">'+crewCars.map(id=>btn('cPick'+id,'<small>'+cars[id].make+'</small><canvas id="pr'+id+'" width="240" height="90"></canvas><b>'+cars[id].model+'</b><span>'+crewNum(cars[id].hp)+' HP</span>',cc.pick===id?'selected':'')).join('')+'</div>'+btn('cClaim',cc.pick?'Claim '+cars[cc.pick].model:'Select a car','primary',!cc.pick)+'</div>'
  }else if(cc.view==='board'){
   html=crewHeader('Crew leaderboard',btn('cBoard','Refresh')+btn('cBack','Back'))+
-   '<div class="crewTable"><div class="crewLine"><b>Rank</b><b>Crew</b><b>Driver</b><b>Time</b><b>Score</b><b>Run time</b><b>Crew total</b></div>'+
-   (cc.rows.map(x=>'<div class="crewLine '+(x.mine?'self':'')+'"><b>#'+x.place+'</b><span>'+mpEsc(x.title)+'</span><span>'+mpEsc(x.nickname)+' '+(x.solo>=redGoal?redMark():x.solo>=swimGoal?swimmerMark():'')+crewMark(x.total)+'</span><span>'+crewTime(x.duration)+'</span><b>'+crewNum(x.points)+'</b><span>'+crewTime(x.elapsed)+'</span><strong>'+crewNum(x.total)+'</strong></div>').join('')||'<p>No ranked runs yet.</p>')+'</div><p>Best crew total per driver. Tied totals share a rank. Time shows individual survival.</p>'
+   '<div class="crewTable"><div class="crewLine"><b>Rank</b><b>Crew</b><b>Tier</b><b>Run time</b><b>Crew total</b></div>'+
+   (cc.rows.some(x=>'nickname' in x)?'<p>Run Crew-5.0.2.sql in Supabase to enable crew records.</p>':
+    cc.rows.map(x=>'<div class="crewLine"><b>#'+x.place+'</b><span>'+mpEsc(x.title)+'</span><span>'+crewMark(x.total)+'</span><span>'+crewTime(x.elapsed)+'</span><strong>'+crewNum(x.total)+'</strong></div>').join('')||'<p>No ranked runs yet.</p>')+'</div><p>Best run per crew name. Tied scores share a rank.</p>'
  }else if(!room){
   html=crewHeader('NoHesi',btn('cBoard','Crew leaderboard','swimSelected')+btn('cBack','Drag racing'))+
   `<div class="crewGrid"><div class="panel"><small class="kicker">First person · 2–4 drivers</small><h2>Create a crew</h2>
@@ -4147,11 +4148,79 @@ function crewAction(k){
  else if(!cc.busy&&!cc.room)return false
  return true
 }
+function crewMotion(r){
+ const tone=r.overrunTone
+ let fire=0,strength=0
+ if(!isEV()&&!r.failure){
+  if(r.jet){fire=1;strength=1.2}
+  else if(r.pop>0&&tone?.flame&&(!tone.whistle||tone.hold-r.pop<2.69)){
+   fire=tone.whistle?3:tone.tune==='blast'?4:2
+   strength=Math.round(100*tone.flame*Math.min(1,r.pop*(tone.hold?5:25)))/100
+  }
+ }
+ return {...mpMotion(r),fire,strength,brake:!!r.brake,dir:Math.sign(r.target-r.lane)}
+}
+function crewLights(g,n,x,y,w,h,t){
+ if(w<5||!(n.fire||n.brake||n.signal))return
+ const {box:b,glow}=pens(g),sx=w/68,sy=h/52
+ const lamp=(u,v,a,c,color)=>b(x+u*sx,y+v*sy,Math.max(1,a*sx),Math.max(1,c*sy),color)
+ if(n.brake){
+  lamp(-8,16,16,3,'#ff1429');lamp(-6,16,12,1,'#fff3db')
+  if(!save.low)glow(x,y+17*sy,9*sx,'#ff092a99')
+ }
+ for(const side of [-1,1]){
+  const cx=x+side*20*sx
+  if(n.brake){
+   if(!save.low)glow(cx,y+29*sy,Math.max(4,17*sx),'#ff051cdf')
+   lamp(side*20-8,26,16,7,'#ff0920')
+   lamp(side*20-7,27,14,3,'#ffb195')
+   lamp(side*20-6,28,12,1,'#fff9dc')
+  }
+  if(n.signal===side){
+   if(!save.low)glow(x+side*25*sx,y+29*sy,Math.max(4,14*sx),'#ff9e00ee')
+   lamp(side*24-5,26,10,7,'#ff9300')
+   lamp(side*24-4,27,8,4,'#fff485')
+  }
+  if(!n.fire)continue
+  const blue=n.fire===1,isr=n.fire===3,blast=n.fire===4
+  const phase=Math.floor(t*32)*1.73+side*2.6
+  const len=(6+8*n.strength)*(.88+.12*Math.sin(phase))
+  const outer=blue?'#306aff':isr?'#ff5122':'#ff4510'
+  const inner=blue?'#49dfff':isr?'#ffcb63':'#ff9822'
+  g.save();g.translate(x+side*19*sx,y+42*sy);g.scale(side*sx,sy)
+  const p=pens(g).poly,a=blast?7:4
+  b(-5,-2,10,4,'#12101d');b(-4,-2,8,1,'#aaa8b7')
+  if(!save.low)glow(1,4,10+len*.5,outer+'bb')
+  const tip=Math.round(3+2*Math.cos(phase))
+  p(outer,-a,0,a,0,a+2,6,tip+3,len*.66,tip+1,len*.52,tip,len,-2,len*.6,-4,len*.74,-a,5)
+  p(inner,-3,0,4,0,a,5,tip,len*.77,-2,len*.45)
+  p('#fffce8',-2,0,3,0,2,4,tip,len*.5,-2,5)
+  b(-2,0,5,2,isr?'#c5eeff':'#fffde8')
+  if(!save.low&&w>24){
+   for(let k=0;k<3;k++){
+    const f=(t*5+k/3)%1
+    b(3+Math.sin(phase+k)*6,4+f*len,1,2,inner)
+   }
+  }
+  g.restore()
+ }
+}
+
 function crewReceive(p){
  if(!cc.run||!p||!Number.isFinite(p.t)||!Number.isFinite(p.d)||!Number.isFinite(p.v)||!Number.isFinite(p.lane)||p.mine)return
  const current=cc.remote.get(p.seat)
  if(current&&current.t>p.t||p.t>cc.run.tick/125+2||p.lane<0||p.lane>3||p.v<0||p.v>650)return
- cc.remote.set(p.seat,{d:p.d,v:p.v,lane:p.lane,t:p.t,fire:p.fire})
+ const prev=current||{t:0,v:45,lane:p.seat}
+ const dt=p.t-prev.t
+ const direction=Math.abs(p.dir)===1?Math.sign(p.dir):Math.abs(p.lane-prev.lane)>.03?Math.sign(p.lane-prev.lane):0
+ const turn=direction&&(direction!==prev.dir||p.t-prev.turn>.46)
+ const brake=typeof p.brake==='boolean'?p.brake:dt>0&&dt<1&&prev.v-p.v>dt*24
+ const fire=[1,2,3,4].includes(p.fire)?p.fire:0
+ const strength=Number.isFinite(p.strength)?Math.min(2.5,Math.max(.1,p.strength)):1
+ cc.remote.set(p.seat,{d:p.d,v:p.v,lane:p.lane,t:p.t,
+  dir:direction||prev.dir,turn:turn?p.t:prev.turn,
+  brakeEnd:brake?p.t+.2:prev.brakeEnd,
+  fire:fire||prev.fire,strength:fire?strength:prev.strength,fireEnd:fire?p.t+.15:prev.fireEnd})
 }
 const crewModels=[16,27,31,46,50,62,85,99,105,123,135,152,156,166,179,193]
 function crewTraffic(seed,time,d){
@@ -4167,6 +4236,10 @@ function crewTraffic(seed,time,d){
  }
  return traffic
 }
+function crewBlink(n,t){
+ const age=t-n.turn
+ return age>=-.12&&(age<.14||age>=.22&&age<.36)?n.dir:0
+}
 function crewScene(r){
  const room=cc.room
  r.traffic=crewTraffic(room.seed,r.time,r.d)
@@ -4181,7 +4254,8 @@ function crewScene(r){
   const shown=old?old.lane+(n.lane-old.lane)*blend:n.lane
   r.remoteView.set(key,{time:r.time,lane:shown})
   r.traffic.push({lane:shown,d:ahead,
-   speed:n.v,model:cars[id]?.design?id:27,crew:p.spec.name,paint:/^#[0-9a-f]{6}$/i.test(p.spec.paint)?p.spec.paint:undefined,fire:n.fire})
+   speed:n.v,model:cars[id]?.design?id:27,crew:p.spec.name,paint:/^#[0-9a-f]{6}$/i.test(p.spec.paint)?p.spec.paint:undefined,fire:r.time<n.fireEnd?n.fire:0,strength:n.strength,
+   brake:r.time<n.brakeEnd,signal:crewBlink(n,r.time)})
  }
 }
 function crewStop(reason){
@@ -4205,7 +4279,7 @@ function crewTick(r,t){
    if(run.tick%5===0)run.path.push([+r.d.toFixed(3),+r.lane.toFixed(3),+r.speed.toFixed(2)])
   }
   if(run.path.length>260){crewStop('retire');return}
-  if(mp.live&&t>=run.next){run.next=t+83;mp.send({...mpMotion(r),seat:crewMe().seat,t:run.tick/125,lane:r.lane})}
+  if(mp.live&&t>=run.next){run.next=t+83;mp.send({...crewMotion(r),seat:crewMe().seat,t:run.tick/125,lane:r.lane})}
   crewScene(r);motor(r.rpm,r.gas&&!r.delay&&!r.brake?1:0,r.speed,false,r.boost,r.jet,exhaustTone(),true)
   highwayPaint(r)
  }
@@ -4398,11 +4472,15 @@ function cutStep(r,dt){
   let pace=n.speed
   // Traffic behind the player queues instead of hitting a stationary car at spawn.
   if(near&&gap<=-24&&gap>-34)pace=Math.min(pace,r.speed)
+  // Cap a trailing NPC at the rear bumper, even on a long frame.
+  // Steering into an occupied lane still counts as a side collision.
+  if(near&&Math.abs(n.lane-priorLane)<cutMotion.overlap&&gap<=cutMotion.rear&&h>0)
+   pace=Math.min(pace,(cutMotion.rear-gap)/h)
   for(const a of r.traffic)if(n!==a&&a.lane===n.lane&&a.d>n.d&&a.d-n.d<32)pace=Math.min(pace,Math.max(0,(a.d-n.d-26)*10))
   n.d+=pace*h;n.pace=pace;n.turn+=advanceWheel(pace,dt)
   const dist=n.d-r.d
   if(dist>25&&!n.scored)n.passed=false
-  if(near&&dist>cutMotion.rear&&dist<cutMotion.front){
+  if(near&&dist>cutMotion.rear+1e-7&&dist<cutMotion.front){
    r.crashed=true;return
   }
   if(!n.passed&&dist<=-23&&r.speed>pace){
