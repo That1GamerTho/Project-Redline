@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 4.0.4</title>
+<title>Project Redline • 4.0.6</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -529,10 +529,10 @@ nav button:last-child{flex:1.13}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 4.0.4 • Multiplayer</small>
-  <h2>Across the finish line</h2>
+  <small class="kicker">Version 4.0.6 • Dealership &amp; tuning</small>
+  <h2>Infiniti Q50 Coupe</h2>
+  <p>Find the new 400 HP coupe under Nissan. Search Q50 or Q60 to take it for a test drive.</p>
   <p>Keep rolling for 3.6 seconds after you finish. Your time and speed lock in at the stripe.</p>
-  <p>Find the new bobblehead in Customize → Dash toys for 67,000 coins. Press V in Cruise to see it bounce along.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -1045,6 +1045,13 @@ for(const [series,gen,hue,hp,weight,price,rim,aero] of bullRoster){
  const design={series,aero,ax:[rear,front],cBase,cTop,aTop,aBase,roof,belt,radius:15,type:'M',nose:'e',tail:'l',hue,rim,inset:5,flags:['inlet',...(aero>=2?['wing']:[])],lamp:45,tailY:belt+2,seatX:101}
  cars.push({model,name:model+' '+gen,region:'EU',gen,make:'Lamborghini',alias:'lambo '+series.normalize('NFD').replace(/[\u0300-\u036f]/g,''),hp,weight,price,motorType,design,bull:motorType})
 }
+// Append after the original roster so every saved garage keeps its IDs.
+const q50ID=cars.length
+finishes.RS='#b82135'
+cars.push({name:'Nissan Skyline / Infiniti Q50 Coupe',model:'Nissan Skyline / Infiniti Q50 Coupe',
+ make:'Nissan',region:'AS',gen:'Red Sport 400',alias:'Infiniti Q60 coupe CV37 VR30DDTT 3.0 twin turbo',
+ hp:400,weight:3862,price:19000,motorType:'V6',
+ design:{ax:[43,165],radius:15,cBase:21,cTop:74,aTop:111,aBase:148,roof:12,belt:34,type:'C',nose:'s',tail:'l',hue:'RS',rim:9,inset:5,flags:[],lamp:41,tailY:37,seatX:94}})
 
 
 
@@ -1108,6 +1115,7 @@ function modelBody(v,m){
   }
   if(angular)frame=[c,h+1,u-4,y+1,u,y,a,y,a+4,y+1,f,h+2]
   if(id===evID)frame=[9,34,24,11,32,7,48,6,103,6,118,8,132,15,157,33]
+  if(id===q50ID)frame=[18,35,34,30,56,18,70,13,82,11,103,11,116,13,127,18,150,35]
   if(id===181)frame=[22,38,48,23,64,16,76,15,108,15,117,17,142,38]
   if(charger)frame=[23,36,41,26,58,17,72,13,92,12,113,13,122,15,152,36]
   if(id===186)frame=[28,35,58,16,67,14,111,14,118,16,145,35]
@@ -1138,6 +1146,7 @@ function modelBody(v,m){
   if(id===40)pane=[49,33,68,22,78,19,98,18,109,20,121,25,137,35,72,34]
   if(id===77)pane=[46,33,69,22,82,20,100,20,112,23,f-9,h-2,73,35]
   if(id===evID)pane=[29,30,47,10,105,10,119,13,135,22,148,31,80,31]
+  if(id===q50ID)pane=[39,29,51,26,61,20,74,16,88,14,104,14,115,16,125,21,141,33,86,32,55,31]
   p(tint,...pane)
   // Put sky reflections entirely inside the window aperture.
   const glass=surface(208,80),q=pens(glass)
@@ -1191,6 +1200,7 @@ function modelBody(v,m){
  if(truck)shoulder=[L+1,h-1,c-2,h-1,c,h+1,f,h,...noseEdge]
  if(has('hotrod'))shoulder=[L+13,h+6,L+24,h,c,h,f,h,E-20,h+1,E-19,base]
  if(id===evID)shoulder=[6,34,18,31,40,31,142,33,158,33,183,36,201,41]
+ if(id===q50ID)shoulder=[6,32,19,31,38,29,56,31,87,33,138,34,157,32,175,34,190,37,201,42]
  if(id===181)shoulder=[7,35,32,32,51,32,82,38,119,38,154,34,180,35,202,38]
  if(charger)shoulder=[6,29,22,30,48,31,81,35,133,35,156,34,181,35,196,38,202,41]
  if(id===186)shoulder=[6,32,37,31,70,35,126,35,159,33,191,34,202,36]
@@ -1570,6 +1580,32 @@ function modelBody(v,m){
   l(129,44,143,42,steel);l(131,47,140,46,steel)
   p(ink,176,36,190,39,201,48,188,46)
   l(181,38,197,45,snow);b(186,53,13,3,ink)
+ }
+ if(id===q50ID){
+  // Swept window surround, hooked rear quarter glass and shoulder crease.
+  path('#c6d3df',[39,29,49,27,62,19,74,15,88,13,104,13,116,15,125,20,142,32])
+  p(color,37,27,59,21,49,27,56,31,40,30)
+  path('#d9e4ec',[57,22,48,27,55,31,86,32,140,33])
+  l(63,14,74,12,s(1.46));l(75,12,103,11,s(1.54))
+  p(ink,130,33,133,28,141,28,144,31,141,34)
+  b(133,28,8,2,s(1.23));b(139,30,4,1,snow)
+  if(!wing){b(6,30,17,2,s(.62));l(6,30,23,30,s(1.36))}
+  p('#401323',6,34,30,34,21,41,8,41)
+  path('#ff3651',[7,35,26,35,20,39,8,39]);l(8,36,22,36,'#ff8972')
+  if(!t('lampkit')){
+   p(ink,177,36,189,38,201,42,201,46,192,46,184,42)
+   path(snow,[180,38,189,40,194,44,200,43]);b(191,40,4,2,'#b2eaff')
+   l(184,40,187,41,gold)
+  }
+  if(!t('livery')&&!t('decal')){
+   l(58,33,129,38,s(1.23));l(68,58,139,52,s(.77))
+   b(133,43,6,2,steel);b(134,43,4,1,snow);b(138,44,2,1,ember)
+  }
+  if(!kit){
+   p(ink,185,50,201,47,202,60,185,63,190,57)
+   l(186,50,194,50,steel);l(186,51,189,57,s(1.47))
+   b(184,63,19,2,ink);b(7,60,17,4,ink);b(6,62,10,2,steel);b(7,62,7,1,snow)
+  }
  }
  if(id===horseID){
   // S650 fastback deck, raised rear spoiler and three-bar rear lamps.
@@ -2511,6 +2547,7 @@ family('jag','AJ','jag',1.07,.8,1.05,[141,142,138])
 family('vq35','VQ35','vq35',1.17,.62,1.29,[25,27])
 family('vq37','VQ37','vq37',1.24,.6,1.34,[26])
 family('vr38','VR38','vr38',.95,.52,.94,[12,13])
+family('vr30','VR30','vr38',1.12,.58,1.08,[q50ID])
 family('vg','VG30','vq35',.86,.73,1.02,[24])
 family('gr','GR',null,.98,.52,1.06,[47,50,51,52])
 family('nsx','NSX','nsx',1.33,.46,1.25,[72,73])
@@ -3697,10 +3734,10 @@ const mpEsc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceA
 const mp={room:null,timer:0,busy:false,stats:worldRead(':ranks'),msg:'',sprites:new Map(),gen:0,ping:0,ws:null,live:false,old:null,errors:0}
 function mpSpec(){
  const v=vehicle()
- return {name:save.driver.name,id:isEV(v)?103:v.id===horseID?167:v.id,variant:isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,hp:power(),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false)}
+ return {name:save.driver.name,id:v.id===q50ID?27:isEV(v)?103:v.id===horseID?167:v.id,variant:v.id===q50ID?'q50coupe':isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,hp:power(),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false)}
 }
 function mpCar(s){
- const v=fresh(s.id===103&&s.variant==='ioniq5n'?evID:s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0)
+ const v=fresh(s.id===27&&s.variant==='q50coupe'?q50ID:s.id===103&&s.variant==='ioniq5n'?evID:s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0)
  for(const k of s.gear.slice(0,80)){
   if(typeof k!=='string'||!Object.hasOwn(byId,k))continue
   const p=byId[k]
@@ -4072,7 +4109,8 @@ function worldFinish(r){
  status.textContent='Submitting…'
  const d=save.driver,body={nickname:d.name,avatar:[...features.map(([,key])=>d[key]),...d.look,...d.dye],car:vehicle().id,points:r.points,chains:r.chains.slice(),mph:Math.round(r.top),elapsed_ms:Math.round(r.time*1000)}
  // Leaderboard v3.8 only stores a car number. Use the spare high bit
- // of the 0–3 face style field to distinguish this Mustang variant.
+ // of the 0–3 face style field to distinguish newer models.
+ if(body.car===q50ID){body.car=27;body.avatar[1]|=8}
  if(body.car===evID){body.car=103;body.avatar[1]|=8}
  if(body.car===horseID){body.car=167;body.avatar[1]|=8}
  worldSerial(async()=>{
@@ -4098,8 +4136,11 @@ function worldRow(x){
  row.className='worldLine'+(x.mine?' myLine':'')
  const tag=document.createElement('strong');tag.textContent='#'+x.place;row.append(tag)
  if(x.place<=3)row.style.setProperty('--medal',['#ffd064','#c6d9ef','#f69862'][x.place-1])
- const pic=document.createElement('canvas');pic.width=pic.height=54;const avatar=x.avatar.slice(),horse=x.car===167&&!!(avatar[1]&8),ev=x.car===103&&!!(avatar[1]&8);if(horse||ev)avatar[1]&=7;worldAvatar(pic,avatar);row.append(pic)
- for(const val of [x.nickname,cars[ev?evID:horse?horseID:x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',x.points.toLocaleString()]){
+ const pic=document.createElement('canvas');pic.width=pic.height=54;const avatar=x.avatar.slice()
+ const variant=(avatar[1]&8)?({27:q50ID,167:horseID,103:evID})[x.car]:undefined
+ if(variant!==undefined)avatar[1]&=7
+ worldAvatar(pic,avatar);row.append(pic)
+ for(const val of [x.nickname,cars[variant??x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',x.points.toLocaleString()]){
   const cell=document.createElement('span');cell.textContent=val;cell.title=val;row.append(cell)
  }
  return row
@@ -5170,7 +5211,12 @@ function simulate(dt){
  else if(isEV()&&throttle){
   const rate=60/evTime(vehicle())
   const above=Math.max(0,before-60)
-  r.speed=Math.min(max,before+dt*rate/(1+.014*above+.00023*above*above))
+  if(vehicle().equipped.ecu==='ecu5n'){
+   // Keep the 2.7 s launch. Ramp up from 60 to 110 mph, then taper to the limiter.
+   const x=Math.min(1,above/50)
+   const pull=rate+(41.5-rate)*x*x*(3-2*x)-.04*Math.max(0,before-110)
+   r.speed=Math.min(max,before+dt*pull)
+  }else r.speed=Math.min(max,before+dt*rate/(1+.014*above+.00023*above*above))
  }
  else if(throttle&&r.delay<=0)r.speed=r.speed>max?Math.max(max,r.speed-dt*3):Math.min(max,r.speed+dt*(accel-.00028*r.speed*r.speed))
  else r.speed=Math.max(0,r.speed-dt*3.6)
