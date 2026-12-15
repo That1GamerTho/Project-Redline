@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 6.3</title>
+<title>Project Redline • 6.5</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -547,6 +547,27 @@ nav button:last-child{flex:1.13}
 .mpPicker .model span{font-size:15px}
 .mpPicker .row:last-child{margin:0}
 
+#redFilm.wwFilm{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#275978,#0b2038 46%,#030615 82%);box-shadow:inset 0 25px #020610,inset 0 -25px #020610}
+#redFilm.wwFilm strong{color:white;text-shadow:0 4px #297393,0 0 32px #60eaff88}
+#redFilm.wwFilm small,#redFilm.wwFilm p{color:#acfbff}
+#redFilm.wwFilm .redPair button{background:linear-gradient(155deg,#17334b,#060e20);border-color:#346381}
+#redFilm.wwFilm .redPair button.selected{border-color:white;box-shadow:0 0 32px #46deff66,inset 0 -5px #8dfcff}
+#redFilm.wwFilm .redHero{filter:drop-shadow(0 0 28px #64edff77)}
+#redFilm.wwFilm .elitePin,#redFilm.wwFilm .elitePin svg{display:block;width:270px;height:245px}
+.wwRoad{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.wwRoad i{position:absolute;left:50%;top:43%;width:790px;height:3px;transform-origin:left;background:linear-gradient(90deg,transparent 34%,#b8ffffaa,transparent 68%);background-size:200% 100%;animation:whiteFly 1.3s linear infinite}
+.whiteCount{font:italic 1000 144px Arial;letter-spacing:-9px;color:#fff}
+@keyframes whiteFly{from{background-position:150%}to{background-position:-40%}}
+@keyframes whiteDrop{0%{transform:scale(2.1);opacity:0}24%{transform:scale(.89);opacity:1}40%{transform:scale(1)}100%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:no-preference){.wwFilm .redShot .redHero{animation:whiteDrop 3s ease-out both}}
+@media(prefers-reduced-motion:reduce){.wwRoad{display:none}}
+.crewPage .crewMilestones{overflow-y:auto;min-height:0}
+.crewPage .crewMilestones>b{padding-top:7px}
+.crewPage .crewMilestones p{font-size:16px;margin:2px 0}
+.swimPage .swimInfo{overflow-y:auto;gap:7px}.swimPage .swimInfo p{font-size:17px}.swimInfo .redGoal.ww{color:#bdffff}
+.elitePin{width:28px;height:26px}.elitePin svg{width:100%;height:100%}
+.crewMark .elitePin{display:inline-block;width:26px;height:22px;vertical-align:middle}
+
 #redFilm{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse at 50% 48%,#68102688,transparent 65%),repeating-linear-gradient(115deg,#ffffff03 0 2px,transparent 2px 17px),#090912;color:white;box-shadow:inset 0 5px #f62946,inset 0 -5px #f62946}
 #redFilm strong{display:block;font:italic 1000 65px/1.2 Arial;text-transform:uppercase;letter-spacing:-3px}
 #redFilm small,#redFilm p{display:block;color:#ff7288;font:bold 18px monospace;letter-spacing:3px;margin:14px 0}
@@ -734,7 +755,39 @@ header #newsButton{font-size:14px;padding:9px}
 #dragCoach u{height:4px;flex:1;background:#344961}
 #dragCoach u.lit{background:#67efce}
 .controls button.coachTarget{outline:3px solid #ffda82;outline-offset:2px;box-shadow:0 0 18px #ffc75766}
-</style></head>
+</style><style>
+@media(prefers-reduced-motion:no-preference){
+ #jamesScene:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 38%,#ffcf7738 49%,transparent 60%);animation:jamesSweep .85s ease-out both}
+ @keyframes jamesSweep{from{transform:translateX(-90%)}to{transform:translateX(90%)}}
+ #jamesScene.taunt .jamesTalk img{animation:jamesPunch .32s ease-out}
+ @keyframes jamesPunch{35%{transform:scale(1.09) rotate(-3deg);border-color:#ffca56}}
+}
+.jamesSky{position:absolute;inset:58px 0 212px;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 41% 58%,transparent 40%,#21091c9c),linear-gradient(0deg,#fc481c42,transparent 32%)}
+.jamesSky i{position:absolute;left:var(--x);bottom:-10px;width:4px;height:4px;background:#ffed96;box-shadow:0 0 7px 2px #ff551d,4px 6px #ff5d26;animation:jamesEmber var(--speed) linear var(--delay) infinite}
+@keyframes jamesEmber{0%{opacity:0}18%{opacity:1}100%{transform:translate(-185px,-375px);opacity:0}}
+#jamesScene.taunt .jamesSky{animation:jamesHeat .8s ease-out both}
+@keyframes jamesHeat{from{box-shadow:inset 0 -130px 110px #ff701777}to{box-shadow:inset 0 -35px 75px #f33b1944}}
+@media(prefers-reduced-motion:no-preference){
+ #jamesScene.taunt #jamesStrip{animation:jamesZoom .64s cubic-bezier(.15,.78,.26,1) forwards}
+ @keyframes jamesZoom{from{transform:scale(1)}to{transform:scale(1.15) translateX(3%)}}
+ #jamesScene .jamesSpec{animation:jamesTag .51s ease-out both}
+ @keyframes jamesTag{from{transform:translateX(-480px) skew(-18deg)}75%{transform:translateX(14px)}to{transform:none}}
+}
+@media(prefers-reduced-motion:reduce){#jamesScene #jamesStrip{animation:none}}
+#jamesScene{position:absolute;inset:0;z-index:18;overflow:hidden;background:#080d18;color:white;font-family:Arial,sans-serif}
+#jamesStrip{position:absolute;width:1280px;height:520px;top:24px;image-rendering:pixelated;animation:jamesPull .74s ease-out both}
+@keyframes jamesPull{from{transform:scale(1.14);opacity:.3}to{transform:scale(1);opacity:1}}
+#jamesScene .jamesTop{position:absolute;top:0;width:100%;padding:22px 52px;background:#080d18;font:bold 18px monospace;letter-spacing:2px;color:#a7bdd5}
+.jamesTop strong{color:#ffca56}
+.jamesSpec{position:absolute;top:103px;left:52px;background:#070e1dda;border-left:6px solid #ff414b;padding:10px 18px;font:italic 900 25px Arial}
+.jamesSpec small{display:block;font:16px monospace;color:#b3d0e3;margin-top:6px}
+.jamesTalk{position:absolute;inset:auto 0 0;display:flex;gap:32px;padding:28px 52px;align-items:center;background:linear-gradient(115deg,#182538,#080e19);border-top:4px solid #fa4049}
+.jamesTalk img{height:154px;width:132px;border:3px solid #73869d;object-fit:cover}
+.jamesTalk b{font:italic 900 27px Arial;letter-spacing:3px;color:#ffca56}
+.jamesTalk p{margin:10px 0 0;color:white;font:26px/1.32 Arial;max-width:740px}
+.jamesTalk button{margin-left:auto;min-width:165px;justify-content:center}
+</style>
+</head>
 <body>
 <main>
 <div id="redFilm" role="dialog" aria-modal="true" aria-label="Redline Certified" hidden></div>
@@ -746,16 +799,17 @@ header #newsButton{font-size:14px;padding:9px}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 6.3 • Race school</small><h2>Your first drag race</h2><p>Stage a solo race to learn burnouts, launch control, shifting and nitrous. Both cars wait while you practice.</p><p>To play it again, open Help and pick Drag tutorial.</p>
-  <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
-  <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
+  <small class="kicker">Version 6.5 • NoHesi</small><h2>Two new ranks</h2>
+  <p>Both ranks unlock an exclusive badge, shirt, livery and turbo. Equip your turbo from Inventory and your shirt from Wardrobe.</p>
+  <div class="newsMore"><div><small>Whiteline Warrior</small><p>Score 500,000 solo in one run. Pick a Valkyrie or P1 and hear the white single turbo flutter on lift.</p></div>
+  <div><small>Bonded by Blood</small><p>Score 5,000,000 together in ranked Crew. Each member earns a Ninja H2R and the 100 PSI Blood Turbo.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
  </div>
 </div>
 <header>
 <button id="logo" data-do="garage" aria-label="Return to garage"><i></i><span>PROJECT</span>REDLINE</button>
 <button id="newsButton" type="button">Updates</button>
-<button id="storyBtn">Story Mode</button><button id="friendsBtn" data-do="friendsOpen">Friends</button><div id="wallet"></div>
+<button id="storyBtn" title="Developer code required" aria-label="Story Mode locked">🔒 Story Mode</button><button id="friendsBtn" data-do="friendsOpen">Friends</button><div id="wallet"></div>
 <button class="square" data-do="help" aria-label="How to play" title="How to play (H)"></button>
 <button class="square" data-do="settings" title="Settings" aria-label="Settings"></button>
 <button class="square" data-do="full" title="Fullscreen" aria-label="Fullscreen"></button>
@@ -931,13 +985,14 @@ const byId=Object.fromEntries(parts.map(p=>[p.id,p]));
 // Nitrous power is transient and is excluded from the garage's base HP.
 const shots=[50,75,100,125,150,175,200,250,300]
 function effect(p){
+ if(p.psi)return '+'+p.hp.toLocaleString()+' HP • '+p.psi+' PSI • '+(p===whiteUnit?'Single • Flutter on lift':'Blood Turbo')
  if(p.cat==='engineBlock')return p.seconds+' s at redline (+'+(p.seconds-3)+' s over stock)'
  if(p.cat==='brakes')return '+'+p.bonus+'% braking force'
  if(p.cat==='twoStep')return 'Hold R to lock speed and RPM while building boost.'
  if(p.cat==='cam')return p.desc+' • +'+p.hp+' HP'
  if(p.voice)return p.layout+' crate • '+p.crateHP+' base HP'
  if(p.bull)return p.litres+' L crate • '+p.crateHP+' base HP'
- if(p.twin)return '+'+p.hp+' HP • Exposed twins'
+ if(p.twin)return '+'+p.hp+(vehicle().id===bikeID?' HP • Twin turbos':' HP • Exposed twins')
  if(p.cat==='body')return kitNotes[p.tier-1]
  if(p.limited)return 'Afterglow edition only'
  if(styleCats.has(p.cat))return styleDescription[p.cat]
@@ -948,6 +1003,7 @@ function effect(p){
  return p.cat==='transmission'?p.ratios.length+'-speed • '+boxLabel(p)+' • '+Math.round(100-p.factor*100)+'% shorter shifts':p.hp?'+'+p.hp+' HP':p.cat==='nos'?'+'+shots[p.tier]+' HP while spraying • +'+(p.tier*20)+'% duration':p.cat==='tires'?'+'+(p.tier*9)+'% launch grip':'Appearance upgrade'}
 
 function icon(p){
+ if(p.psi)return turbineArt(p.color)
  if(p.cat==='engineBlock')return blockIcon(p)
  if(p.cat==='brakes')return brakeIcon(p)
  if(p.cat==='twoStep')return '<svg width="128" height="100" viewBox="0 0 128 100" role="img" aria-label="Two Step module"><path stroke="#728599" stroke-width="4" fill="#1c2638" d="M14 25h100v55H14z"/><path stroke="#0a121e" stroke-width="6" d="M25 78v12m12-12v12m54-12v12m12-12v12"/><path fill="#0a111a" d="M21 32h86v40H21z"/><path fill="none" stroke="#69f4dd" stroke-width="3" d="M26 46h20V36h12v10h12V36h12v10h19"/><text x="64" y="65" text-anchor="middle" fill="#fff" font-family="monospace" font-size="15" font-weight="bold">TWO STEP</text></svg>'
@@ -1348,7 +1404,7 @@ function claimG35(){
  save.active=save.cars.push({...fresh(austinID),ratios:[3.9,2.41,1.59,1.1,.78],final:3.12})-1
  persist();page='garage';render();purchaseSound();notify("Austin's G35x unlocked")
 }
-function crewModel(s){return s.id===27&&s.variant==='g35x'?austinID:s.id===-1?40:s.id}
+function crewModel(s){return eliteModel(s)??(s.id===27&&s.variant==='g35x'?austinID:s.id===-1?40:s.id)}
 // Side elevations. Roof, glazing and doors follow the body hardpoints in fleet.js.
 function modelBody(v,m){
  const g=surface(208,80),{box:b,line:l,poly:p,disc:d,label}=pens(g)
@@ -2006,6 +2062,7 @@ function modelBody(v,m){
   }
  }
 
+ if(whiteIDs.includes(v.id))hyperTrim(g,v.id)
  if(redIDs.includes(v.id))redTrim(g,v,color)
  if(crewCars.includes(v.id))crewTrim(g,v,color)
  return g.canvas
@@ -2355,6 +2412,7 @@ function openRear(g,v,m){
 }
 
 function chassis(v){
+ if(v.id===bikeID)return h2Body(v)
  if(cars[v.id].bull)return bullBody(v,cars[v.id].design)
  if(cars[v.id].design)return modelBody(v,cars[v.id].design)
  const g=surface(208,80),{box:b,line:l,poly:p,disc:d,label}=pens(g)
@@ -2523,16 +2581,17 @@ function yardWear(body,id){
 function carSprite(v){
  const body=chassis(v),m=cars[v.id].design,design=m||designs[v.id],radius=m?.radius||15,inset=m?.inset||5
  if(v.worn)yardWear(body,v.id)
- if(byId[v.equipped.turbo]?.twin)openRear(body.getContext('2d'),v,design)
+ if(v.id!==bikeID&&byId[v.equipped.turbo]?.twin)openRear(body.getContext('2d'),v,design)
  const team=(!v.playerPreview&&!save.cars.includes(v))?[]:activeBrands()
  const style=byId[v.equipped.wheels]?.tier??factoryWheel(v.id,m)
  const black=!v.equipped.wheels&&[evID,horseID,trackID,durangoID,austinID,13,65,167,180,187].includes(v.id)
  const white=!!m?.flags.includes('whitewall')&&!v.equipped.wheels
  const finish=byId[v.equipped.rimfinish]?.tier||(!v.equipped.wheels&&m?.series?(m.aero>=2?2:1):0),lens=lampColors[(byId[v.equipped.lampkit]?.tier||0)-1]||'#c6eeff'
- const key=[style,!!v.equipped.tires,black,white,finish,v.equipped.brakes].join('-')
+ const bikeWheels=v.id===bikeID&&!v.equipped.wheels
+ const key=[bikeWheels?h2Accent(v):0,style,!!v.equipped.tires,black,white,finish,v.equipped.brakes].join('-')
  if(!wheelFrames.has(key))wheelFrames.set(key,[])
  const frames=wheelFrames.get(key)
- return (g,x,y,w,turn=0,lights=true,rearSlip=0)=>{
+ return (g,x,y,w,turn=0,lights=true,rearSlip=0,pitch=0)=>{
   const scale=w/208,shadow=pens(g)
   g.save();g.translate(Math.round(x),Math.round(y));g.scale(scale,scale)
   shadow.box(inset,74,208-2*inset,4,'#05081699');shadow.box(inset+14,75,180-2*inset,3,'#050713')
@@ -2542,16 +2601,19 @@ function carSprite(v){
     for(let i=0;i<6;i++)shadow.box(a+6+i*3,69+i,b-a-12-i*6,11-i*2,neon+'32')
     shadow.box(a+13,73,b-a-26,2,neon+'bb')
    }
+   if(v.id===bikeID)h2Pitch(g,pitch)
    g.drawImage(body,0,0)
    if(team.length)sponsorStickers(g,v,design,radius,team,scale)
   for(const ax of design.ax){
    const angle=ax===design.ax[0]?turn+rearSlip:turn
    const i=(Math.round(angle*wheelSteps)%wheelSteps+wheelSteps)%wheelSteps
-   frames[i]??=wheel(style,i*2*Math.PI/wheelSteps,v.equipped.tires,black&&!finish,white,finish,byId[v.equipped.brakes])
+   const frameIndex=bikeWheels&&ax===154?i+wheelSteps:i
+   frames[frameIndex]??=bikeWheels?h2Wheel(i*2*Math.PI/wheelSteps,h2Accent(v),ax===154,finish):wheel(style,i*2*Math.PI/wheelSteps,v.equipped.tires,black&&!finish,white,finish,byId[v.equipped.brakes])
    const z=2*radius+2
-   g.drawImage(frames[i],ax-radius-1,76-2*radius,z,z)
+   g.drawImage(frames[frameIndex],ax-radius-1,76-2*radius,z,z)
 
   }
+  if(v.id===bikeID)h2Pipe(g,v)
   if(lights){const h=byId[v.equipped.height]?.tier||0
    const x=208-inset-6,y=(m?.lamp||43)+h
    shadow.glow(inset+4,(m?.tailY||41)+h,18,'#ff251e88');shadow.glow(x,y,23,lens+'88')
@@ -2562,6 +2624,7 @@ function carSprite(v){
 }
 
 function drawLivery({box:b,poly:p},lv){
+ if(lv===21||lv===22)elitePattern(p,lv===22,56,40,96,22)
  if(lv===19){
   p('#062449',54,57,83,42,110,52,152,37,133,57,99,62,84,54,57,63)
   for(let k=0;k<3;k++)p(['#21e6da','#f5ffff','#20adff'][k],58,54+k*4,85,42+k*4,105,49+k*4,148,37+k*4,108,53+k*4,85,46+k*4)
@@ -2972,6 +3035,9 @@ family('kei','Kei','i3',1.26,.4,1.25,[86,101,102])
 for(const [type,name,clip] of [['I4','Sport',null],['I6','Classic','datsun'],['V6','Sport',null],['V8','Vintage','small'],['Flat8','Flat','flat'],['V10','5.2','hur'],['V12','6.5','avent'],['I3','Micro','i3'],['H4','Boxer',null],['Rotary','12A','rx7'],['H6','Boxer','porsche'],['I5','Turbo','five']])family(type.toLowerCase(),name,clip,1,type==='V8'?1:.5,1)
 family('w16','8.0',null,.94,.22,1.4,[-6]);family('jesko','5.0','flat',1.19,.4,1.21,[-7])
 family('venomF5','6.6 TT','ls',1.09,.44,1.4,[-8]);family('apolloEvo','6.3','avent',1.22,.24,1.14,[-9])
+family('valk','6.5','avent',1.37,.21,1.18,[-12])
+family('p1','3.8 TT','flat',1.16,.32,1.2,[-13])
+family('h2r','1.0 SC',null,1.84,.09,.78,[-14])
 function soundProfile(v=vehicle()){
  if(isEV(v))return {key:'ev',name:'Dual motor',lope:0,body:1,brightness:1}
  const p=byId[v.equipped.engine],type=engine(v)
@@ -3351,10 +3417,11 @@ function motor(rpm,load,speed=0,slip=false,boost=0,spraying=false,tone=exhaustTo
  set('spool',1050+boost*3500,boost*.057)
  set('road',0,Math.min(.42,speed*.0025),450+speed*6)
  set('tire',0,slip?.65:0,1270+Math.sin(now*38)*120)
- if(lastLoad>.35&&load<.2&&tier('turbo'))burst(4900,.58,.34,850)
+ if(lastLoad>.35&&load<.2&&tier('turbo')&&build.equipped.turbo!=='whiteSingle')burst(4900,.58,.34,850)
  lastLoad=boost*load
 }
 function silence(){
+ whiteFlutter.stop?.()
  isrWhistle()
  for(const v of loops)v.gain.gain.setTargetAtTime(0,audio.currentTime,.022)
  if(cabin)cabin.frequency.setTargetAtTime(19500,audio.currentTime,.06)
@@ -3407,7 +3474,7 @@ function menuScore(){
 }
 function musicState(){
  if(!audio||!buses.Music)return
- const playing=page!=='driving'&&!cc.watch&&!document.hidden&&!save.muted&&save.levels.Music>0
+ const playing=!whiteScene&&page!=='driving'&&!cc.watch&&!document.hidden&&!save.muted&&save.levels.Music>0
  if(playing&&!soundtrack){
   soundtrack=audio.createBufferSource();soundtrack.buffer=menuScore();soundtrack.loop=true
   menuFade=audio.createGain();menuFade.gain.value=0
@@ -3638,6 +3705,7 @@ function trafficFace(id,front,paint){
  const van=['W','H','T'].includes(m.type),sport=['M','F','O'].includes(m.type)
  const color=police?'#c9d3e1':paint||finishes[m.hue],s=f=>shade(color,f)
  const g=surface(68,52),{box:b,poly:p}=pens(g)
+ if(id===bikeID){faces.set(key,h2Face(g,front,color));return g.canvas}
  const top=van?3:sport?12:8
  b(2,46,64,5,'#070916aa');b(5,36,11,14,ink);b(52,36,11,14,ink)
  p(ink,4,41,4,22,9,18,14,top+2,19,top,49,top,54,top+2,59,18,64,22,64,41)
@@ -3684,7 +3752,7 @@ function driverSky(){
 function throughGlass(r,x,y,w,h,mirror,side=0){
  const g=r.g,{box:b,glow}=pens(g),night=highway===0
  g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,h);g.clip()
- const H=mirror?Math.round(h*.4):150
+ const H=mirror?Math.round(h*.4):150+(vehicle().id===bikeID?Math.round(74*(r.pitch||0)/h2Limit):0)
  const F=mirror?(side?72:113):362
  const mid=mirror?w/2-side*39:384-r.steer*25
  const direction=mirror?-1:1
@@ -4074,7 +4142,115 @@ function windshieldUnit(r,level){
  g.font='bold 6px Arial';g.fillStyle='#cce5ec';g.fillText('MUTE',-26,23);g.fillText('MARK',26,23)
  g.restore()
 }
+function h2Cluster(r,v,c){
+ const g=r.g,{box:b,poly:p,disc:d}=pens(g)
+ const rpm=Math.max(0,Math.round(r.rpm||0)),nos=Math.min(100,Math.max(0,Math.round(r.nos||0)))
+ const psi=tier('turbo',v)?Math.round(Math.min(1,Math.max(0,r.boost||0))*boostLimit(v)):0
+ const aqua='#45dfff',white='#f3fcff',dim='#9cb1c5',red='#ff4359'
+ g.save()
+ function text(value,x,y,size,color,width,align='center',italic=false){
+  g.textAlign=align;g.textBaseline='middle';g.fillStyle=color
+  g.font=(italic?'italic ':'')+'900 '+size+'px Arial'
+  g.fillText(String(value),x,y,width)
+ }
+ // Chamfered cast alloy surround, recessed glass and shift lights.
+ p('#060b11',233,251,251,233,517,233,535,251,522,348,507,364,261,364,246,348)
+ p('#526072',237,252,253,237,515,237,531,252,519,346,505,360,263,360,249,346)
+ p('#151e2a',239,254,254,240,514,240,529,254,517,345,504,357,264,357,251,345)
+ for(const x of [252,516]){d(x,256,4,'#070d14');d(x,256,2,'#83919e');b(x-1,256,3,1,'#172231')}
+ b(261,249,246,100,'#05090f');b(264,252,240,94,'#091420')
+ for(let i=0;i<10;i++){
+  const lit=rpm>4600+i*310
+  b(306+i*16,242,12,4,lit?(i<5?c:i<8?'#ffb637':red):'#293744')
+ }
+ text('H2R',271,261,12,c,38,'left',true)
+ text('RPM',317,261,10,dim,28,'left')
+ text(rpm,344,261,11,white,39,'left')
+ text(rpm>=7350?'SHIFT':r.pitch>.01?'LIFT  '+Math.round(r.pitch*180/Math.PI)+'°':'',497,261,11,rpm>=7350?red:c,83,'right')
+ for(let i=0;i<32;i++){
+  const x=272+i*7
+  p(i*250<rpm?(i<25?c:i<29?'#ffbc45':red):'#263544',x,279,x+2,270,x+7,270,x+5,279)
+ }
+ b(271,284,53,54,'#16283a');b(271,284,3,54,c)
+ text('GEAR',298,293,10,dim,44);text(r.gear||'N',298,319,36,c,38)
+ text(Math.round(r.speed||0),377,305,47,white,94,'center',true)
+ text('MPH',377,334,11,dim,43)
+ b(428,284,1,54,'#304353')
+ text('PSI',436,293,10,dim,21,'left');text(psi,497,293,14,white,32,'right')
+ text('NOS',436,322,10,aqua,23,'left');text(nos+'%',497,322,12,white,32,'right')
+ for(const [y,f,color] of [[303,psi/boostLimit(v),c],[332,nos/100,aqua]]){
+  b(436,y,61,6,'#203446');b(436,y,Math.round(61*f),6,color)
+ }
+ g.restore()
+}
+function h2EngineFire(r){
+ // Foreground plume rises between the rider's arms from below the tank.
+ const g=r.g,t=r.elapsed||0,{glow,disc,poly}=pens(g)
+ const burst=Math.max(0,1-t/.78)
+ g.save();g.translate(384,429)
+ glow(0,-20,105+burst*106,'#ff5006cf')
+ for(let j=0;j<(save.low?9:19);j++){
+  const age=(t-j*.062)%1.24
+  if(age<0)continue
+  g.globalAlpha=.7*(1-age/1.24)
+  disc(Math.round(Math.sin(13*j)*(11+age*78)),Math.round(-32-age*247),Math.round(10+age*43),j%2?'#24202a':'#544746')
+ }
+ g.globalAlpha=1
+ for(let k=0;k<3;k++)for(let i=-4;i<=4;i++){
+  const x=i*12,h=(64+burst*148)*(1-Math.abs(i)*.13)*(1-k*.27)*(1+.22*Math.sin(24*t+6.9*i))
+  const drift=Math.sin(i*37+t*12)*13,w=19-k*3
+  poly(['#fc4110','#ff9b16','#fff4ad'][k],x-w,4,x-w,-h*.47,x-6+drift,-h*.74,x+drift,-h,x+w,-h*.38,x+w,4)
+ }
+ for(let i=0;i<32;i++){
+  const a=t-i*.009
+  if(a<0||a>.86)continue
+  const vx=Math.cos(i*31)*280,vy=250+Math.abs(Math.sin(i*19))*350
+  const x=a*vx,y=a*(255*a-vy)
+  g.strokeStyle='#ffe58e';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x-vx*.017,y+(vy-510*a)*.017);g.stroke()
+ }
+ g.restore()
+}
+
+function h2Cockpit(r,v){
+ const g=r.g,{box:b,poly:p,disc:d,label,grad}=pens(g)
+ throughGlass(r,0,0,768,432,false)
+ const c=tier('livery',v)===22?'#ff3350':tier('livery',v)===21?'#bcffff':'#86ee41'
+
+ p('#17283c42',175,315,252,176,312,159,456,159,516,176,593,315)
+ p('#c1eaff80',192,280,251,175,310,158,458,158,517,175,575,280,515,177,458,160,310,160,253,177)
+ for(const side of [-1,1]){
+  g.save()
+  if(side===1){g.translate(768,0);g.scale(-1,1)}
+  p(ink,51,222,77,214,262,316,228,326)
+  p('#354359',71,219,77,218,262,316,253,317)
+  p('#0b111d',0,383,171,295,291,285,383,366,384,432,0,432)
+  p(c,0,393,191,300,235,299,182,307)
+  g.restore()
+ }
+ driverMirror(r,24,171,122,58,-1);driverMirror(r,622,171,122,58,1)
+ g.save();g.translate(384,365);g.rotate(r.steer*.49)
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1)
+  p('#586477',60,-15,304,-52,312,-34,57,15)
+  b(192,-51,116,29,ink);b(194,-47,111,4,'#495365')
+  for(let i=0;i<13;i++)b(198+i*8,-40,3,16,'#232d43')
+  p('#c2cedb',145,-59,303,-72,310,-68,151,-52)
+  d(136,-2,29,ink);d(136,-2,23,'#65738a');d(136,-2,17,'#192733');d(136,-2,10,'#e8b763')
+  p('#101421',193,-50,251,-57,295,-34,352,76,245,76,194,-19)
+  p(c,196,-49,248,-53,271,-41,214,-43,199,-28)
+  for(let i=0;i<4;i++)b(207+i*16,-37,11,13,'#37445a')
+  g.restore()
+ }
+ g.restore()
+ h2Cluster(r,v,c)
+ p('#111925',255,432,307,371,461,371,513,432);b(314,376,140,3,c)
+ d(384,417,30,'#708099');d(384,417,24,ink);d(384,417,17,'#3c4a59')
+ if(r.failure==='engine')h2EngineFire(r)
+ if(v.radar)windshieldUnit(r,v.radar)
+}
+
 function cockpitPaint(r,v=vehicle()){
+ if(v.id===bikeID)return h2Cockpit(r,v)
  const g=r.g,{box:b,grad,glow}=pens(g),paint=driverPaint()
  throughGlass(r,0,0,768,275,false)
  const panel=(c,...pts)=>roadPolygon(g,c,...pts)
@@ -4230,6 +4406,385 @@ for(const [id,make,model,hp,weight,motorType,hue] of [[-8,'Hennessey','Venom F5'
  design:{...cars[id===-8?-7:-6].design,ax:[43,165],hue,rim:id===-8?14:9,roof:id===-8?17:14,cTop:id===-8?70:80,aTop:112,aBase:152}}
 }
 crewDrops.forEach(([id,name,top,goal],i)=>byId[id]={id,name,cat:'livery',tier:19+i,label:i?'Unstoppable':'Swim Team',crewGoal:goal,hp:0,price:0,reward:true,style:true})
+const whiteGoal=500000,bloodGoal=5000000,whiteIDs=[-12,-13],bikeID=-14
+const eliteModels=[[-12,41,'valkyrie'],[-13,52,'p1'],[-14,53,'h2r']]
+function eliteWire(v){
+ const row=eliteModels.find(a=>a[0]===v.id)
+ return row?{id:row[1],variant:row[2]}:{}
+}
+function eliteModel(s){return eliteModels.find(a=>a[1]===s.id&&a[2]===s.variant)?.[0]}
+Object.assign(finishes,{WW:'#91d9d1',WP:'#ff9031',BH:'#424956'})
+for(const [id,make,model,hp,weight,motorType,hue,ax,roof,cTop,aTop,aBase] of [
+ [-12,'Aston Martin','Valkyrie',1160,2800,'V12','WW',[41,167],14,84,109,143],
+ [-13,'McLaren','P1',903,3075,'V8','WP',[45,163],18,72,104,155],
+ [-14,'Kawasaki','Ninja H2R',310,476,'I4','BH',[54,154],13,80,115,149]
+]){
+ const bike=id===bikeID
+ cars[id]={make,model,name:make+' '+model,hp,weight,motorType,region:bike?'AS':'EU',gen:bike?'Bonded by Blood':'Whiteline Warrior',price:0,
+ design:{...cars[id===-13?-7:-6].design,hue,ax,roof,cTop,aTop,aBase,radius:bike?18:16,inset:bike?29:5,rim:bike?3:id===-12?9:14,lamp:bike?29:43,tailY:bike?25:39}}
+}
+const whiteUnit={id:'whiteSingle',name:'Whiteline • Single',cat:'turbo',label:'Whiteline Warrior',hp:1650,psi:80,tier:12,price:500000,soloGoal:whiteGoal,color:'#f4fcff'}
+const bloodUnit={id:'bloodTurbo',name:'Blood Turbo',cat:'turbo',label:'Bonded by Blood',hp:2150,psi:100,tier:13,price:0,reward:true,crewGoal:bloodGoal,color:'#ff2042'}
+parts.push(whiteUnit)
+for(const unit of [whiteUnit,bloodUnit])byId[unit.id]=unit
+for(const [id,name,tier,gate] of [['whiteRush','Whiteout',21,{soloGoal:whiteGoal}],['bloodOath','Blood Oath',22,{crewGoal:bloodGoal}]]){
+ byId[id]={id,name,tier,cat:'livery',hp:0,price:0,label:tier===21?'Whiteline Warrior':'Bonded by Blood',reward:true,style:true,...gate}
+}
+function boostLimit(v=vehicle()){return byId[v.equipped.turbo]?.psi??(6+3*tier('turbo',v))}
+function turbineArt(c){
+ return '<svg viewBox="0 0 128 100" width="128" height="100" role="img" aria-label="Single turbo"><path fill="'+c+'" stroke="#152337" stroke-width="4" d="M50 12H114V36H94A40 40 0 1 1 50 12Z"/><path fill="#101a29" d="M108 9H118V39H108Z"/><circle cx="59" cy="54" r="30" fill="#111c2b" stroke="#8498ae" stroke-width="4"/>'+Array.from({length:11},(_,i)=>'<path transform="rotate('+i*360/11+' 59 54)" d="M59 54Q43 38 60 28L66 29Q54 39 59 54" fill="'+c+'"/>').join('')+'<circle cx="59" cy="54" r="7" fill="#ffd987" stroke="#263047" stroke-width="3"/></svg>'
+}
+function eliteBadge(blood=false){
+ const name=blood?'Bonded by Blood':'Whiteline Warrior',c=blood?'#ff254f':'#83f6ff'
+ return '<i class="swimmerMark elitePin" role="img" title="'+name+'" aria-label="'+name+'"><svg viewBox="0 0 100 90"><path fill="#0d1529" stroke="'+c+'" stroke-width="3" d="M50 4 73 19 97 11 83 43 68 51 50 85 32 51 17 43 3 11 27 19Z"/><path fill="'+c+'" d="M6 19 33 31 40 50 15 34 35 40 9 25ZM94 19 67 31 60 50 85 34 65 40 91 25Z"/><path stroke="#fff" stroke-width="2" fill="'+(blood?'#5a001c':'#274062')+'" d="M50 10 72 26 62 59 50 74 38 59 28 26Z"/><path fill="'+(blood?'#ff3752':'white')+'" d="'+(blood?'M50 18C46 31 31 42 42 53Q50 61 58 53C69 42 54 31 50 18':'M33 27 43 35 44 44 50 28 56 44 57 35 67 27 59 55 53 55 50 47 47 55 41 55Z')+'"/><path fill="#ffdd89" d="M50 0 53 7 61 9 53 12 50 19 47 12 39 9 47 7Z"/></svg></i>'
+}
+function eliteCar(id){
+ const v=fresh(id);v.equipped.livery=id===bikeID?'bloodOath':'whiteRush';return v
+}
+function eliteRestore(s){
+ function grant(id){
+  if(!s.owned.includes(id))s.owned.push(id)
+  s.partCounts[id]=Math.max(1,s.partCounts[id]||0)
+ }
+ function restore(id){
+  if(!id||s.cars.some(v=>v.id===id))return
+  const v=eliteCar(id)
+  if(s.cars.some(c=>c.equipped.livery===v.equipped.livery))delete v.equipped.livery
+  s.cars.push(v)
+ }
+ if(s.swimBest>=whiteGoal){
+  grant('whiteRush');grant('whiteSingle')
+  const tee=gearKey(0,16)
+  if(!s.driver.owned.includes(tee))s.driver.owned.push(tee)
+  restore(s.whiteChoice)
+ }else{
+  s.driver.owned=s.driver.owned.filter(k=>k!==gearKey(0,16))
+  if(s.driver.look[0]===16)s.driver.look[0]=0
+ }
+ if(s.crewBest>=bloodGoal){grant('bloodTurbo');grant('bloodOath');restore(bikeID)}
+}
+function whitePending(){return save.swimBest>=whiteGoal&&!save.whiteChoice}
+function whiteFlutter(boost){
+ if(!audio||!noise||save.muted)return
+ const t=audio.currentTime
+ if(t<(whiteFlutter.until||0))return
+ whiteFlutter.until=t+.24
+ whiteFlutter.stop?.()
+ const bank=audio.createGain();bank.connect(buses.Motor)
+ bank.gain.value=.83*Math.min(1,.62+boost)
+ whiteFlutter.stop=()=>{bank.gain.setTargetAtTime(0,audio.currentTime,.012);whiteFlutter.stop=null}
+ for(let j=0;j<9;j++){
+  const at=t+j*.065+j*j*.004,rate=1-j*.065
+  const src=audio.createBufferSource(),bp=audio.createBiquadFilter(),env=audio.createGain(),whine=audio.createOscillator(),tone=audio.createGain()
+  src.buffer=noise;bp.type='bandpass';bp.Q.value=3.8
+  bp.frequency.setValueAtTime(3600*rate,at);bp.frequency.exponentialRampToValueAtTime(960*rate,at+.085)
+  whine.frequency.setValueAtTime(1250*rate,at);whine.frequency.exponentialRampToValueAtTime(610*rate,at+.08)
+  tone.gain.value=.21;whine.connect(tone).connect(env);src.connect(bp).connect(env).connect(bank)
+  env.gain.setValueAtTime(0,at);env.gain.linearRampToValueAtTime(2.05*rate,at+.008);env.gain.linearRampToValueAtTime(1.48*rate,at+.031);env.gain.exponentialRampToValueAtTime(.001,at+.105)
+  src.start(at,j*.1);whine.start(at);src.stop(at+.11);whine.stop(at+.11)
+ }
+ setTimeout(()=>bank.disconnect(),1500)
+}
+
+// Rear wheel centre in the 208 x 80 sprite. Keep the tire on the road.
+const h2Limit=58*Math.PI/180
+function h2Pitch(g,angle){
+ if(!angle)return
+ g.translate(54,58);g.rotate(-angle);g.translate(-54,-58)
+}
+function h2Step(r,dt){
+ const up=r.liftKeys&&!r.brake&&!r.clutch&&!r.failure&&!r.done&&r.clock>=0&&r.speed>4
+ const target=up?h2Limit*Math.min(1,(r.speed-4)/10):0
+ const angle=r.pitch||0,rate=r.pitchRate||0
+ const k=target>angle?5.7:r.brake?12:8
+ const v=rate+(k*k*(target-angle)-1.84*k*rate)*dt
+ r.pitch=Math.max(0,Math.min(h2Limit,angle+v*dt))
+ r.pitchRate=r.pitch===0||r.pitch===h2Limit?0:v
+ if(!up&&r.pitch<.001)r.pitch=r.pitchRate=0
+}
+function h2Nozzle(g,x,y,w,angle){
+ g.translate(Math.round(x),Math.round(y));g.scale(w/208,w/208)
+ h2Pitch(g,angle);g.translate(38,38);g.rotate(Math.atan(.5))
+ g.scale(208/158,208/158)
+}
+function h2Angle(n){return Number.isFinite(n)?Math.min(h2Limit,Math.max(0,n)):0}
+function h2Accent(v){
+ const lv=tier('livery',v)
+ return lv===22?'#ff2445':lv===21?'#a5faff':'#7ef036'
+}
+// The hubs and rotors spin. The caliper, fork and swingarm stay with the chassis.
+function h2Wheel(angle,stripe,front,finish){
+ const g=surface(38,38),{disc:d,line:l,box:b}=pens(g)
+ const metal=metals[finish-1]||'#a4b0be',r=front?10:7
+ const xy=(a,h)=>[19+Math.round(Math.cos(a)*h),19+Math.round(Math.sin(a)*h)]
+ d(19,19,18,'#070912');d(19,19,17,'#323644');d(19,19,16,'#131724')
+ d(19,19,14,stripe);d(19,19,13,'#414857');d(19,19,12,'#0b1019')
+ for(let i=0;i<5;i++){
+  const a=angle+i*Math.PI*2/5
+  for(const j of [-1,1]){
+   l(...xy(a,4),...xy(a+j*.32,13),'#505669')
+   l(...xy(a+.1,4),...xy(a+j*.32+.06,13),metal)
+  }
+ }
+ d(19,19,r,'#727888');d(19,19,r-1,'#b4bcc6');d(19,19,r-3,'#2b303d')
+ for(let i=0;i<16;i++){
+  const a=angle+i*Math.PI/8
+  b(...xy(a,r-1),1,1,'#30323b')
+  if(!(i%2))l(...xy(a,3),...xy(a+.28,r-3),'#c59454')
+ }
+ d(19,19,4,'#090e18');d(19,19,2,'#a2aabc')
+ return g.canvas
+}
+function h2Pipe(g,v){
+ const {box:b,line:l,poly:p,disc:d}=pens(g)
+ const k='#080d17',edge='#e3eff6',metal='#758397'
+ // Machined rear hub, cast swingarm and adjustable rearset.
+ p(k,52,55,91,46,93,58,53,63);p(metal,52,56,88,48,82,56,52,61)
+ p('#303c52',58,57,82,51,78,55,59,60);l(57,56,80,51,edge)
+ for(const [r,c] of [[5,k],[4,metal],[3,'#323844'],[1,edge]])d(54,58,r,c)
+ l(75,49,85,57,'#95a0b2');l(85,57,91,47,metal);b(79,56,8,2,k);b(80,56,6,1,edge)
+ // Titanium collector with heat staining and a carbon end cap.
+ p(k,63,47,89,61,106,62,100,68,81,64,61,53)
+ p('#6b668e',67,50,86,60,103,63,98,66,82,63,66,54)
+ l(73,54,88,62,'#f7c57c');l(87,62,100,64,'#70bdf2')
+ p(k,39,33,67,46,75,52,72,58,62,56,35,42)
+ p('#525e74',40,34,66,47,73,52,70,56,62,54,37,41)
+ p('#b3bece',40,34,66,47,70,52,63,52,38,40)
+ l(42,36,66,48,edge);l(43,40,65,51,'#76869e')
+ for(const x of [44,61,66]){
+  const y=36+Math.round((x-44)*.5)
+  p(k,x,y,x+3,y+2,x-1,y+10,x-4,y+8);l(x+1,y+1,x-2,y+7,'#8a99ae')
+ }
+ p('#0c101c',39,34,42,36,38,42,35,41);l(39,36,37,39,'#343e54')
+ b(53,44,5,2,'#c63235');b(55,44,2,1,'#fff6bc')
+ // Floating front caliper, inverted fork, fender, fork guard.
+ p(k,129,26,136,26,158,58,151,62)
+ p('#c58a32',132,29,135,28,150,48,146,50);l(135,30,148,48,'#ffe397')
+ p('#98a5b9',145,45,149,44,156,57,153,59);l(148,46,154,56,edge)
+ p(k,131,48,137,41,148,36,160,36,169,41,175,49,162,43,149,41,139,46)
+ p('#4a5365',134,46,147,37,159,37,168,41,150,39);l(147,37,159,37,'#adb6c3')
+ p(k,139,42,146,40,156,57,151,59);l(142,43,152,56,h2Accent(v))
+ const pad=byId[v.equipped.brakes]?.caliper||'#d2a15e'
+ b(142,52,6,10,k);b(143,53,4,8,pad);b(144,54,1,5,'#ffebb6')
+ d(154,58,4,k);d(154,58,3,metal);d(154,58,1,edge)
+}
+function h2Body(v){
+ const g=surface(208,80),{box:b,line:l,poly:p,disc:d}=pens(g)
+ const color=paints[tier('paint',v)-1]||'#485363',lv=tier('livery',v),a=h2Accent(v)
+ const s=f=>shade(color,f),dark='#070b14',carbon='#181f2d',edge='#c9d6e4',steel='#6b778a'
+ // Wheel hugger, suspension and exposed engine cases.
+ p(dark,43,39,54,35,67,36,80,49,91,50,88,55,70,48,61,40)
+ l(49,37,65,37,steel);l(65,37,74,44,'#424d61')
+ p(dark,62,30,92,31,124,28,142,32,125,62,110,66,89,61,80,47)
+ for(let j=0;j<5;j++)l(69+j*2,35+j*2,74+j*2,32+j*2,j%2?'#f9ae30':'#ffe8aa')
+ for(let j=0;j<4;j++){
+  l(99+j*5,36,96+j*5,50,'#6d7683');l(100+j*5,36,97+j*5,50,'#242a37')
+ }
+ for(let j=0;j<5;j++)b(98,36+j*2,16,1,'#464c59')
+ for(const [x,y,r] of [[104,48,8],[94,52,9],[85,48,5]]){
+  d(x,y,r,dark);d(x,y,r-1,'#68717a');d(x,y,r-2,'#252c39');d(x,y,r-4,'#454e58')
+  l(x-r+3,y-3,x+2,y-r+2,'#a5aaba');b(x+1,y+2,3,2,dark)
+  for(const j of [-1,1])b(x+j*(r-2),y,1,1,edge)
+ }
+ // Raised tail, split seat and laser-cut trellis frame.
+ p(dark,22,16,54,18,71,24,91,27,85,35,69,34,54,29,31,26)
+ p(color,25,18,53,19,68,25,45,24);p(s(1.55),26,18,50,19,61,22,42,21)
+ p(s(.5),31,23,55,23,66,29,46,26)
+ p(a,24,17,53,18,60,20,40,19);b(29,24,12,2,'#e4163e');b(30,24,8,1,'#ffabb0')
+ p('#30394b',52,18,66,20,73,25,91,26,86,29,68,28)
+ l(54,18,65,20,steel);l(69,25,88,26,'#707886')
+ for(const [x,y,X,Y] of [[45,26,78,35],[63,29,81,45],[76,34,90,32],[78,34,85,47],[85,47,97,33],[86,46,104,40],[97,33,104,40],[97,33,125,27],[104,40,125,27],[105,40,110,47]]){
+  l(x,y+2,X,Y+2,shade(a,.4));l(x,y+1,X,Y+1,a);l(x,y,X,Y,shade(a,1.24))
+ }
+ // Sculpted tank, brushed shoulder, carbon knee recess.
+ p(dark,80,26,91,17,102,14,114,15,124,21,128,29,107,37,93,33,81,32)
+ p(color,82,26,94,17,111,15,122,21,125,28,106,35,94,31,84,31)
+ p(s(1.54),85,25,94,18,109,16,118,20,102,19)
+ p(s(1.2),87,25,102,20,119,21,109,24,98,24,91,29)
+ p(s(.47),90,30,105,25,123,22,119,29,105,35,99,31)
+ p(carbon,90,31,95,26,105,26,100,31);b(102,15,8,1,edge)
+ l(92,19,103,16,'#effbff');l(107,31,122,26,a)
+ b(108,23,9,2,dark);b(109,23,7,1,edge)
+ // Controls and a swept double bubble screen.
+ l(125,27,119,18,steel);b(114,18,12,3,dark);b(119,17,4,2,'#b3ac84')
+ l(119,21,111,26,edge);b(110,25,3,2,steel)
+ p('#0b182d',122,8,137,11,152,19,163,28,129,25)
+ p('#344e69',124,9,138,13,154,23,134,19)
+ p('#7099ad',125,9,139,13,148,19,133,13)
+ l(123,8,137,11,'#d1f5ff');l(138,12,145,15,'#9ac4db')
+ // Faceted ram-air nose, stacked aero vanes and deep side ducts.
+ p(dark,90,62,106,54,114,40,127,22,144,18,158,22,173,30,151,36,134,36,124,55,118,66,87,66)
+ p(color,113,42,128,23,143,19,158,23,170,29,145,33,129,36,117,57,104,60)
+ p(s(1.42),123,31,131,23,144,20,157,23,142,23)
+ p(s(1.72),132,23,144,20,151,21,139,22)
+ p(s(.52),125,34,146,25,168,28,137,32,119,47)
+ p(dark,151,24,170,29,157,32,143,30)
+ p('#b7e2e9',155,26,167,29,158,29)
+ p(dark,141,23,169,18,166,23,148,27);l(144,23,168,18,steel)
+ p(dark,141,32,177,29,173,34,150,36);l(148,33,175,30,s(1.37))
+ p(a,114,39,133,28,143,27,124,35,115,48)
+ p(dark,114,45,128,35,119,52,107,58)
+ for(let j=0;j<3;j++)l(116-j*2,44+j*4,121-j*2,41+j*4,steel)
+ p(s(.8),86,62,110,58,126,48,119,65,90,65)
+ p(a,88,63,112,60,124,54,117,63,101,65)
+ p(dark,92,62,113,58,108,61)
+ for(let j=0;j<5;j++)b(107+j*2,63-j%2,1,1,edge)
+ if(lv&&lv<21){g.save();g.beginPath();g.rect(101,38,24,23);g.clip();drawLivery(pens(g),lv);g.restore()}
+ if(lv>=21)for(let j=0;j<3;j++)p(j===1?'#ffffff':a,124+j*5,34,131+j*5,25,134+j*5,25,128+j*5,32)
+ if(page==='driving'||v.driverPreview){
+  p(dark,55,24,66,12,83,5,99,6,109,16,89,24,78,29,97,40,88,49,78,55,83,57,67,57,73,49,80,42,61,32)
+  p('#364255',58,23,70,12,87,6,96,8,80,13,67,26)
+  p(a,60,21,73,11,88,8,73,14,66,22)
+  p('#242c3d',61,26,76,24,94,40,81,49,77,47,84,41)
+  p(steel,62,27,70,27,88,40,83,39);l(74,29,90,40,a)
+  d(91,41,5,dark);d(91,41,3,'#525d74');b(90,39,3,2,edge)
+  p('#596475',70,54,79,52,83,56,69,56);l(76,47,81,49,a)
+  p(dark,85,10,99,10,105,23,122,18,125,23,100,30,87,20)
+  p('#3f4b61',90,12,96,11,104,25,119,20,106,28,99,27)
+  l(95,18,102,26,a);l(104,26,117,22,a)
+  d(93,13,5,'#111722');d(93,13,3,steel);b(92,11,3,1,edge)
+  d(110,10,10,dark);d(110,10,9,'#252f44');p(dark,102,12,119,8,122,17,115,20,106,18)
+  p(a,100,7,107,2,114,2,118,5,108,4,105,8)
+  p('#14627a',109,8,119,6,122,13,114,14);l(110,8,119,7,'#d8ffff');l(114,10,120,9,'#67deff')
+  d(108,10,2,dark);b(108,10,1,1,steel);l(111,15,119,17,a)
+ }
+ return g.canvas
+}
+
+function h2Face(g,front,color){
+ const {box:b,poly:p,disc:d,line:l}=pens(g),k='#080d16',a='#79e338',steel='#7b8899'
+ b(27,32,14,19,k);b(29,35,10,16,'#222a38');b(31,38,5,13,'#141924')
+ for(let i=0;i<4;i++){l(30,39+i*3,32,41+i*3,'#404959');l(37,39+i*3,35,41+i*3,k)}
+ p(k,10,19,19,12,27,10,41,10,49,12,58,19,50,32,42,36,26,36,18,32)
+ d(34,9,9,k);d(34,9,8,'#303748')
+ p(a,26,7,31,2,37,2,42,7,35,4,31,4)
+ if(front){b(27,7,14,6,k);b(28,8,12,3,'#3385a2');b(29,8,9,1,'#abfbff')}
+ else{b(29,10,10,2,steel);b(31,10,7,2,k)}
+ for(const h of [-1,1]){
+  g.save();g.translate(34,0);g.scale(h,1)
+  p('#42495c',9,12,16,14,22,21,19,22,14,16)
+  p(color,0,17,10,15,19,22,13,32,6,38,6,27)
+  l(9,18,15,22,steel);l(7,28,14,23,a)
+  if(front){
+   p(k,8,23,27,19,25,23,10,26);p(k,12,28,29,25,25,29,14,31)
+   l(12,23,25,20,steel);l(6,22,13,20,'#c6f6ff')
+   b(6,32,2,10,'#deb565')
+  }else{
+   p(k,2,31,14,28,9,39,5,40);l(6,34,12,30,a)
+   b(12,21,5,4,'#141e2b')
+  }
+  g.restore()
+ }
+ if(front){
+  p('#132439',24,23,27,13,41,13,44,23,34,30)
+  l(28,13,40,13,'#799db3');b(31,24,6,3,'#d3faff')
+  p(color,27,38,30,31,38,31,41,38,34,35)
+ }else{
+  p(k,20,22,34,18,48,22,41,31,27,31);p(color,23,22,34,20,45,22,39,26,29,26)
+  p('#ff173e',24,24,34,26,44,24,40,28,34,29,28,28);b(29,26,10,1,'#ffb5ae')
+  d(44,34,5,k);d(44,34,4,steel);d(44,34,3,k);b(42,32,3,1,'#485871')
+ }
+ return g.canvas
+}
+
+function hyperTrim(g,id){
+ const {box:b,poly:p}=pens(g)
+ if(id===-12){
+  p(ink,9,40,23,32,55,33,76,41,48,37,25,37)
+  p(ink,58,62,88,56,129,57,145,49,136,65,66,67)
+  p('#a5fdff',71,64,138,60,129,64)
+  p(ink,153,36,172,34,200,45,174,39)
+  b(87,12,15,3,ink);b(11,29,30,3,ink);b(21,30,4,7,ink)
+ }else{
+  p('#161828',60,41,98,42,77,46,70,57,111,61,68,61)
+  p('#ffb235',63,41,101,41,80,43)
+  p(ink,183,42,200,45,195,55,193,46)
+  b(12,34,4,8,ink);b(5,31,33,4,ink);b(7,32,29,1,'#efb38c')
+ }
+}
+function elitePattern(p,blood,x,y,w,h){
+ const shape=(c,...pts)=>p(c,...pts.map((n,i)=>i%2?y+h*n/20:x+w*n/90))
+ shape(blood?'#330819':'#102139',0,18,23,4,56,5,90,0,69,19,22,20)
+ if(blood){
+  for(let i=0;i<3;i++){
+   const a=i*19
+   shape(['#ff123b','#ff5460','#a90829'][i],a,20,a+23,3,a+35,2,a+24,10,a+29,9,a+10,19,a+17,11)
+  }
+  shape('#ffd2ae',7,19,33,3,36,2,19,15)
+ }else{
+  for(const z of [0,5,10])shape(z===5?'#55eaff':'#f7ffff',0,8+z,33,3+z,46,7+z,90,z,47,10+z,32,6+z)
+ }
+}
+
+let whiteScene=false,whiteAudio=null
+function whiteCue(step){
+ if(!audio||!buses.Music||!noise)return
+ if(whiteAudio)whiteAudio.gain.setTargetAtTime(0,audio.currentTime,.032)
+ const bus=whiteAudio=audio.createGain(),t=audio.currentTime
+ bus.connect(buses.Music)
+ const root=[36,38,34,41,33,38][step]
+ function note(n,offset,length,volume,type='triangle',slide=false){
+  const osc=audio.createOscillator(),amp=audio.createGain(),at=t+offset
+  osc.type=type;osc.frequency.setValueAtTime(440*2**((n-69)/12),at)
+  if(slide)osc.frequency.exponentialRampToValueAtTime(39,at+.24)
+  amp.gain.setValueAtTime(0,at);amp.gain.linearRampToValueAtTime(volume,at+(slide?.005:.055))
+  amp.gain.linearRampToValueAtTime(volume*.48,at+length*.7);amp.gain.linearRampToValueAtTime(0,at+length)
+  osc.connect(amp).connect(bus);osc.start(at);osc.stop(at+length)
+ }
+ for(const n of [0,7,12,step===1||step===5?15:16,19]){
+  note(root+n,0,2.95,.098);note(root+n+.08,.04,2.85,.039,'sawtooth')
+ }
+ for(let i=0;i<16;i++){
+  if(i%4===0||step>2&&i%4===3)note(51,i*.1875,.32,.32,'sine',true)
+  if(step&&i%(step>=3?1:2)===0)note(root+24+[0,7,12,7,14,12,19,12][i%8],i*.1875,.24,.11)
+ }
+ if(step===5)for(const n of [12,19,24,27,31])note(root+n,.75,3.5,.09)
+ hit(74,.74,.29,'Effects');burst(5100,.88,.25,240)
+ if(step===4)whiteFlutter(1)
+ setTimeout(()=>bus.disconnect(),4700)
+}
+function whiteFrame(step){
+ clearTimeout(redTimer);redStep=step
+ const film=$('redFilm'),pic=id=>'<canvas id="'+id+'" width="240" height="90"></canvas>'
+ const slides=[
+  ['<b class="whiteCount">500,000</b>','Beyond the redline','SOLO NOHESI  /  ONE RUN'],
+  [eliteBadge(),'Whiteline Warrior','HIGHEST SOLO RANK  /  BADGE EARNED'],
+  [pic('whiteWrap'),'Whiteout','CUSTOM LIVERY  /  INVENTORY'],
+  ['<canvas id="whiteTee" width="40" height="36"></canvas>','Warrior tee','CUSTOM SHIRT  /  WARDROBE'],
+  [turbineArt(whiteUnit.color),'Whiteline Single','80 PSI  /  +1,650 HP  /  FIRST UNIT FREE']
+ ]
+ if(!redPick)whiteCue(step)
+ const streaks=save.low?'':'<div class="wwRoad">'+Array.from({length:32},(_,i)=>'<i style="transform:rotate('+i*11.25+'deg);animation-delay:-'+(i%9)*.11+'s"></i>').join('')+'</div>'
+ if(step<5){
+  const [art,title,note]=slides[step]
+  film.innerHTML=streaks+'<div class="redShot"><small>WHITELINE &nbsp; / &nbsp; 0'+(step+1)+' OF 06</small><div class="redHero">'+art+'</div><strong>'+title+'</strong><p>'+note+'</p></div>'+btn('redNext','Continue ›')
+  if(step===2)drawPreview('whiteWrap',eliteCar(-12))
+  if(step===3){const d=driverData(null);d.look[0]=16;$('whiteTee').getContext('2d').drawImage(driverPortrait(d),12,36,40,36,0,0,40,36)}
+  redTimer=setTimeout(()=>whiteFrame(step+1),3000)
+ }else{
+  film.innerHTML=streaks+'<small>WHITELINE WARRIOR &nbsp; / &nbsp; 06 OF 06</small><strong>Choose your hypercar</strong><p>Keep one permanently. Both come with Whiteout.</p><div class="redPair">'+whiteIDs.map(id=>{
+   const c=cars[id]
+   return btn('redPick'+id,'<small>'+c.make+'</small>'+pic('wc'+id)+'<b>'+c.model+'</b><span>'+c.motorType+' · '+c.hp.toLocaleString()+' HP · '+c.weight.toLocaleString()+' LB</span>',redPick===id?'selected':'')
+  }).join('')+'</div>'+btn('redClaim',redPick?'Claim '+cars[redPick].model:'Select a car','primary',!redPick)
+  for(const id of whiteIDs)drawPreview('wc'+id,eliteCar(id))
+ }
+ film.querySelector(redPick?'[data-do="redClaim"]':'button')?.focus({preventScroll:true})
+}
+function whiteAction(k){
+ if(redStep<5){if(k==='redNext')whiteFrame(redStep+1);return}
+ if(whiteIDs.some(id=>k==='redPick'+id)){redPick=+k.slice(7);whiteFrame(5);return}
+ if(k!=='redClaim'||!whitePending()||!whiteIDs.includes(redPick))return
+ save.whiteChoice=redPick;eliteRestore(save)
+ save.active=save.cars.findIndex(v=>v.id===redPick)
+ persist();purchaseSound()
+ if(whiteAudio)whiteAudio.gain.setTargetAtTime(0,audio.currentTime,.08)
+ whiteScene=redScene=false;musicState()
+ $('redFilm').classList.remove('wwFilm');$('redFilm').hidden=true;setIntro(false)
+ if(redNext)action(redNext);else render()
+ notify(cars[save.whiteChoice].name+' added to your garage')
+}
+
+crewDrops.push(['bloodOath','Blood Oath',17,bloodGoal])
 function crewTrim(g,v,color){
  const {box:b,line:l,poly:p}=pens(g),f=v.id===-8,hot=f?'#47ffe4':'#ff4714'
  if(!f&&!v.equipped.spoiler){
@@ -4242,12 +4797,12 @@ function crewTrim(g,v,color){
  if(!f)for(let j=0;j<3;j++)p(ink,182,56+j*4,206,52+j*5,191,59+j*4)
  b(62,63,84,3,ink);b(65,64,78,1,hot)
 }
-const crewTiers=[[0,'Rookie','#aabbd5'],[10000,'Bronze','#efa67d'],[40000,'Silver','#dce9ff'],[100000,'Swim Team','#42f2d5'],[250000,'Gold','#ffd766'],[500000,'Diamond','#9db6ff'],[1000000,'Unstoppable','#ff8252']]
+const crewTiers=[[0,'Rookie','#aabbd5'],[10000,'Bronze','#efa67d'],[40000,'Silver','#dce9ff'],[100000,'Swim Team','#42f2d5'],[250000,'Gold','#ffd766'],[500000,'Diamond','#9db6ff'],[1000000,'Unstoppable','#ff8252'],[bloodGoal,'Bonded by Blood','#ff4867']]
 function crewTier(total){return crewTiers.filter(t=>t[0]<=total).pop()||crewTiers[0]}
 function crewMark(total){
  if(total==null)return ''
  const [,name,color]=crewTier(total)
- return '<b class="crewMark" title="Crew · '+name+'" style="color:'+color+'">'+name+'</b>'
+ return '<b class="crewMark" title="Crew · '+name+'" style="color:'+color+'">'+(total>=bloodGoal?eliteBadge(true):'')+name+'</b>'
 }
 function crewRestore(s){
  s.crewBest=Number.isSafeInteger(s.crewBest)&&s.crewBest>=0?s.crewBest:null
@@ -4268,6 +4823,7 @@ function crewRestore(s){
   if(!s.cars.some(c=>c.equipped.livery==='eclipseCrew'))v.equipped.livery='eclipseCrew'
   s.cars.push(v)
  }
+ eliteRestore(s)
 }
 function crewAward(profile){
  if(!profile||!Number.isSafeInteger(profile.total))return
@@ -4280,7 +4836,8 @@ function crewAward(profile){
  if(crewCars.includes(profile.choice)&&!save.crewCar){save.crewCar=profile.choice;change=true}
  if(!change)return
  crewRestore(save);persist()
- if(profile.total>=1000000&&former<1000000)notify('Unstoppable · +200,000 CR · shirt, livery and car choice')
+ if(profile.total>=bloodGoal&&former<bloodGoal)notify('Bonded by Blood · Ninja H2R, Blood Turbo, shirt and livery unlocked')
+ else if(profile.total>=1000000&&former<1000000)notify('Unstoppable · +200,000 CR · shirt, livery and car choice')
  else if(profile.total>=100000&&former<100000)notify('Swim Team · shirt and livery unlocked')
  else if(crewTier(former)[1]!==crewTier(profile.total)[1])notify('Crew rank · '+crewTier(profile.total)[1])
 }
@@ -4293,7 +4850,7 @@ function crewSpec(v=vehicle()){
  const cabin={auto:autoEnabled(true,v),lift:v.liftTune||'factory'}
  for(const [,key] of decor.slice(1))cabin[key]=v[key]||0
  for(const key of ['turbo','transmission','paint','height','nos','ecu','engine','cam','super','exhaust'])cabin[key]=v.equipped[key]
- return {cabin,id:v.id===austinID?27:v.id,variant:v.id===austinID?"g35x":undefined,hp:power(v),name:save.driver.name,solo:save.swimBest,paint:paints[tier('paint',v)-1]||finishes[cars[v.id].design?.hue]||factory[v.id]||'#8595a5'}
+ return {cabin,id:v.id===austinID?27:v.id,variant:v.id===austinID?"g35x":undefined,...eliteWire(v),hp:power(v),name:save.driver.name,solo:save.swimBest,paint:paints[tier('paint',v)-1]||finishes[cars[v.id].design?.hue]||factory[v.id]||'#8595a5'}
 }
 function crewHeader(title,controls=''){
  return '<div class="row"><h1>'+title+'</h1><small id="crewMsg" role="status">'+mpEsc(cc.msg)+'</small>'+controls+'</div>'
@@ -4379,6 +4936,7 @@ function watchDraw(t){
  r.rpm=live?.rpm??Math.max(900,Math.min(7600,7600*r.speed*r.box.ratios[r.gear-1]/182))
  r.steer+=((live?.steer??Math.max(-.59,Math.min(.59,(n.lane-prior)*2)))-r.steer)*blend
  r.nos=live?.nos??r.nos;r.boost=live?.boost||0;r.nosHP=live?.shot||0
+ r.pitch=n.pitch||0
  r.brake=r.time<n.brakeEnd;r.jet=n.fire===1&&r.time<n.fireEnd
  r.pop=crewFire(n,r.time)>1?.2:0
  r.overrunTone={flame:live?.step?1.36:n.strength||1,whistle:n.fire===3,hold:.85,tune:n.fire===4?'blast':''}
@@ -4427,6 +4985,7 @@ function crewPage(){
    <div class="panel crewMilestones"><small class="kicker">Personal crew best</small><h2>${save.crewBest==null?'Unranked':crewNum(save.crewBest)} ${crewMark(save.crewBest)}</h2>
    <b>100,000 · Swim Team ${save.crewBest>=100000?'✓':''}</b><p>Tidal Rush livery and crew tee</p>
    <b>1,000,000 · Unstoppable ${save.crewBest>=1000000?'✓':''}</b><p>Solar Flare livery, shirt, 200,000 CR and your choice of Venom F5 or Apollo EVO.</p>
+   <b>5,000,000 · Bonded by Blood ${save.crewBest>=bloodGoal?'✓':''}</b><p>Ninja H2R · Blood Turbo (100 PSI) · Blood Oath wrap and tee</p>
    ${save.crewBest>=1000000&&!save.crewCar?btn('cPrize','Choose car','primary bottom'):btn('cProfile','Sync rewards','bottom')}</div></div>`
  }else{
   const lobby=room.phase==='lobby',end=room.phase==='results',ranked=room.ranked
@@ -4436,7 +4995,7 @@ function crewPage(){
    `<div class="crewRoom"><div class="panel"><div class="row"><h2>${mpEsc(room.title)}</h2><small>${ranked?'RANKED':'CONVOY'} · ${highways[room.map]}</small></div>
     <div class="crewList">${room.players.map(p=>{
      const s=p.spec
-     return '<div class="crewMember '+(p.mine?'self':'')+'"><span>'+mpEsc(s.name)+(p.host?' ★':'')+' '+(s.solo>=redGoal?redMark():s.solo>=swimGoal?swimmerMark():'')+crewMark(p.best)+'</span><small>'+mpEsc(cars[s.id]?.name||'Driver')+'</small><b>'+(lobby?p.ready?'READY':'Waiting':p.ms!=null?mpEsc(p.reason):'Driving')+'</b><span>'+(lobby?s.hp+' HP':crewTime(p.ms??room.frame*40))+'</span><strong>'+(!lobby&&ranked?crewNum(p.score):'')+'</strong></div>'
+     return '<div class="crewMember '+(p.mine?'self':'')+'"><span>'+mpEsc(s.name)+(p.host?' ★':'')+' '+(s.solo>=whiteGoal?eliteBadge():s.solo>=redGoal?redMark():s.solo>=swimGoal?swimmerMark():'')+crewMark(p.best)+'</span><small>'+mpEsc(cars[s.id]?.name||'Driver')+'</small><b>'+(lobby?p.ready?'READY':'Waiting':p.ms!=null?mpEsc(p.reason):'Driving')+'</b><span>'+(lobby?s.hp+' HP':crewTime(p.ms??room.frame*40))+'</span><strong>'+(!lobby&&ranked?crewNum(p.score):'')+'</strong></div>'
     }).join('')}</div>
     <div class="row bottom">${lobby?btn('cReady',m.ready?'Unready':'Ready up','swimSelected')+(m.host?btn('cStart','Start run','primary',!ready):'<small>Host starts when everyone is ready</small>'):end?(m.host?btn('cReset','Rematch','primary'):'<small>Waiting for host to reopen the lobby</small>'):(watchDrivers().length?btn('watchOpen','Spectate','swimSelected'):'<small>Waiting for results</small>')}</div></div>
     <div class="panel crewSummary"><small class="kicker">${lobby?'Garage':end?'Run complete':'Live run'}</small>
@@ -4636,13 +5195,13 @@ function crewLights(g,n,x,y,w,h,t){
    lamp(side*24-5,26,10,7,'#ff9300')
    lamp(side*24-4,27,8,4,'#fff485')
   }
-  if(!n.fire)continue
+  if(!n.fire||n.model===bikeID&&side<0)continue
   const blue=n.fire===1,isr=n.fire===3,blast=n.fire===4
   const phase=Math.floor(t*32)*1.73+side*2.6
   const len=(6+8*n.strength)*(.88+.12*Math.sin(phase))
   const outer=blue?'#306aff':isr?'#ff5122':'#ff4510'
   const inner=blue?'#49dfff':isr?'#ffcb63':'#ff9822'
-  g.save();g.translate(x+side*19*sx,y+42*sy);g.scale(side*sx,sy)
+  g.save();g.translate(x+side*(n.model===bikeID?9:19)*sx,y+(n.model===bikeID?33:42)*sy);g.scale(side*sx,sy);if(n.model===bikeID)g.rotate(-2.15)
   const p=pens(g).poly,a=blast?7:4
   b(-5,-2,10,4,'#12101d');b(-4,-2,8,1,'#aaa8b7')
   if(!save.low)glow(1,4,10+len*.5,outer+'bb')
@@ -4672,7 +5231,7 @@ function crewReceive(p){
  const brake=typeof p.brake==='boolean'?p.brake:dt>0&&dt<1&&prev.v-p.v>dt*24
  const fire=[1,2,3,4].includes(p.fire)?p.fire:0
  const strength=Number.isFinite(p.strength)?Math.min(3.6,Math.max(.1,p.strength)):1
- cc.remote.set(p.seat,{dash:watchTelemetry(p,prev),d:p.d,v:p.v,lane:p.lane,t:p.t,
+ cc.remote.set(p.seat,{dash:watchTelemetry(p,prev),pitch:h2Angle(p.pitch),d:p.d,v:p.v,lane:p.lane,t:p.t,
   dir:direction||prev.dir,turn:turn?p.t:prev.turn,
   brakeEnd:brake?p.t+.2:prev.brakeEnd,
   fire:fire||prev.fire,strength:fire?strength:prev.strength,fireEnd:fire?p.t+.15:prev.fireEnd})
@@ -4900,6 +5459,11 @@ function redUnlock(s){
  s.partCounts.redshift=1
 }
 function earnRed(r){
+ if(r.crew)return
+ if(r.points>=whiteGoal&&save.swimBest<whiteGoal){
+  save.swimBest=r.points;eliteRestore(save);r.whiteNew=true;r.celebrate=r.time+6
+  persist();purchaseSound()
+ }
  if(r.points<redGoal||save.redCertified)return
  if(!save.certified)certify(r)
  save.redCertified=true;save.swimBest=Math.max(save.swimBest,r.points)
@@ -4916,10 +5480,13 @@ function chooseRed(id){
 }
 let redScene=false,redTimer,redStep=0,redPick=0,redNext=''
 function showRed(next=''){
- if(!redPending()||redScene)return
+ if((!redPending()&&!whitePending())||redScene)return
  redNext=next;redScene=true;redPick=0
  for(const el of main.children)el.inert=el.id!=='redFilm'
- $('redFilm').hidden=false;redFrame(0)
+ $('redFilm').hidden=false;whiteScene=!redPending()&&whitePending()
+ $('redFilm').classList.toggle('wwFilm',whiteScene)
+ $('redFilm').setAttribute('aria-label',whiteScene?'Whiteline Warrior':'Redline Certified')
+ if(whiteScene){musicState();whiteFrame(0)}else redFrame(0)
 }
 function redFrame(step){
  clearTimeout(redTimer);redStep=step
@@ -4949,11 +5516,13 @@ function redFrame(step){
  film.querySelector(redPick?'[data-do="redClaim"]':'button')?.focus({preventScroll:true})
 }
 function redAction(k){
+ if(whiteScene)return whiteAction(k)
  if(k==='redNext'&&redStep<3)redFrame(redStep+1)
  if(redStep!==3)return
  if(['redPick-6','redPick-7'].includes(k)){redPick=+k.slice(7);redFrame(3)}
  if(k==='redClaim'&&chooseRed(redPick)){
   redScene=false;$('redFilm').hidden=true;setIntro(false)
+  if(whitePending())return showRed(redNext)
   if(redNext)action(redNext);else render()
   notify(cars[redPick].name+' added to your garage')
  }
@@ -5098,10 +5667,10 @@ function scoreHUD(r){
  $('passCount').textContent=r.cuts+' CUT'+(r.cuts===1?'':'S')
  if(r.combo)$('passCount').textContent+='  /  '+r.combo+' STREAK'
  if(speedBand(r.speed))$('passCount').textContent+='  /  BASE +'+5*speedBand(r.speed)
- $('swimFill').style.width=Math.min(100,100*r.points/(save.certified?redGoal:swimGoal))+'%'
- $('swimFill').style.background=save.certified?'#ff284b':''
+ $('swimFill').style.width=Math.min(100,100*r.points/(save.redCertified?whiteGoal:save.certified?redGoal:swimGoal))+'%'
+ $('swimFill').style.background=save.redCertified?'#c0ffff':save.certified?'#ff284b':''
  $('chainFill').style.width=(r.combo?Math.max(0,100*(1-(r.time-r.lastCut)/comboWindow)):0)+'%'
- const tip=r.redNew&&r.time<r.celebrate?'REDLINE CERTIFIED  /  REWARDS UNLOCKED':r.time<r.celebrate?'★  CERTIFIED SWIMMER  •  CAR + TEE UNLOCKED':r.time<r.until?r.notice:r.flash>0?r.message:r.time<3?'A / D   •   CUT THROUGH TRAFFIC':''
+ const tip=r.whiteNew&&r.time<r.celebrate?'WHITELINE WARRIOR  /  REWARDS UNLOCKED':r.redNew&&r.time<r.celebrate?'REDLINE CERTIFIED  /  REWARDS UNLOCKED':r.time<r.celebrate?'★  CERTIFIED SWIMMER  •  CAR + TEE UNLOCKED':r.time<r.until?r.notice:r.flash>0?r.message:r.time<3?'A / D   •   CUT THROUGH TRAFFIC':''
  showWarning(r,tip)
 }
 // REDLINE ONLINE — paste your public Supabase connection details here.
@@ -5355,12 +5924,13 @@ function swimmerMark(){
  return '<i class="swimmerMark" role="img" aria-label="Certified Swimmer" title="Certified Swimmer">'+swimBadge()+'</i>'
 }
 function mpCertified(p){return p.mine?save.certified===true:p.spec?.certified===true}
+function mpWhite(p){return p.mine?save.swimBest>=whiteGoal:p.spec?.white===true}
 function mpRed(p){return p.mine?!!save.redCertified:p.spec?.redCertified===true}
 function mpSpec(v=vehicle()){
- return {name:save.driver.name,certified:save.certified===true,redCertified:!!save.redCertified,crew:save.crewBest,id:v.id===austinID?27:v.id===trackID?186:v.id===durangoID?187:v.id===-8?42:v.id===-9?53:v.id===-6?41:v.id===-7?52:v.id===q50ID?27:isEV(v)?103:v.id===horseID?167:v.id,variant:v.id===austinID?'g35x':v.id===trackID?'trackhawk':v.id===durangoID?'durango':v.id===-8?'f5':v.id===-9?'evo':v.id===-6?'bolide':v.id===-7?'jesko':v.id===q50ID?'q50coupe':isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,hp:power(v),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false,v)}
+ return {name:save.driver.name,certified:save.certified===true,redCertified:!!save.redCertified,crew:save.crewBest,id:v.id===austinID?27:v.id===trackID?186:v.id===durangoID?187:v.id===-8?42:v.id===-9?53:v.id===-6?41:v.id===-7?52:v.id===q50ID?27:isEV(v)?103:v.id===horseID?167:v.id,variant:v.id===austinID?'g35x':v.id===trackID?'trackhawk':v.id===durangoID?'durango':v.id===-8?'f5':v.id===-9?'evo':v.id===-6?'bolide':v.id===-7?'jesko':v.id===q50ID?'q50coupe':isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,...eliteWire(v),white:save.swimBest>=whiteGoal,hp:power(v),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false,v)}
 }
 function mpCar(s){
- const v=fresh(s.id===27&&s.variant==="g35x"?austinID:s.id===186&&s.variant==="trackhawk"?trackID:s.id===187&&s.variant==="durango"?durangoID:s.id===42&&s.variant==='f5'?-8:s.id===53&&s.variant==='evo'?-9:s.id===41&&s.variant==='bolide'?-6:s.id===52&&s.variant==='jesko'?-7:s.id===27&&s.variant==='q50coupe'?q50ID:s.id===103&&s.variant==='ioniq5n'?evID:s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0)
+ const v=fresh(eliteModel(s)??(s.id===27&&s.variant==="g35x"?austinID:s.id===186&&s.variant==="trackhawk"?trackID:s.id===187&&s.variant==="durango"?durangoID:s.id===42&&s.variant==='f5'?-8:s.id===53&&s.variant==='evo'?-9:s.id===41&&s.variant==='bolide'?-6:s.id===52&&s.variant==='jesko'?-7:s.id===27&&s.variant==='q50coupe'?q50ID:s.id===103&&s.variant==='ioniq5n'?evID:s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0))
  for(const k of s.gear.slice(0,80)){
   if(typeof k!=='string'||!Object.hasOwn(byId,k))continue
   const p=byId[k]
@@ -5415,7 +5985,7 @@ function mpLobby(){
   const v=mpCar(p.spec),status=p.gone?'Left':p.ready?'Ready':'Waiting'
   return `<article class="mpCard ${p.mine?'myCard':''}">
   <small>${end?p.place?'#'+p.place:'DNF':'Lane '+p.lane} ${p.host?'· HOST':''} ${p.mine?'· YOU':''}</small>
-  <h3 class="mpDriver"><em>${mpEsc(p.spec.name)}</em>${mpRed(p)?redMark():mpCertified(p)?swimmerMark():""}${crewMark(p.spec.crew)}</h3>
+  <h3 class="mpDriver"><em>${mpEsc(p.spec.name)}</em>${mpWhite(p)?eliteBadge():mpRed(p)?redMark():mpCertified(p)?swimmerMark():""}${crewMark(p.spec.crew)}</h3>
   <canvas id="mpCar${p.lane}" width="240" height="90"></canvas>
   <small>${end?'Next · ':''}${mpEsc(cars[v.id].name)}</small>
   <div>${Number(p.spec.hp)} HP · ${s.manual||!p.spec.auto?'Manual':'Auto'}</div>
@@ -5630,7 +6200,7 @@ function mpAction(k){
 }
 
 function mpMotion(r){
- return {d:Math.floor(r.d),v:Math.round(r.speed),fire:r.jet?1:r.pop>0?r.overrunTone?.whistle?3:2:0}
+ return {...(vehicle().id===bikeID?{pitch:r.pitch||0}:{}),d:Math.floor(r.d),v:Math.round(r.speed),fire:r.jet?1:r.pop>0?r.overrunTone?.whistle?3:2:0}
 }
 function mpSocketClose(){
  clearInterval(mp.heartbeat)
@@ -5673,6 +6243,7 @@ function mpReceive(p,quick){
  if(!quick&&p.ms==null&&now-obj.quick<600)return
  if(quick)obj.quick=now
  obj.d=Math.max(obj.d,Math.min(mp.room.settings.feet,p.d))
+ if(quick||p.pitch!=null)obj.pitch=h2Angle(p.pitch)
  obj.v=Math.max(0,Math.min(650,p.v));obj.fire=p.fire;obj.at=now
  if(!quick){obj.finished=p.ms!=null;obj.finishTime=p.ms>0?p.ms/1000:null}
 }
@@ -5683,7 +6254,7 @@ function mpLaunch(room){
  mp.sprites.clear()
  for(const p of room.players.slice().sort((a,b)=>a.lane-b.lane)){
   const v=p.mine?vehicle():mpCar(p.spec)
-  mp.sprites.set(p.lane,{mine:p.mine,crew:p.mine?save.crewBest:p.spec.crew,red:mpRed(p),certified:mpCertified(p),vCar:v,name:String(p.spec.name).slice(0,16),sprite:carSprite(v),d:0,v:s.roll,display:0,fire:0,quick:-999,at:performance.now()})
+  mp.sprites.set(p.lane,{mine:p.mine,crew:p.mine?save.crewBest:p.spec.crew,white:mpWhite(p),red:mpRed(p),certified:mpCertified(p),vCar:v,name:String(p.spec.name).slice(0,16),sprite:carSprite(v),d:0,v:s.roll,display:0,fire:0,quick:-999,at:performance.now()})
  }
  mp.green=room.localGreen;mp.lastSend=0
  page='driving';render();mpSocket(room)
@@ -5800,20 +6371,23 @@ function mpDraw(r,g){
   if(x+w<=0||x>=512)return
   const bottom=top+step*(i+1),y=bottom-11-w*77/208
 
-  o.sprite(g,x,y,w,o.mine?r.turn:o.display/7,!save.low,o.mine?r.rearSlip:0)
+  o.sprite(g,x,y,w,o.mine?r.turn:o.display/7,!save.low,o.mine?r.rearSlip:0,o.mine?r.pitch:o.pitch)
   if(o.mine&&(r.jet||r.pop>0)){
    g.save();g.translate(x,y);g.scale(w/158,w/158);tailFire(g,r,0,0);g.restore()
   }else if(!o.mine&&o.fire&&!o.finished&&age<1.2){
-   const z=y+w*.31
-   if(o.fire===3)isrFire(g,x+3,z,.4+r.time%1.5)
-   else{p(o.fire===1?'#65cfff':'#ff822d',x+3,z-2,x-18-Math.random()*10,z,x+3,z+2);p('#fffbd8',x,z-1,x-13,z,x,z+1)}
+   const bike=o.vCar?.id===bikeID
+   if(bike){g.save();h2Nozzle(g,x,y,w,o.pitch)}
+   const z=bike?0:y+w*.31,fx=bike?-3:x
+   if(o.fire===3)isrFire(g,fx+3,z,.4+r.time%1.5)
+   else{p(o.fire===1?'#65cfff':'#ff822d',fx+3,z-2,fx-18-Math.random()*10,z,fx+3,z+2);p('#fffbd8',fx,z-1,fx-13,z,fx,z+1)}
+   if(bike)g.restore()
   }
-  if(o.red){
+  if(o.white||o.red){
    g.save();g.translate(Math.round(x+w/2),bottom-10)
    const {box,poly}=pens(g)
-   box(-42,0,84,9,'#300514');box(-42,0,2,9,'#ff2140')
-   poly('#ff2140',-38,1,-30,1,-31,6,-34,9,-37,6)
-   g.fillStyle='#ffd8df';g.font='bold 7px Arial';g.textAlign='left';g.fillText('REDLINE CERTIFIED',-28,7,68);g.restore()
+   box(-42,0,84,9,o.white?'#102139':'#300514');box(-42,0,2,9,o.white?'#97ffff':'#ff2140')
+   poly(o.white?'#fff':'#ff2140',-38,1,-30,1,-31,6,-34,9,-37,6)
+   g.fillStyle=o.white?'#cdffff':'#ffd8df';g.font='bold 7px Arial';g.textAlign='left';g.fillText(o.white?'WHITELINE WARRIOR':'REDLINE CERTIFIED',-28,7,68);g.restore()
   }else
   if(o.certified)raceSwimmer(g,x+w/2,bottom-10)
   g.font='bold 8px Arial';g.fillStyle=o.mine?'#7cfff1':'#fff';g.textAlign='left'
@@ -5854,6 +6428,9 @@ function worldFinish(r){
  if(body.car===horseID){body.car=167;body.avatar[1]|=8}
  if(body.car===-6||body.car===-7){body.car=body.car===-6?41:52;body.avatar[1]|=8}
  if(crewCars.includes(body.car)){body.car=body.car===-8?42:53;body.avatar[1]|=8}
+ // Keep the 24 leaderboard fields within the legacy four-bit limit.
+ if(body.avatar[features.length]>=16){body.avatar[2]|=8;body.avatar[features.length]-=16}
+ if(whiteIDs.includes(body.car)||body.car===bikeID){body.car=body.car===-12?43:body.car===-13?54:55;body.avatar[1]|=8}
  if(save.redCertified)body.avatar[2]|=4
  worldSerial(async()=>{
   body.token=await r.worldTicket
@@ -5883,14 +6460,15 @@ function worldRow(x){
  const tag=document.createElement('strong');tag.textContent='#'+x.place;row.append(tag)
  if(x.place<=3)row.style.setProperty('--medal',['#ffd064','#c6d9ef','#f69862'][x.place-1])
  const pic=document.createElement('canvas');pic.width=pic.height=54;const avatar=x.avatar.slice()
- const variant=(avatar[1]&8)?({186:trackID,187:durangoID,25:austinID,42:-8,53:-9,41:-6,52:-7,27:q50ID,167:horseID,103:evID})[x.car]:undefined
+ const variant=(avatar[1]&8)?({43:-12,54:-13,55:bikeID,186:trackID,187:durangoID,25:austinID,42:-8,53:-9,41:-6,52:-7,27:q50ID,167:horseID,103:evID})[x.car]:undefined
  const certified=worldCertified(x)
  avatar[1]&=3
+ if(avatar[2]&8)avatar[features.length]+=16
  avatar[2]&=3
  worldAvatar(pic,avatar);row.append(pic)
  const driver=document.createElement('span'),name=document.createElement('em')
  driver.className='worldDriver';name.textContent=x.nickname;name.title=x.nickname;driver.append(name)
- if(worldRed(x))driver.insertAdjacentHTML('beforeend',redMark());else if(certified)driver.insertAdjacentHTML('beforeend',swimmerMark())
+ if(x.points>=whiteGoal||x.mine&&save.swimBest>=whiteGoal)driver.insertAdjacentHTML('beforeend',eliteBadge());else if(worldRed(x))driver.insertAdjacentHTML('beforeend',redMark());else if(certified)driver.insertAdjacentHTML('beforeend',swimmerMark())
  if(x.crew!=null||x.mine&&save.crewBest!=null)driver.insertAdjacentHTML('beforeend',crewMark(x.crew??save.crewBest))
  row.append(driver)
  for(const val of [cars[variant??x.car]?.name||'Unknown',x.combo+' cuts',x.mph+' MPH',boardDuration(x.duration_ms),runNumber(x.points)]){
@@ -5920,7 +6498,7 @@ function worldPage(){
   if(!list.isConnected)return
   const mine=board.rows.find(x=>x.mine)
   if(mine){$('worldPlace').textContent='World #'+mine.place;$('worldScore').textContent=mine.points.toLocaleString()+' pts • '+boardDuration(mine.duration_ms)+' · '+board.total.toLocaleString()+' drivers'}
-  if(mine&&worldRed(mine))$('worldPlace').insertAdjacentHTML('beforeend',redMark());else if(mine&&worldCertified(mine))$('worldPlace').insertAdjacentHTML('beforeend',swimmerMark())
+  if(mine&&save.swimBest>=whiteGoal)$('worldPlace').insertAdjacentHTML('beforeend',eliteBadge());else if(mine&&worldRed(mine))$('worldPlace').insertAdjacentHTML('beforeend',redMark());else if(mine&&worldCertified(mine))$('worldPlace').insertAdjacentHTML('beforeend',swimmerMark())
   if(mine?.crew!=null)$('worldPlace').insertAdjacentHTML('beforeend',crewMark(mine.crew))
   if(!board.rows.length){blank('No ranked runs yet. Set the first score.');return}
   list.className='';list.replaceChildren(...board.rows.filter(x=>x.place<=100).map(worldRow))
@@ -5952,7 +6530,7 @@ function swimFinish(r,reason){
  <p>${r.cuts} cuts　•　best streak of ${r.longest}　•　${Math.floor(r.time/60)}m ${Math.floor(r.time%60)}s　•　${Math.round(r.top)} MPH${r.speedBonus?' · Speed +'+runNumber(r.speedBonus):''}</p>
  <small>${record?'NEW ':''}BEST　${save.swimBest.toLocaleString()}</small><span id="worldStatus" aria-live="polite"></span>
  <div class="row">${btn('garage','Garage')}${btn('worldOpen','Board')}${btn('cruise','NoHesi')}${btn('freeway','Retry →','primary')}</div></div>
- <div class="swimResult" style="${save.redCertified?'color:#ff768a;border-color:#ff284b':''}">${r.redNew?'Redline Certified · Close results to choose your car':save.redCertified?'Redline Certified':r.newBadge?'★ Certified Swimmer • Riptide & tee unlocked':save.certified?'★ Certified Swimmer':(swimGoal-r.points).toLocaleString()+' points short of Certified Swimmer'}</div>`
+ <div class="swimResult" style="${save.swimBest>=whiteGoal?'color:#c2ffff;border-color:#91ebff':save.redCertified?'color:#ff768a;border-color:#ff284b':''}">${r.whiteNew?'Whiteline Warrior · Close results to claim your car':save.swimBest>=whiteGoal?'Whiteline Warrior':r.redNew?'Redline Certified · Close results to choose your car':save.redCertified?'Redline Certified':r.newBadge?'★ Certified Swimmer • Riptide & tee unlocked':save.certified?'★ Certified Swimmer':(swimGoal-r.points).toLocaleString()+' points short of Certified Swimmer'}</div>`
  scoreSponsors(r)
  worldFinish(r)
 }
@@ -5971,6 +6549,7 @@ function swimMenu(){
   <p>Cut close before or after passing. One cut per car. Amber mirror triangles warn of risky merges. A crash ends the run.</p>
   <p>Cuts pay <b>100–200 pts</b>. Cut again within 12s for +10. Speed adds <b>+5 at 90 MPH</b>, +10 at 120, +15 at 150 and +20 at 180+.</p>
   <div class="redGoal">${redMark()} Redline Certified · ${save.redCertified?'Earned':'150,000 pts in one run'}</div>
+  <div class="redGoal ww" title="Warrior tee, Whiteout livery, 80 PSI single turbo and a Valkyrie or P1">${eliteBadge()} Whiteline Warrior · ${save.swimBest>=whiteGoal?'Earned':'500,000 pts in one run'}</div>
  <small>W / S　Gas & brake　 •　 A / D　Steer</small>
  ${shiftOption(true)}${btn('freeway','Start NoHesi →','primary bottom')}</div></div></div>`
  const g=$('highway').getContext('2d');g.imageSmoothingEnabled=false
@@ -6207,7 +6786,7 @@ function sideHighway(r){
 
   p('#7dfcff',px+49,py-5,px+63,py-5,px+56,py)
  }
- r.player(g,px,py,112,r.turn,true,r.rearSlip)
+ r.player(g,px,py,112,r.turn,true,r.rearSlip,r.pitch)
  if(r.failure){drawFailure(r,px,py,112/158);return}
  if(r.jet||r.pop>0){g.save();g.translate(px,py);g.scale(112/158,112/158);tailFire(g,r,0,0);g.restore()}
  if(r.brake)pens(g).glow(px+6,py+25,13,'#ff1d25b9')
@@ -6282,7 +6861,7 @@ function checkDamage(r,dt,spraySeconds=dt){
 function showWarning(r,text){
  const el=$('signal'),bad=r.misshift>0,hot=r.redTime>.25
  el.classList.toggle('danger',bad||hot)
- const up=r.box.mode==='clutch'&&!r.armed?'CTRL THEN E':'E'
+ const up=r.box.mode==='clutch'&&!r.armed?(vehicle().id===bikeID?'C THEN E':'CTRL THEN E'):'E'
  if(bad)text='OVERREV • SHIFT UP '+up+' • '+(Math.ceil(r.misshift*10-1e-8)/10).toFixed(1)+' s'
  else if(hot)text='REDLINE • LIFT OR SHIFT • '+(Math.ceil((blockLimit()-r.redTime)*10-1e-8)/10).toFixed(1)+' s'
  if(r.stepHold){text=(r.notice?.startsWith('TRAFFIC')&&r.time<r.until?'TRAFFIC / ':'')+stepMessage(r);el.classList.toggle('danger',r.stepHold.peak>=7)}
@@ -6306,7 +6885,7 @@ function breakCar(r,reason){
  if(r.done)return true
  if(r.crew){crewStop(reason);return true}
  if(r.online){mpEnd(r,reason==='engine'?'ENGINE BLOWN':'GEARBOX BROKEN');return true}
- if(r.lesson)endLesson(r)
+ if(r.lesson)endLesson(r,true)
  const engine=reason==='engine'
  cancelAnimationFrame(frame);silence()
  r.done=true;r.failure=reason;r.elapsed=0;r.nextRound=0
@@ -6625,7 +7204,7 @@ const rep=()=>save.wins+save.medals.length*2
 const racePay=(lv,long)=>Math.round(purses[lv]*(long?1.35:1)/5)*5
 const reward=()=>racePay(level,street)
 const prize=()=>Math.round(reward()*2.5)
-const availablePart=p=>p.evOnly?!!save.evClaimed:save.owned.includes(p.id)||!p.unlock||rep()>=p.unlock
+const availablePart=p=>p.soloGoal?save.swimBest>=p.soloGoal:p.evOnly?!!save.evClaimed:save.owned.includes(p.id)||!p.unlock||rep()>=p.unlock
 const carMass=v=>Math.round(cars[v.id].weight*(1-.02*tier('light',v)))
 const medalKey=(lv,track)=>lv*5+track
 const medalCash=lv=>650+lv*125
@@ -6715,7 +7294,15 @@ function crateCard(grant){
 }
 const rivals=['Rin','Jules','Nova','Kai','Sol']
 let storyHeat=null
+// Temporary access lasts only for this page load and never enters exported saves.
+let storyAccess=false
+function storyAllowed(){
+ if(storyAccess)return true
+ notify('Story Mode is locked. Use Settings → Enter code.')
+ return false
+}
 function enterStoryHeat(config){
+ if(!storyAllowed())return
  const prev={page,route,street,trial,race,tournament,launchCruise}
  storyHeat={...config,prev}
  trial=null;tournament=false;launchCruise=false;street=config.feet>1320;route=config.track
@@ -6770,7 +7357,7 @@ const autoEnabled=(cruise,v=vehicle())=>isEV(v)||gearbox(v).mode==='select'&&(cr
 function shiftOption(cruise){
  if(isEV())return btn('assist','Single speed • Electric AWD','fixedShift',true)
  const box=gearbox(),locked=box.mode!=='select'
- const label=locked?boxLabel(box)+(box.mode==='clutch'?' • Ctrl then E / Q':' • E / Q'):
+ const label=locked?boxLabel(box)+(box.mode==='clutch'?(vehicle().id===bikeID?' • C then E / Q':' • Ctrl then E / Q'):' • E / Q'):
   autoEnabled(cruise)?'Automatic shifts':cruise?'Manual shifts • E / Q':'Manual shifts • +¢100'
  return btn(cruise?'cruiseTransmission':'assist',box.ratios.length+'-speed • '+label,locked?'fixedShift':'',locked)
 }
@@ -6794,6 +7381,198 @@ function eventsPage(){
  for(let c of courseArt(route))g.drawImage(c,0,0)
  carSprite(vehicle())(g,134,96,216)
 }
+// James theme: 160 BPM, six bars to green and an eight-bar race loop. Schedule just ahead of the audio clock.
+function jamesTheme(r){
+ if(!audio||!buses.Music||!noise)return
+ const mix=audio.createGain()
+ mix.connect(buses.Music)
+ let step=0,next=0,phase=-1
+ function voice(t,hz,len,level,type='triangle',end=0,attack=.009){
+  const v=hz?audio.createOscillator():audio.createBufferSource(),g=audio.createGain()
+  if(hz){
+   v.type=type;v.frequency.setValueAtTime(hz,t)
+   if(end)v.frequency.exponentialRampToValueAtTime(end,t+len*.65)
+   v.connect(g)
+  }else{
+   v.buffer=noise
+   const f=audio.createBiquadFilter()
+   f.type='highpass';f.frequency.value=end;v.connect(f).connect(g)
+  }
+  g.gain.setValueAtTime(0,t)
+  g.gain.linearRampToValueAtTime(level,t+attack)
+  if(attack>=.03)g.gain.linearRampToValueAtTime(level*.57,t+len*.68)
+  g.gain.exponentialRampToValueAtTime(.0001,t+len)
+  g.connect(mix);v.start(t);v.stop(t+len)
+ }
+ function beat(t,i,p){
+  const bar=i>>4,k=i%16,root=[38,34,41,36,38,34,31,33][bar]
+  const hz=n=>440*2**((n-69)/12)
+  const chord=[root,root+([0,4,6].includes(bar)?3:4),root+7]
+  if(k===0){
+   for(const n of chord){
+    voice(t,hz(n+12),1.94,.09,'triangle',0,.16)
+    voice(t,hz(n+12)*1.005,1.81,.032,'sawtooth',0,.22)
+   }
+   voice(t,hz(root),1.55,.26,'sine',0,.04)
+   // Low brass fifths, cymbal wash and a descending impact.
+   for(const n of [root,root+7]){
+    voice(t,hz(n)*.995,1.32,.065,'sawtooth',0,.065)
+    voice(t,hz(n+12),1.39,.073,'triangle',0,.09)
+   }
+   if(!(bar%2)){
+    voice(t,0,1.38,.086,'',4200,.035)
+    voice(t,108,.88,.34,'sine',34)
+   }
+  }
+  if(k===0||k===8||p&&[3,6,11,14].includes(k)){
+   voice(t,154,.32,.36,'sine',39)
+   voice(t,hz(root+12),.22,.11,'sawtooth')
+  }
+  if(p&&k%8===4){
+   voice(t,203,.22,.16,'triangle',110)
+   voice(t,0,.24,.14,'',1200)
+  }
+  if(p&&k%2===0)voice(t,0,.08,.048,'',6800)
+  if(k%(p?2:4)===0){
+   const n=chord[[0,2,1,2,0,2,1,2][k/2]]+24
+   voice(t,hz(n),p?.22:.55,.105)
+  }
+  // A rising string line answers the brass in the dialogue.
+  if(!p&&k%4===0){
+   const n=chord[[0,1,2,1][k/4]]+24
+   voice(t,hz(n)*.996,.68,.043,'sawtooth',0,.09)
+   voice(t,hz(n+12),.74,.052,'sine',0,.12)
+  }
+  if(p===1&&bar===5){
+   if(k===0)voice(t,0,1.49,.16,'',2900,1.28)
+   if(k>=8||k%2===0)voice(t,120+k*9,.17,.1+k*.009,'triangle',75)
+  }
+  if(p===2){
+   if(k%2||k===0){
+    const string=hz(chord[[0,2,0,1,2,1,0,2][k>>1]]+24)
+    voice(t,string,.15,.063,'sawtooth')
+    voice(t,string*2,.18,.054,'triangle')
+   }
+   if(k%4===2)voice(t,hz(root),.27,.21,'triangle')
+   if(k===14||k===15)voice(t,148,.19,.21,'sine',53)
+  }
+  if(p===2&&[0,6,10,12].includes(k)){
+   const n=[74,77,81,79,81,82,79,76][bar]+({0:0,6:-2,10:0,12:0}[k])
+   voice(t,hz(n),k===0?.76:.42,.115,'triangle',0,.035)
+   voice(t,hz(n-12),.49,.071,'sawtooth',0,.044)
+   voice(t,hz(n)*1.006,.46,.071,'triangle',0,.045)
+   voice(t+.1875,hz(n),.31,.038,'sine')
+  }
+ }
+ function update(){
+  const now=audio.currentTime
+  if(page!=='driving'||race!==r||r.done){
+   clearInterval(timer);mix.gain.setTargetAtTime(0,now,.055)
+   setTimeout(()=>mix.disconnect(),450);return
+  }
+  const p=document.hidden||r.paused||save.muted||!save.levels.Music?-1:r.jamesScene?0:r.clock<0?1:2
+  if(p!==phase){
+   phase=p;step=0;next=now+.012
+   mix.gain.setTargetAtTime(p<0?0:p===0?1.52:p===1?1.28:1.46,now,.02)
+  }
+  if(p<0)return
+  if(next<now)next=now+.005
+  while(next<now+.105){beat(next,step,p);step=(step+1)%128;next+=60/160/4}
+ }
+ mix.gain.value=0
+ const timer=setInterval(update,35)
+ update()
+}
+function jamesShock(r,g,x){
+ const t=r.time-r.jamesAt+(r.elapsed||0)
+ if(t<0||t>1.65||save.low||r.jamesStill)return
+ g.save()
+ g.translate(x+105,136)
+ g.globalCompositeOperation='lighter'
+ if(t<.52){
+  for(let j=0;j<2;j++){
+   const u=Math.min(1,t*2+j*.23)
+   g.globalAlpha=.88*(1-u)
+   g.strokeStyle=j?'#ff6823':'#ffde88';g.lineWidth=4-3*u
+   g.beginPath();g.ellipse(0,0,12+u*126,8+u*68,0,0,Math.PI*2);g.stroke()
+  }
+ }
+ // Bright streaks cool into falling embers. Positions follow race time.
+ for(let i=0;i<78;i++){
+  const age=t-(i%7)*.018,life=.49+(i%13)*.085
+  if(age<0||age>=life)continue
+  const angle=i*2.39996,speed=58+(i*83%208)
+  const vx=Math.cos(angle)*speed,vy=-86+Math.sin(angle)*speed*.72
+  const px=vx*age-44*age*age,py=vy*age+143*age*age
+  if(py>24)continue
+  g.globalAlpha=1-age/life
+  g.strokeStyle=i%4?'#ff7419':'#ffe89c';g.lineWidth=i%3?1:2
+  g.beginPath();g.moveTo(px,py);g.lineTo(px-vx*.039,py-(vy+286*age)*.039);g.stroke()
+  g.fillStyle='#ffeda2';g.fillRect(Math.round(px),Math.round(py),2,2)
+ }
+ g.restore()
+}
+function jamesEligible(r){
+ return save.guidedFinish===true&&save.dragLesson===true&&!street&&!tournament&&!r.cup&&!r.cruise&&!r.crew&&!r.online&&!trial&&!storyHeat&&!r.lesson
+}
+function jamesChallenge(r){
+ const car={...fresh(-11),equipped:{paint:'paint2',seat:'seat0'},driverPreview:{...driverData(null),hair:4,tone:0,skin:1}}
+ r.james=true;r.jamesScene=1
+ r.jamesStill=save.low||matchMedia('(prefers-reduced-motion: reduce)').matches
+ jamesTheme(r)
+ hit(95,.72,.31,'Effects');burst(4700,.7,.26,190)
+ cancelAnimationFrame(frame);silence()
+ r.opponent=carSprite(car)
+ document.querySelector('.hud h3').textContent=save.driver.name+' VS James'
+ document.querySelector('.controls').inert=true
+ document.querySelector('.hud').inert=true
+ screenEl.insertAdjacentHTML('beforeend',`<div id="jamesScene" role="dialog" aria-label="James challenges you">
+ <canvas width="512" height="208" id="jamesStrip"></canvas>
+ ${r.jamesStill?'':'<div class="jamesSky">'+Array.from({length:28},(_,i)=>'<i style="--x:'+i*37%100+'%;--delay:-'+(i*71%270)/100+'s;--speed:'+(1.3+(i%8)*.21)+'s"></i>').join('')+'</div>'}
+ <div class="jamesTop"><strong>CHALLENGER</strong> &nbsp; / &nbsp; ¼ MILE &nbsp; • &nbsp; HEAD TO HEAD</div>
+ <div class="jamesSpec">2025 NISSAN ALTIMA <small>188 HP &nbsp; / &nbsp; STOCK</small></div>
+ <div class="jamesTalk"><img src="data:image/webp;base64,UklGRgwOAABXRUJQVlA4WAoAAAAgAAAAswAA0QAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggHgwAALBUAJ0BKrQA0gA+bTCTRqQjIaEvccpIgA2JZ21fMDuB2xdHqrvneKsG+SPiM5fucHsmg8cItkCUJNUmtuevp4+0bDSpO6Mx4CmFwAfFh4o5kHgrLYv2EGHBRJObS4vW/PGI35g7+Mgpdcb2O4Fnv00obJw26xwjAzgoqLwZ4gfBMpnGZkGcXp8hgiXvUmfraTlJct6HiBED2QMll7Wny0N10/XS4+bu3ZKWWWHA3lTrHc9XL7f751UulZFDcwoEFSp1yQwMcqSdp9OF2QQ5WlqV34jOlINkK1BwjSBZ/LGwc05RqN4oJgYf5/BH5qgz6KVuGSC0AqfEEldoC4eG+f3TnZk0bof4GaAe/nhvafhsh2L8BS3kX+VvRzOWD0ew9WOGp+Fk2voyoVYDqdKmVDMt91x2noZYy+4/vkxWviUaOKjGJaYSVNJb5Ddwq2eZx5q5ersmv94f/vF5OH9z5v3OitBjy5bZtP1k0O5Vl72lp7qjdUQ6f8Tpbi7qx0KLPonaHf/g0pq3jCjii0o6t22U5NOAPJWW0cTrkMeEAywBjX4nYoKx5kQoR1U5ZXs2xhC+fXKJaqnyxOfgkRZqTEviSGI5M5OacUm3A0ywFGvHRxQiyR3oOLwHYiMOABMjaJ0Yy5k8NOMoRPv695BOy2TuC2Ug6LCLFsazUjAbMU5Imm1fgdldjklFlKKowyKGO5XV0swP6oryfNZzRqFjc5KQwQL0fxYJaUU4nGHb0vM5ydSjOX+H+7VdHGUZvWjWXigLFen+0elVOfxpGtDd0YcRCVB3C4ugkZWa/jv8sxFkF8A5ZFWjTB+MUUuTNHXoc2xQp/csws2NTv/btr2PCbQvalN8of3gN+Ycz7FQKEkSMw0LiRhWHpR1VFfGf22OG6yqzKOQW4LoO6MU8UIAAP7+SkNa7Hqz8j6lO8INgUtpCMdza5W0ruvjt4Y/1gtCatMKuHHNg9bKdozv6bXhOxx93qjlq4V3DQbnJ1VASY/PUe5PvQBR9gwIWd25lbbfTmi30/xxqc61MAide1fULpMXweUXH3OD49pgmzwPtPA0J1wPIkKy1UtukZRuqFmYn/plDcg7GOP784j08TdEvG0VqIfTWU9rIOB2i7GMVo7KuCekW31sOiaeFIoJjcsD+zXQm7b1IV9cPr4AFzSF9ICCmdqucabyCgY0coquj0sXKBT1X4MG0/6N1TYZrLyF1PDks98QuKJfTx+yXSMf85eh+p4OURMA7LsM46pc1chrxEyFLFoUkwzYl1h+xk8Pwds4JnDtDEZZ042IMhuOfk7w5gtlGMuhAFLZwNulhRnY9xnqCrfK767olhhwvZeE3zePP89V258CBKmmxQdPPqGPoqE0WOf9SQspHhHHUbq9lUB/2p7XtCGofxjFsVO+GdZYJnTR6E0Udow7AJNK7VE3iWZcnKAIqYb9toZI51E4GJ8bePebHedQQTFGkzrJe0t6GSIJelOg68aghEEVg5eR3p8Yi/5RcwyLxtYeqvsOXh3pt7Cz+uA5wjM8VCYDQ96Ovn1PjY8EhpX7oJgMxmYQaiIMrAAZaz13fRtw/p6YVfh37Tn/IOF7rze4PRm3Ap+U4XwbjMgjNburvxoeT0gl5kGjfhVNrkiMwDjUyGpyVS+z7Uui8RIaAdMk4L18Ww4BgkQf7SDQVlQntN4nnqESPpUv9FLwP3DRcRDUC0rKOzi9IxyMxnDy+jVwpzOL73n8rfWK2Dma17r1IlYffsAk22IeV0piPdYkhQDk7NGO4DFG0mHHVaCiPyi/GZ1r8+Jimj853kPqWby70fX/uE/EcdwCIfKkR7MMrmRNhuyAf5FrsIQMpepFgKwCq36zz/exR0H3ETVlEk/xv9TXZ9BNnxUvBO4btGWlsTiMfRePw4l/RWLwToGwkmG/ygLykDmW6mQxzoeCJ9DnUjVVNbMFIpxyJDUrk5gEY+Rj3aCarP82jtyC8VBE4pRJ9oeqvXBooa8W3hfbixwU9BV7J3oEviThXU4VxrH5yDbM+KNbXRUTLoj5JX1l4jtyKw5fIBec9Cul7M/fvRIHzJBU2QYAjLjjh30X2oeeJO5J7ry5rSZroIGCQbF6T8apAxoJN5R99bXC1fhmGKaqXJy2JVwuWJ1Ry1pvyLNhX8bmzx/hzP3/GPZGd2LF11no1aXYnOTF2SiInyz4yddTkV1TC2HF6JCVHrZLnK0U4QCoaaOw6hDIojpy++GVXIM1IbASD8qSbIoZasovaQIppB3KGAN4zLulMYEBkDK/quvhsUVX38DPuLyJmQ/i1lJbv86ow7KFgfOCIxM8E7LRRjwUI3XNT25ChbBMDDrPApXgDsdn30fn5+8UdxmPkzioZUNJm1l4YXuLsDH8WuxvYsrxHJS2YzZqIFFhdQoNt9/x43MT2IBC2zvwPzVIhzZ0Ewxv7y6zYOoPPFlmGHsdUNu88oj7p/iI/hLgYFOhEcEzfFmaed6bPaEbvBT7iX+jSupTXazj8KXGegmkjUnhFSDTpTUW28P1ypg/Qsw27NdjDisUT2JNirkz4gEm7fYZStlm8X8AiYyrwUZZrc83aZ3NLsAsAGTPXIciNvLp5eaDvbJO41Jiad4AAWPNGXhzDSXx53Z0OPlkr20tH4/Vtvn5xlMbcAEmdMPZ8LkEvOHWQCEs68gVYP5fdsGdPgrxV9i2ihQXlsLhoiJ9imGN74xN0U9omDxEhsnlCRw+6RdffH0ICzeDxV4i8i3A4eeGXsbBxfv8fEQ27QrOAjpPgJQbQsF7oQUwjrD70U/ipHEG90ciRuyl9sjIJPi4qw/yN2mhainDqmtOez2KldqWy/BaSW3fqioYGkT+Hlr6aovTnu8WUDAXXPi7RqEK8guAFOO/nig0Jdle87QzoAcKyNfo6wxnvwHNnTDIsLo5R9qe1JzeBLzMJiOcEks4+mMbycqR/Db9Gla38H9z16oHiqKQ8INDbCHrXCYSaDbHht3pqU64yB83xLcXWVgsAt+y35cm/w+27uZqVfoaw3jEo+GcEHqRuxQuwa7RmaXSrVSy6Cn4QW/FNeopRYrjw8HrhL4S8Bd0Lcj70yMoeMZJuHXHsn92bDelSTL29VfuBfm8G/wYWbQZyuslQc+K/J2avITRxrvLv6JT9kUrpTy8j1GfT2wetalJ8GC61AcfMlEOL3B59bjXC2SjUuYomEOqx2PnYYcnLL1pPel6A6wfzDp/iP4x48b3eziIXHrka9DFgoOhfoYB2nUW+2w8j/PF4ysNkVpsWWusNjExbOwPD8QeqpLBq/CyUlSru6ILSOuXu6n478pH26YevmO+scXXpvRF8V58ny22XdTcwhBcbDjIbIkLIQJgUnOebUXRAcst42VAJlcaa5zZdL70v0KSwIzsjvyVwczAr8joIHmJQGh/0YAF8BPAzS2FUlqpEgOUyqux+lqJCZCXLVmBGT/Skb6169VN3BAAWV/SP+oqylgPar9tTmfyF1/2NEDC2kxQzMLnKF+oAw4eoIqroPPl5ysQSmsPhBG8MjIPUl3iUiqRLRdEqLLq4La2LJip6P7lX33FvH3j9oLnH5C346v/BUQZkeD+f2cCnTCvCsNRpPy2g8AdhcKJspjyTkV9A1dRZ2fr11/nxM9lqJuH06Cv7rsb2UkPP1xmtSlZ8RJPxP5Eiqj8ofW8OFM6oXUKjwX5p6/AjWpHbNI1y4JEuZFYONLMMeruV2IgyfdwvwOKND/91A71qeE2K/LmTY4m8LsUEjMFTESvS4RXx+UAS4O87CF9lw8YtxbinoXR+R3vV/6fKOg3zKKMQFuXSWAlvDn4mb4yyF/yDOeostRQXU3adNA9PLzppvUhRLN43E5g6kmVWBoMAz0zYoLsltVncDei5t02K9MphYIdj/oNCoWwr5GyefQSYM5tBnGlErJMpM7GNUviLCvQvduJDGk1+RdOjpGfP4p03pXrp7JmacU3BIE4U23ewG0I89unY34cUHUyfNry+cksQWU1dlopjjsA0mRqj4GAnF6kk6d0sYAssYZu7LfDE4v9H55tpOqKTCSJ7AgawnpEkHap4Nz3nQw8gUmeDkj/AfPVLqyBJP9J4A/Q5D2ZpjnIstpbnZp2Wv7/i7N/f5/GeChwYc9cQlAAAA==" alt="James"><div><b>JAMES</b>
+ <p aria-live="polite" id="jamesLine">I’ll smoke whatever hunk of junk you’re driving. This Altima’s bone stock, too.</p></div>
+ ${btn('jamesNext','Next &nbsp; ›','primary')}</div></div>`)
+ const g=$('jamesStrip').getContext('2d')
+ g.imageSmoothingEnabled=false
+ for(const layer of r.layers)g.drawImage(layer,0,0)
+ r.opponent(g,105,64,302,0,true)
+ $('jamesScene').querySelector('button').focus()
+}
+function jamesNext(r){
+ if(!r?.jamesScene||page!=='driving')return
+ if(r.jamesScene===1){
+  r.jamesScene=2
+ burst(320,.48,.22,5200)
+ $('jamesScene').classList.add('taunt')
+  $('jamesLine').textContent='See those bucket seats? That’s +100 horsepower right there. Line up!'
+  $('jamesScene').querySelector('button').textContent='Race James ›'
+  return
+ }
+ $('jamesScene').remove();r.jamesScene=0
+ hit(115,.44,.28,'Effects');burst(3500,.5,.21,200)
+ document.querySelector('.controls').inert=false
+ document.querySelector('.hud').inert=false
+ paintRace(0);r.last=performance.now();frame=requestAnimationFrame(tick)
+}
+function jamesLaunch(r,dt){
+ const a=r.ai
+ if(!r.jamesBlown){
+  a.v+=18*dt
+  if(r.time>=.23){
+   r.jamesBlown=true;r.jamesAt=r.time;r.impact=.32
+   hit(61,.78,.33,'Effects');burst(5300,.76,.2,380)
+   for(let i=0;i<5;i++)hit(310+i*176,.14,.064,'Effects',.09+i*.066)
+   if(!r.jamesStill)
+    screenEl.animate([{boxShadow:'inset 0 0 110px #ff712299'},{boxShadow:'inset 0 0 0 transparent'}],480)
+   failureSound(true)
+   flash('JAMES  /  ENGINE BLOWN')
+  }
+ }else a.v=Math.max(0,a.v-8*dt)
+ a.d+=a.v*1.46667*dt;a.turn+=advanceWheel(a.v,dt)
+}
+
 function raceAction(k){
  if(k==='single'||k==='cup'){tournament=k==='cup';round=0}
  if(k==='drag'||k==='street'){page='race';street=k==='street';route=street?1:0}
@@ -6804,6 +7583,7 @@ function raceAction(k){
  if(k==='start'){
   round=page==='driving'&&race?.done?race.nextRound||0:0;page='driving';render()
   if(!save.dragLesson&&!race.cruise&&!race.online&&!trial&&!storyHeat&&!race.crew)beginLesson(race)
+  else if(jamesEligible(race)&&Math.random()<1/200)jamesChallenge(race)
   return true
  }
  if(k==='clutch'){drive('clutch',true);drive('clutch',false);return true}
@@ -6820,9 +7600,9 @@ function beginLesson(r){
 function lessonTargets(keys){
  for(const b of document.querySelectorAll('.controls button'))b.classList.toggle('coachTarget',keys.includes(b.id||b.dataset.do))
 }
-function endLesson(r){
+function endLesson(r,defer=false){
  r.lesson.el.remove();lessonTargets([]);r.lesson=null
- save.dragLesson=true;persist()
+ if(!defer){save.dragLesson=true;persist()}
 }
 // Gate both cars on the same simulation tick. Inputs and dashboard rendering stay live.
 function guideRace(r){
@@ -6873,7 +7653,7 @@ function guideRace(r){
  }
  if(!c.finishAt)c.finishAt=r.time+3.6
  if(r.time<c.finishAt)return cue(5,'Race to the line',r.auto?'Watch the gap on the left and the distance remaining. Cross the line first to win.':'Keep shifting in the green. The gap and distance left are on the left side of the track.',r.auto?'Hold W to the finish':clutch?'C then E each shift':'Hold W, tap E in green',['gas'])
- endLesson(r);return false
+ r.guidedRun=true;endLesson(r,true);return false
 }
 
 
@@ -6903,9 +7683,9 @@ function stage(){
  <div class="controls${race.box.mode==='clutch'?' gated':''}">${stepFitted()?'<div class="stepShift">':''}${control('down','Down','Q')}${control('up','Shift ↑','E','primary')}${stepFitted()?'<button type="button" id="stepKey" aria-label="Hold R for Two Step" aria-pressed="false" title="Hold R or press and hold here. Release within 10 seconds at peak."><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 1L20 19H0ZM9 7V13H11V7ZM9 14V16H11V14Z"/></svg><span>TWO STEP</span><kbd>R</kbd></button></div>':''}
  ${control('nos','Hold NOS','Shift / Space')}<canvas id="dash" width="468" height="195"></canvas>
  <div>${cruise?control('laneUp','Lane ↑','A / ←')+control('laneDown','Lane ↓','D / →'):control('launch','Launch','L')}</div>
- ${race.box.mode==='clutch'?control('clutch','Clutch','Ctrl / C','pedal'):''}
+ ${race.box.mode==='clutch'?control('clutch','Clutch',vehicle().id===bikeID?'C':'Ctrl / C','pedal'):''}
  <button class="pedal" id="brake"><span>Brake</span><kbd>S / ↓</kbd></button>
- <button class="pedal" id="gas"><span>Gas</span><kbd>W / ↑</kbd></button></div>
+ <button class="pedal" id="gas"><span>Gas</span><kbd>${vehicle().id===bikeID?'↑ • Ctrl lift':'W / ↑'}</kbd></button></div>
  <div id="results" hidden></div>`
  if(!cruise&&!trial){
   const versus=document.querySelector('.hud h3')
@@ -6956,8 +7736,10 @@ function stage(){
  paintRace(0);race.last=performance.now();frame=requestAnimationFrame(tick)
 }
 function pauseRace(){
+ if(race?.jamesScene)return
  const r=race
  setTwoStep(r,false)
+ r.liftKeys=0
  if(r.online||r.crew){r.gas=r.brake=r.spray=r.clutch=false;r.nosHeld.clear();return}
  if(r.done)return
  r.paused=!r.paused
@@ -6970,6 +7752,18 @@ window.addEventListener('blur',()=>{
  else if(race.done){cancelAnimationFrame(frame);silence()}
 })
 function raceKey(e,down){
+ if(race.jamesScene){
+  e.preventDefault()
+  if(down&&!e.repeat&&['Enter','Space','KeyE'].includes(e.code))action('jamesNext')
+  return
+ }
+ if((e.code==='ControlLeft'||e.code==='ControlRight')&&vehicle().id===bikeID){
+  e.preventDefault()
+  const mask=e.code==='ControlLeft'?1:2
+  if(!down)race.liftKeys&=~mask
+  else if(!race.paused&&!race.done&&!e.repeat)race.liftKeys|=mask
+  return
+ }
  if(e.code==='KeyR'&&(!down||!e.ctrlKey&&!e.metaKey&&!e.altKey)){
   e.preventDefault();if(!e.repeat)setTwoStep(race,down,'key');return
  }
@@ -6995,6 +7789,7 @@ function raceKey(e,down){
 function flash(text){race.message=text;race.flash=.62}
 function gearMax(gear){return isEV()?evLimit():52*3.5*4.1/(vehicle().ratios[gear-1]*vehicle().final)}
 function drive(k,down,source=k){
+ if(race?.jamesScene)return
  const r=race
  if(r.done||r.paused)return
  if(r.lesson&&down){
@@ -7013,6 +7808,7 @@ function drive(k,down,source=k){
   return
  }
  if(['gas','brake'].includes(k)){
+  if(k==='gas'&&!down&&r.gas&&vehicle().equipped.turbo==='whiteSingle'&&r.boost>.08)whiteFlutter(r.boost)
   if(k==='gas'&&!down&&r.gas&&r.clock>0&&r.rpm>2450)overrun(r,true)
   if(k==='gas'&&down&&r.overrunTone?.tune){
    r.popCount=0
@@ -7037,7 +7833,7 @@ function drive(k,down,source=k){
  if(k==='launch'){if(r.clock>=-4&&r.clock<0)r.launch=!r.launch;return}
  if(r.clock<0||r.misshift&&k==='down'||r.delay>0&&!r.misshift)return
  if(k==='up'&&r.gear===r.box.ratios.length||k==='down'&&r.gear===1)return
- if(r.box.mode==='clutch'&&r.armed<=0){flash('TAP CTRL • CLUTCH');return}
+ if(r.box.mode==='clutch'&&r.armed<=0){flash(vehicle().id===bikeID?'TAP C • CLUTCH':'TAP CTRL • CLUTCH');return}
  if(k==='up'&&r.gear<r.box.ratios.length){
   const saving=r.misshift>0
   const good=!saving&&r.rpm>=6650&&r.rpm<=7440
@@ -7215,7 +8011,9 @@ function watchAudio(r,live,age){
 function simulate(dt){
  const r=race,a=r.ai
  if(r.done)return
+ if(r.jamesScene)return
  if(r.lesson&&guideRace(r))return
+ if(vehicle().id===bikeID)h2Step(r,dt)
  const prev=r.clock;r.clock+=dt;r.flash-=dt
  if(Math.abs(r.clock+4)<1e-8)r.clock=-4
  if(Math.abs(r.clock)<1e-8)r.clock=0
@@ -7240,6 +8038,9 @@ function simulate(dt){
   if(storyHeat?.roll){r.rpm=7600*r.speed/gearMax(r.gear);r.turn+=advanceWheel(r.speed,dt);a.turn=r.turn;return}
   if(!r.stepHold)r.rpm+=((r.gas?r.launch?4400:r.slip?7250:6100:900)-r.rpm)*dt*8
   if(isEV())r.rpm=r.slip?4800:Math.round(7600*r.speed/evLimit())
+  if(r.james&&r.clock>=0){
+   hit(102,.64,.32,'Effects');burst(5900,.63,.26,240)
+  }
   if(r.clock>=0){r.launch=false;r.impact=.28;r.jump=r.rpm>=3600&&r.rpm<=5100;if(r.jump)flash('CLEAN LAUNCH')}
   return
  }
@@ -7290,6 +8091,7 @@ function simulate(dt){
  if(r.cruise){highwayStep(r,dt);return}
  if(r.online)return
  if(r.sprint)return
+ if(r.james)return jamesLaunch(r,dt)
  a.delay-=dt
  if(a.delay<=0){
   a.v+=dt*Math.max(.15,13.9*a.strength/(1+.29*(a.gear-1))-.0003*a.v*a.v)
@@ -7310,7 +8112,7 @@ function simulate(dt){
 }
 function tick(t){
  const r=race
- if(page!=='driving'||r.paused||r.done)return
+ if(page!=='driving'||r.paused||r.done||r.jamesScene)return
  if(r.crew)return crewTick(r,t)
  const elapsed=(t-r.last)/1000
  if(elapsed<(save.low?.031:.015)){frame=requestAnimationFrame(tick);return}
@@ -7330,7 +8132,10 @@ function tick(t){
 }
 function finish(){
  if(race.done)return
- if(race.lesson)endLesson(race)
+ if(race.lesson){race.guidedRun=true;endLesson(race,true)}
+ if(race.guidedRun&&!trial&&!storyHeat&&!race.online&&!race.cruise){
+  save.dragLesson=true;save.guidedFinish=true;persist()
+ }
  const r=race,win=r.d>=r.ai.d,key=recordKey(),pb=win&&(!save.records[key]||save.records[key]>r.time)
  r.done=true;r.gas=r.brake=r.spray=r.slip=r.jet=false
  isrWhistle();r.popCount=r.pop=0;r.impact=0;r.nosHP=0
@@ -7398,8 +8203,19 @@ function paintRace(dt,r=race){
  const gap=r.ai.d-r.d
  const rivalX=camera+24+gap*2.2/(1+Math.abs(gap)*.005)
  if(!trial&&rivalX>-138&&rivalX<512)r.opponent(g,rivalX,109,131,r.ai.turn,!save.low)
+ if(r.jamesBlown&&rivalX>-185)drawFailure({g,failure:'engine',elapsed:r.time-r.jamesAt+(r.elapsed||0),speed:r.ai.v},rivalX-4,109,.9)
+ if(r.jamesBlown)jamesShock(r,g,rivalX)
+ if(r.james&&!r.jamesStill&&r.clock>=0&&r.clock<.65){
+  g.save();g.globalAlpha=.72*(1-r.clock/.65)
+  for(let i=0;i<32;i++){
+   const w=8+i*11%48
+   g.fillStyle=i%3?'#ffcb61':'#fff4d2'
+   g.fillRect((i*137+512-r.clock*705)%512,i%2?i*2:204-i*.76,w,1+i%2)
+  }
+  g.restore()
+ }
  const playerY=135+shake
- r.player(g,camera,playerY,158,r.turn,!save.low,r.rearSlip)
+ r.player(g,camera,playerY,158,r.turn,!save.low,r.rearSlip,r.pitch)
  if(r.failure)drawFailure(r,camera,playerY,1)
  if(r.jet||r.pop>0)tailFire(g,r,camera,playerY)
  if(r.brake)pens(g).glow(camera+8,playerY+32,22,'#ff270cb0')
@@ -7439,7 +8255,7 @@ function paintRace(dt,r=race){
  drawDash(r)
 }
 const dialCache={}
-function shiftPrompt(r){return r.box.mode==='clutch'&&!r.armed?'CTRL THEN E • SHIFT ↑':'E • SHIFT ↑'}
+function shiftPrompt(r){return r.box.mode==='clutch'&&!r.armed?(vehicle().id===bikeID?'C THEN E • SHIFT ↑':'CTRL THEN E • SHIFT ↑'):'E • SHIFT ↑'}
 function drawDash(r){
  if(r.box.mode==='clutch'&&!r.done){
   const pedal=document.querySelector('[data-do=clutch]')
@@ -7479,7 +8295,7 @@ function drawDash(r){
  for(let i=0;i<7;i++)b(193+i*12,111,9,8,r.rpm>4100+420*i?i<4?'#51efbc':ember:steel)
  if(isEV()){label('DUAL MOTOR',234,145,13,'#8ceaff');label(power()+' HP',234,176,14,gold);return}
  label(r.nosHP?'+'+r.nosHP+' HP':'NOS',234,142,13,r.nosHP?'#58e8ff':snow);b(194,149,80,7,steel);b(194,149,.8*r.nos,7,'#56d9ff')
- label(r.clock<0?gripText(r):tier('turbo')?Math.round(r.boost*(6+tier('turbo')*3))+' PSI':'—',234,176,13,r.clock<0&&r.hot<0?ember:gold)
+ label(r.clock<0?gripText(r):tier('turbo')?Math.round(r.boost*boostLimit())+' PSI':'—',234,176,13,r.clock<0&&r.hot<0?ember:gold)
 }
 
 
@@ -7495,6 +8311,12 @@ function overrun(r,lift){
  r.popTimer=.008
 }
 function tailFire(g,r,x,y,reflected=false){
+ if(!reflected&&vehicle().id===bikeID){
+  g.save();h2Nozzle(g,x,y,158,r.pitch)
+  drawTailFire(g,r,0,0,true);g.restore()
+ }else drawTailFire(g,r,x,y,reflected)
+}
+function drawTailFire(g,r,x,y,reflected){
  const {box:b,poly:p,glow}=pens(g),m=cars[vehicle().id].design
  const jet=r.jet
  const height=tier('height')
@@ -7596,6 +8418,7 @@ function matches(){
  if(f.owned&&save.g35Claimed)catalog.push({id:austinID,brand:"Infiniti",region:"AS",keywords:"austinsg35xinfiniti2007awdVQ35HR".toLowerCase()})
  if(f.owned&&save.redChoice){const c=cars[save.redChoice];catalog.push({id:save.redChoice,brand:c.make,region:'EU',keywords:(c.name+'redlinecertified').toLowerCase().replaceAll(' ','')})}
  if(f.owned&&save.crewCar){const c=cars[save.crewCar];catalog.push({id:save.crewCar,brand:c.make,region:c.region,keywords:(c.name+'unstoppable').toLowerCase().replaceAll(' ','')})}
+ if(f.owned)for(const id of [save.whiteChoice,bikeID])if(id&&save.cars.some(v=>v.id===id)){const c=cars[id];catalog.push({id,brand:c.make,region:c.region,keywords:(c.name+c.gen).toLowerCase().replaceAll(' ','')})}
  const ids=catalog.filter(o=>(f.region==='ALL'||f.region===o.region)&&(!f.brand||o.brand===f.brand)&&words.every(w=>o.keywords.includes(w))&&(!f.owned||save.cars.some(v=>v.id===o.id))).map(o=>o.id)
  if(f.sort==='price')ids.sort((a,b)=>cars[a].price-cars[b].price)
  if(f.sort==='power')ids.sort((a,b)=>cars[b].hp-cars[a].hp)
@@ -7610,6 +8433,7 @@ function browse(){
  if(f.owned&&save.g35Claimed&&!brands.includes("Infiniti"))brands.push("Infiniti")
  if(f.owned&&save.redChoice&&!brands.includes(cars[save.redChoice].make))brands.push(cars[save.redChoice].make)
  if(f.owned&&save.crewCar&&!brands.includes(cars[save.crewCar].make))brands.push(cars[save.crewCar].make)
+ if(f.owned)for(const id of [save.whiteChoice,bikeID])if(id&&save.cars.some(v=>v.id===id)&&!brands.includes(cars[id].make))brands.push(cars[id].make)
  const select=(k,title,entries)=>`<select id="${k}" aria-label="${title}">${entries.map(([key,name])=>`<option value="${key}" ${f[k]===key?'selected':''}>${name}</option>`).join('')}</select>`
  screenEl.innerHTML=`<div class="page market"><div class="row">
  <h2 class="push">Car finder</h2><input id="find" class="field" type="search" placeholder="Model or generation" aria-label="Model or generation">
@@ -7649,7 +8473,7 @@ function browseAction(k){
  else if(k==='clearFilters')resetDealer()
  else if(k==='less'||k==='more')f.offset=Math.max(0,f.offset+(k==='less'?-8:8))
  else if(k.startsWith('model-')){
-  if([...redIDs,...crewCars].includes(+k.slice(6))){
+  if([...redIDs,...crewCars,...whiteIDs,bikeID].includes(+k.slice(6))){
    const i=save.cars.findIndex(v=>v.id===+k.slice(6))
    if(i>=0){save.active=i;persist();page='garage';resetDealer();render()}
    return true
@@ -8025,11 +8849,11 @@ function amberRally(r){
 function auxiliaryPods(r,v){
  const g=r.g,{box:b,label}=pens(g),turbo=tier('turbo',v)
  const accent=[gold,'#ffb443','#4cfaff','#fa5dcc'][v.dial||0]
- const psi=turbo?Math.round(Math.min(1,Math.max(0,r.boost||0))*(6+3*turbo)):0
+ const psi=turbo?Math.round(Math.min(1,Math.max(0,r.boost||0))*boostLimit(v)):0
  const pct=Math.round(Math.min(100,Math.max(0,r.nos||0)))
  function pod(x,boost){
   const enabled=!isEV(v)&&(!boost||turbo>0)
-  const value=boost?psi:pct,ratio=enabled?value/(boost?6+3*turbo:100):0
+  const value=boost?psi:pct,ratio=enabled?value/(boost?boostLimit(v):100):0
   const color=!enabled?'#8494a9':boost?accent:pct<=15?'#ff6243':r.jet?'#c9ffff':'#5cdfff'
   g.save();g.translate(x,220);g.textAlign='center';g.textBaseline='alphabetic'
   b(-19,17,38,9,ink);b(-20,24,40,2,'#54617a')
@@ -8149,6 +8973,14 @@ async function unlockSpecial(){
   return
  }
  if(!field.isConnected)return
+ if(normalized==='b5d5573a77699e2cb8b16cfc2878c06818036ccc2ad609347402cb6a8f90db5d'){
+  field.disabled=false;storyAccess=true
+  const button=$('storyBtn')
+  button.textContent='Story Mode';button.title='Developer access until reload'
+  button.setAttribute('aria-label','Story Mode')
+  $('entryStatus').textContent='Story Mode unlocked until you reload. Select Story Mode above.'
+  return
+ }
  if(normalized==='21ac37141d9d357ed3b913f75313d28a8085cde14d817490325cd372ddb98c45'){
   field.disabled=false
   if(save.reward34){
@@ -8204,7 +9036,7 @@ function laptopDash(r){
  for(let i=0;i<94;i++)b(10+i,64-38*curve(900+6900*i/94),2,2,'#42fff0')
  b(10+Math.max(0,r.rpm-900)*94/6900,23,2,42,gold)
  label('RPM',112,32,10,steel);label(Math.round(r.rpm),110,44,13,snow)
- label('PSI',112,56,10,steel);label(Math.round(r.boost*(6+3*tier('turbo'))),110,68,13,gold)
+ label('PSI',112,56,10,steel);label(Math.round(r.boost*boostLimit()),110,68,13,gold)
  label(power()+' HP',10,82,12,snow);label('GEAR '+r.gear,89,82,12,'#56f2d6')
  b(-5,96,166,6,steel);l(-4,96,160,96,snow);g.restore()
 }
@@ -8221,7 +9053,7 @@ const manual=[
  ['Controls',[
   ['W / ↑','Throttle','Hold to accelerate. Click the gas pedal to toggle it or hold it down.'],
   ['S / ↓','Brake','Hold to slow down, then release.'],
-  ['E / Q','Shift up / down','For clutch gearboxes, tap Ctrl or C before every shift.'],
+  ['E / Q','Shift up / down','Tap C for clutch. On the H2R, hold ↑ + Ctrl to wheelie. Release Ctrl to land.'],
   ['W + S / L','Burnout / launch','Hold W + S to do a burnout. Release S in the green zone. Tap L to set launch control.'],
   ['Shift / Space','Nitrous','Hold either key or the NOS button while accelerating. Release to stop.'],
   ['P / Enter','Pause / start','P resumes too. Enter stages a race, retries or starts the next round.']
@@ -8317,7 +9149,7 @@ const features=[
  ['Facial hair','beard',['None','Stubble','Goatee','Mustache','Full beard']]
 ]
 const garments=[
- ['Tops','Crew tee|Racing stripe|Pit hoodie|Varsity|Track jacket|Checkered|Team jersey|Moto suit|Bomber|Night vest|Box tee|Speed zip|Swimmer tee|Apex tee|Swim Team|Unstoppable',450],
+ ['Tops','Crew tee|Racing stripe|Pit hoodie|Varsity|Track jacket|Checkered|Team jersey|Moto suit|Bomber|Night vest|Box tee|Speed zip|Swimmer tee|Apex tee|Swim Team|Unstoppable|Warrior tee|Blood Oath tee',450],
  ['Bottoms','Denim|Cargos|Track pants|Racing suit|Chinos|Tech joggers|Check pants|Pit shorts',350],
  ['Shoes','Low tops|High tops|Pit boots|Track lows|Court shoes|Slip-ons|Retro runners|Rally boots',300],
  ['Headwear','None|Team cap|Backwards|Beanie|Bucket hat|Headband|Full helmet|Visor cap|Pom beanie|Rally lid',500],
@@ -8391,6 +9223,7 @@ function driverPortrait(d){
  })
  const x=18-build,w=64-2*x
  panel(x,42,w,24,shirt);b(x+3,41,w-6,2,shirt);b(x+2,64,w-4,2,ink)
+ if(top===16||top===17){panel(x,42,w,24,top===16?'#e7faff':'#150c19');elitePattern(p,top===17,x,46,w,16)}
  if(top===12){b(x,48,w,14,'#102955');p('#2af6e1',x,56,28,49,36,53,x+w,48,39,56,35,57,28,54);p(snow,x,61,28,56,36,59,x+w,55,38,62,28,59);b(36,49,3,3,gold)}
  if(top===14||top===15){
   const aqua=top===14
@@ -8567,7 +9400,7 @@ function characterPage(){
  }).join('')
  const palette=dyes.map((color,i)=>'<button aria-label="'+dyeNames[i]+'" title="'+dyeNames[i]+'" data-do="dye'+i+'" class="'+(i===tryDye?'chosen':'')+'" style="background:'+color+'"></button>').join('')
  screenEl.innerHTML=`<div class="page driverPage">
- <div class="row"><h1>Character</h1>${crewMark(save.crewBest)}${save.redCertified?'<span class="swimPin" style="color:#ff5770">'+redMark()+' Redline Certified</span>':''}${save.certified?'<span class="swimPin">'+swimBadge()+' Certified Swimmer</span>':''}${pages}</div>
+ <div class="row"><h1>Character</h1>${crewMark(save.crewBest)}${save.swimBest>=whiteGoal?'<span class="swimPin" style="color:#c3ffff">'+eliteBadge()+' Whiteline Warrior</span>':save.redCertified?'<span class="swimPin" style="color:#ff5770">'+redMark()+' Redline Certified</span>':''}${save.certified?'<span class="swimPin">'+swimBadge()+' Certified Swimmer</span>':''}${pages}</div>
  <div class="driverLayout"><div class="driverPreview">
  <canvas width="144" height="108" id="driverModel" aria-label="Outfit preview"></canvas>
  <div class="driverTag"><input maxlength="16" id="driverName" class="field" aria-label="Driver name" placeholder="Driver name">${btn('nameSave','Save name')}</div>
@@ -8620,6 +9453,7 @@ function driverAction(k){
  }else if(k==='wearItem'&&closetMode){
   const id=gearKey(slot,tryItem),price=garmentPrice(slot,tryItem)
   if(id===gearKey(0,swimTop)&&!save.certified)return true
+  if(id===gearKey(0,16)&&save.swimBest<whiteGoal)return true
   if(id===gearKey(0,redTop)&&!save.redCertified)return true
   if(crewDrops.some(([, ,top,goal])=>id===gearKey(0,top)&&!(save.crewBest>=goal)))return true
   if(!d.owned.includes(id)){
@@ -8657,6 +9491,7 @@ function handlePart(p,spare){
  if(p?.cat==='twoStep'&&!vehicle().equipped.turbo){notify('Install a turbo first');return}
  const v=vehicle()
  if(!p||p.special&&!save.bonus||p.limited&&(!save.fast||v.id!==fastID||!save.owned.includes(p.id)))return
+ if(p.soloGoal&&save.swimBest<p.soloGoal)return
  if(p.reward&&(p.crewGoal?!(save.crewBest>=p.crewGoal):!save.redCertified))return
  if(!fitsCar(p,v)||p.evOnly&&!save.evClaimed)return
  if(p.cat==='cam'&&engine(v)==='Rotary'&&!spare){notify('Rotaries have no camshafts');return}
@@ -8679,7 +9514,7 @@ function partControls(p,on,free){
  if(p.cat==='twoStep'&&!vehicle().equipped.turbo)return '<div class="bottom">Install a turbo first</div>'
  if(p.evOnly&&!isEV())return '<div class="bottom">Select the Ioniq 5N to install</div>'
  if(p.cat==='cam'&&engine()==='Rotary')return '<div class="bottom">Rotaries have no camshafts</div>'
- const listen=['engine','cam'].includes(p.cat)?btn('listen','▶ Test'):p.cat==='exhaust'?btn('listen','▶ Listen'):''
+ const listen=p===whiteUnit?btn('listen','▶ Flutter'):['engine','cam'].includes(p.cat)?btn('listen','▶ Test'):p.cat==='exhaust'?btn('listen','▶ Listen'):''
  const canBuy=purchasablePart(p),need=!on&&!free
  const label=on?'Remove':free?'Equip':!availablePart(p)?p.unlock+' REP':!canBuy?'In use':'Buy + equip '+money(p.price)
  const spare=canBuy?btn('spare',need?'Buy only':'Buy spare '+money(p.price),'spare',save.cash<p.price):''
@@ -8693,6 +9528,7 @@ function migrate(raw){
  s.redCertified=s.swimBest>=redGoal
  if(s.redCertified)s.certified=true
  if(!s.redCertified||!redIDs.includes(s.redChoice))s.redChoice=null
+ if(s.swimBest<whiteGoal||!whiteIDs.includes(s.whiteChoice))s.whiteChoice=null
  s.fast=s.fast===true
  s.evClaimed=s.evClaimed===true
  s.g35Claimed=s.g35Claimed===true
@@ -8701,11 +9537,12 @@ function migrate(raw){
  s.migrated=true
  s.cars??=[{...fresh(0),equipped:s.equipped}]
  if(!Number.isInteger(s.active)||!s.cars[s.active]||![s.cash,s.wins].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error()
- s.owned=[...new Set(s.owned.filter(k=>typeof k==='string'&&byId[k]?.id===k&&(!byId[k].crewGoal||Number.isSafeInteger(s.crewBest)&&s.crewBest>=byId[k].crewGoal)&&(s.redCertified||k!=="redshift")&&(!byId[k].evOnly||s.evClaimed)&&(!byId[k].special||s.bonus)&&(!byId[k].limited||s.fast)))]
+ s.owned=[...new Set(s.owned.filter(k=>typeof k==='string'&&byId[k]?.id===k&&(!byId[k].soloGoal||s.swimBest>=byId[k].soloGoal)&&(!byId[k].crewGoal||Number.isSafeInteger(s.crewBest)&&s.crewBest>=byId[k].crewGoal)&&(s.redCertified||k!=="redshift")&&(!byId[k].evOnly||s.evClaimed)&&(!byId[k].special||s.bonus)&&(!byId[k].limited||s.fast)))]
  for(let v of s.cars){
   if(!Number.isInteger(v.id)||!cars[v.id]||isEV(v)&&!s.evClaimed||v.id===austinID&&!s.g35Claimed||v.id===horseID&&!s.horseClaimed||v.id===specialID&&!s.bonus||v.id===swimID&&!s.certified||v.id===fastID&&!s.fast)throw Error()
   if(redIDs.includes(v.id)&&v.id!==s.redChoice)throw Error()
   if(crewCars.includes(v.id)&&(s.crewCar!==v.id||!(s.crewBest>=1000000)))throw Error()
+  if(whiteIDs.includes(v.id)&&v.id!==s.whiteChoice||v.id===bikeID&&!(s.crewBest>=bloodGoal))throw Error()
   v.equipped=Object.fromEntries(Object.entries(v.equipped||{}).filter(([k,id])=>byId[id]?.cat===k&&fitsCar(byId[id],v)&&s.owned.includes(id)&&(!byId[id].limited||v.id===fastID)))
   if(engine(v)==='Rotary')delete v.equipped.cam
   if(!v.equipped.turbo)delete v.equipped.twoStep
@@ -8830,7 +9667,7 @@ function outfitted(p){
 function shop(inventory){
  const ev=isEV(),shown=p=>p.evOnly?save.evClaimed:fitsCar(p,vehicle())
  if(ev&&!evCosmetics.has(category)&&category!=='ecu')category='body'
- const pool=(inventory?save.owned.map(k=>byId[k]).filter(p=>!p.limited||vehicle().id===fastID).sort((a,b)=>Number(!!b.special)-Number(!!a.special)):parts).filter(p=>shown(p)&&(!inventory||fitsCar(p,vehicle())))
+ const pool=(inventory?save.owned.map(k=>byId[k]).filter(p=>!p.limited||vehicle().id===fastID).sort((a,b)=>Number(!!b.special)-Number(!!a.special)):parts).filter(p=>(!p.soloGoal||save.swimBest>=p.soloGoal)&&shown(p)&&(!inventory||fitsCar(p,vehicle())))
  const list=search?pool.filter(p=>(p.name+' '+p.label).toLowerCase().includes(search.toLowerCase())):inventory?pool:pool.filter(p=>p.cat===category||category==='turbo'&&p.cat==='twoStep')
  if(!list.some(p=>p.id===picked))picked=list[0]?.id
  const p=byId[picked],on=p&&vehicle().equipped[p.cat]===p.id
@@ -8985,6 +9822,7 @@ function render(){
 }
 function action(k){
  unlock();hit()
+ if(k==='jamesNext'){jamesNext(race);return}
  if(storyHeat)return storyRaceAction(k)
  if(k==='skipLesson'){if(page==='driving'&&race?.lesson)endLesson(race);return}
  if(k==='replayLesson'){
@@ -8995,7 +9833,7 @@ function action(k){
  if(k!=='fit'&&k!=='spare')removedGlow=null
  if(redScene)return redAction(k)
  if(crewAction(k))return
- if(page==='driving'&&race?.done&&race.noHesi&&redPending()&&['garage','worldOpen','cruise','freeway'].includes(k))return showRed(k)
+ if(page==='driving'&&race?.done&&race.noHesi&&(redPending()||whitePending())&&['garage','worldOpen','cruise','freeway'].includes(k))return showRed(k)
  if(mpAction(k))return
  if(overlayAction(k)||sponsorAction(k)||driverAction(k))return
  if(worldAction(k))return
@@ -9043,6 +9881,7 @@ function action(k){
  if(k==='test'&&isEV(v)){if(audio)evPreview();return}
  if(k==='test'||k==='listen'){
   if(audio){
+   if(k==='listen'&&byId[picked]===whiteUnit){whiteFlutter(1);return}
    if(k==='listen'&&['engine','cam'].includes(byId[picked].cat)){listenBuild(outfitted(byId[picked]));return}
 
    sampleExhaust(k==='listen'?exhausts[byId[picked].tier]:liftTone())
@@ -9124,7 +9963,7 @@ document.addEventListener('keydown',e=>{
   else if(e.code==='Enter'&&e.target.id==='palCode'){e.preventDefault();if(!e.repeat)action('palAdd')}
   return
  }
- if(redScene){if(e.code==='Escape'&&redStep<3)redFrame(redStep+1);return}
+ if(redScene){if(e.code==='Escape'&&redStep<(whiteScene?5:3))(whiteScene?whiteFrame:redFrame)(redStep+1);return}
  if(!$('intro').hidden){
   if(!$('news').hidden&&['Escape','Enter'].includes(e.code)){e.preventDefault();closeUpdates()}
   return
@@ -9178,7 +10017,7 @@ function openUpdates(){
 function closeUpdates(){
  setIntro(false);if(!pals.timer&&!pals.busy)friendsCall('sync');unlock();hit();musicState()
  $('newsButton').focus({preventScroll:true})
- if(redPending()&&page!=='driving')showRed()
+ if((redPending()||whitePending())&&page!=='driving')showRed()
 }
 $('closeNews').onclick=$('continueNews').onclick=closeUpdates
 $('newsButton').onclick=openUpdates
@@ -9340,6 +10179,7 @@ const story=(()=>{
   cart=[];startRace({who:'Vale',npc:103,id:180,paint:5,name:'The old finish',site:3},'intro')
  }
  function open(){
+  if(!storyAllowed())return
   if(mp.room||cc.room||mp.busy||cc.busy||pals.open||redScene){notify('Leave multiplayer before starting a story');return}
   cancelAnimationFrame(frame);silence();root.hidden=false;art.clear();heads.clear()
   for(const child of main.children)child.inert=child!==root
