@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 4.0.10</title>
+<title>Project Redline • 4.0.11</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -307,7 +307,7 @@ kbd{color:white;font-size:14px;background:#0f1421;border:1px solid #778191;paddi
 .competition .format button,.competition [data-do=assist]{padding-block:8px}
 
 .styles .row{height:60px;gap:10px}
-.styles .row button{min-width:137px;justify-content:center}
+.styles .row button{min-width:102px;padding-inline:13px;font-size:16px;white-space:nowrap;justify-content:center}
 .styles .row button:last-child{margin-left:auto}
 .styleBody{display:grid;grid-template-columns:768px 1fr;gap:20px;height:432px}
 .styleView{position:relative;background:linear-gradient(120deg,#202b41,#080d18);border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px #36425a}
@@ -573,10 +573,10 @@ nav button:last-child{flex:1.13}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 4.0.10 · Cruise &amp; NoHesi</small>
-  <h2>Rolling starts</h2>
-  <p>Start at 45 MPH in both highway modes. Blow an engine in first person and see flames, sparks and smoke over the hood.</p>
-  <p>NoHesi cuts earn 5 extra points at 90 MPH, 10 at 120, 15 at 150 and 20 at 180 or above. Keep your combo for up to 220 points per cut.</p>
+  <small class="kicker">Version 4.0.11 · Cockpit</small>
+  <h2>Side gauges</h2>
+  <p>Open Garage → Customize → Side Gauges to add boost pressure, nitrous level or both to the dashboard. Choose a free layout for each car.</p>
+  <p>Amber Rally now has larger digital readings, separate needle sweeps and a centered NOS meter. Press V in Cruise or NoHesi to see your gauges.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -3275,7 +3275,7 @@ function configureCamera(r,inside=!!save.cockpit){
 }
 function cockpitPreview(g,preview){
  const scene=surface(768,432)
- const r={g:scene,d:0,lane:2,steer:0,time:0,speed:70,gear:3,rpm:5300,auto:true,box:gearbox(),nos:100,clock:1,done:true,
+ const r={g:scene,d:0,lane:2,steer:0,time:0,speed:70,gear:3,rpm:5300,auto:true,box:gearbox(),boost:.72,nos:isEV()?0:100,clock:1,done:true,
   dash:surface(468,195),traffic:[-1,0,1,0,-1,1].map((offset,i)=>({lane:2+offset,d:[42,88,30,-29,-20,-34][i],model:[16,27,62,85,152,31][i]}))}
  drawDash(r);cockpitPaint(r,preview)
  if(preview){g.drawImage(scene.canvas,0,0);return}
@@ -3579,6 +3579,7 @@ function cockpitPaint(r,v=vehicle()){
  panel('#060912',200,384,221,289,260,253,508,253,547,289,568,384)
  if(v.id===specialID)laptopDash(r)
  cabinExtras(r,v)
+ if(v.pods)auxiliaryPods(r,v)
  if(v.dial)customCluster(r,v.dial)
  else{
   g.imageSmoothingEnabled=true
@@ -5977,6 +5978,7 @@ const decor=[
  ['Mirror','charm',['Bare mirror',0],['Fuzzy Dice',450],['Sakura Bell',850],['Gold Star',1250]],
  ['Steering','rim',['Factory Grip',0],['Walnut GT',1800],['Carbon Yoke',3400],['Circuit Pro',4250]],
  ['Gauges','dial',['Factory Twin',0],['Amber Rally',1350],['Ice Digital',2400],['Plasma Shift',3750]]
+ ,['Side Gauges','pods',['No side gauges',0],['Boost',0],['NOS',0],['Boost + NOS',0]]
 ]
 function cleanDecor(s){
  const owned=new Set(Array.isArray(s.styles)?s.styles:[])
@@ -5985,15 +5987,15 @@ function cleanDecor(s){
   for(let i=1;i<items.length;i++)if(owned.has(key+i))s.styles.push(key+i)
   for(const target of key==='bay'?[s]:s.cars){
    const i=target[key]
-   if(!Number.isInteger(i)||!s.styles.includes(key+i))target[key]=0
+   if(!Number.isInteger(i)||i<0||i>=items.length||(items[i][1]&&!s.styles.includes(key+i)))target[key]=0
   }
  }
 }
 let decorTab=0,decorPick=0
 function decorTarget(){return decorTab?vehicle():save}
 function decorAction(k){
- if(k==='custom'||k==='trimTab0'||/^trimTab[1-4]$/.test(k)){
-  page='custom';decorTab=k==='custom'?0:+k.slice(-1)
+ if(k==='custom'||(/^trimTab[0-9]+$/.test(k)&&+k.slice(7)<decor.length)){
+  page='custom';decorTab=k==='custom'?0:+k.slice(7)
   decorPick=decorTarget()[decor[decorTab][1]]||0
  }else if(page==='custom'&&/^style[0-9]+$/.test(k)&&+k.slice(5)<decor[decorTab].length-2)decorPick=+k.slice(5)
  else if(page==='custom'&&k==='installStyle'){
@@ -6015,9 +6017,9 @@ function decorPage(){
  ${btn('garage','Done')}</div>
  <div class="styleBody"><div class="styleView"><canvas id="styleCanvas" width="768" height="432"></canvas>
  <div class="styleTag"><small>${decorTab?'First person • '+cars[v.id].name:'Garage • Fleet'} </small><h2>${name}</h2></div></div>
- <div class="panel ${key==='toy'?'fiveToys':''}"><small class="kicker">${decorTab?'Cockpit • Buy once for all cars':'Garage skins'}</small>
- ${items.map(([n,c],i)=>btn('style'+i,'<span>'+n+'</span><b>'+(current===i?'Equipped':!i?'Stock':save.styles.includes(key+i)?'Owned':money(c))+'</b>',i===decorPick?'on':'')).join('')}
- <p>${decorTab?'Set per car. Press V in Cruise Mode to switch to the driver’s view.':'Applies to your whole garage. Switch between owned skins for free.'}</p>
+ <div class="panel ${key==='toy'?'fiveToys':''}"><small class="kicker">${key==='pods'?'Free · Set per car':decorTab?'Cockpit • Buy once for all cars':'Garage skins'}</small>
+ ${items.map(([n,c],i)=>btn('style'+i,'<span>'+n+'</span><b>'+(current===i?'Equipped':!i?'Stock':!c?'Free':save.styles.includes(key+i)?'Owned':money(c))+'</b>',i===decorPick?'on':'')).join('')}
+ <p>${key==='pods'?(isEV()?'Electric cars have no turbo or nitrous. Both gauges read OFF.':tier('turbo')?'Boost shows turbo pressure in PSI. NOS shows the percentage remaining.':'Fit a turbo for boost readings. NOS shows the percentage remaining.'):decorTab?'Set per car. Press V in Cruise Mode to switch to the driver’s view.':'Applies to your whole garage. Switch between owned skins for free.'}</p>
  ${btn('installStyle',applied?'Equipped':!cost?'Equip':cost>save.cash?'Need '+money(cost-save.cash)+' more':'Buy + equip '+money(cost),'primary bottom',applied||cost>save.cash)}
  </div></div></div>`
  const g=$('styleCanvas').getContext('2d');g.imageSmoothingEnabled=false
@@ -6220,23 +6222,99 @@ function cabinExtras(r,v){
   g.restore()
  }
 }
+// All dimensions are in the cockpit's native 768 by 432 coordinate system.
+function dialSweep(g,x,y,radius,value,color,width=3,from=0){
+ if(value<=from)return
+ g.beginPath();g.strokeStyle=color;g.lineWidth=width
+ g.arc(x,y,radius,Math.PI*(1+from),Math.PI*(1+Math.min(1,value)));g.stroke()
+}
+function dialCase(g,x,y,radius,edge,face){
+ for(const [size,color] of [[radius,ink],[radius-2,edge],[radius-4,face]]){
+  g.beginPath();g.arc(x,y,size,0,Math.PI*2);g.fillStyle=color;g.fill()
+ }
+}
+function amberRally(r){
+ const g=r.g,{box:b,label,disc}=pens(g),amber='#ffb443',cream='#fff2cf'
+ g.save();g.translate(384,314);g.textAlign='center';g.textBaseline='alphabetic'
+ b(-94,-35,188,76,'#090909')
+ for(const sign of [-1,1]){
+  const tach=sign===-1,raw=tach?r.rpm:r.speed,n=Math.max(0,Math.min(1,raw/(tach?8000:300)))
+  g.save();g.translate(sign*54,0)
+  dialCase(g,0,0,35,'#996537','#19130e')
+  dialSweep(g,0,0,28,1,'#614126')
+  dialSweep(g,0,0,28,n,amber)
+  if(tach)dialSweep(g,0,0,28,1,'#ff4b26',3,.875)
+  const steps=tach?24:18
+  for(let i=0;i<=steps;i++){
+   g.save();g.rotate(Math.PI*(1+i/steps))
+   const major=i%3===0
+   b(major?21:24,-1,major?6:3,major?2:1,tach&&i>=21?ember:major?cream:amber)
+   g.restore()
+  }
+  // Keep the full needle sweep above the digital readout.
+  g.save();g.rotate(Math.PI*(1+n));b(0,-1,25,2,cream);g.restore()
+  disc(0,0,4,'#633515');disc(0,0,2,amber)
+  b(-22,5,44,16,'#090909')
+  label(Math.round(raw),0,19,17,cream)
+  label(tach?'RPM':'MPH',0,29,9,amber)
+  g.restore()
+ }
+ label(r.auto?'AUTO':'GEAR',0,-17,9,amber)
+ label(r.gear,0,8,26,cream)
+ if(isEV()){label('EV',0,25,11,'#9deaff')}
+ else{
+  const pct=Math.max(0,Math.min(100,Math.round(r.nos)))
+  const color=r.jet?'#81efff':pct<=15?'#ff6646':amber
+  b(-27,21,54,21,'#13100f')
+  label('NOS '+pct+'%',0,31,11,color)
+  for(let i=0;i<10;i++)b(-24+i*5,34,4,5,i<Math.ceil(pct/10)?color:'#483321')
+ }
+ g.restore()
+}
+function auxiliaryPods(r,v){
+ const g=r.g,{box:b,label}=pens(g),turbo=tier('turbo',v)
+ const accent=[gold,'#ffb443','#4cfaff','#fa5dcc'][v.dial||0]
+ const psi=turbo?Math.round(Math.min(1,Math.max(0,r.boost||0))*(6+3*turbo)):0
+ const pct=Math.round(Math.min(100,Math.max(0,r.nos||0)))
+ function pod(x,boost){
+  const enabled=!isEV(v)&&(!boost||turbo>0)
+  const value=boost?psi:pct,ratio=enabled?value/(boost?6+3*turbo:100):0
+  const color=!enabled?'#8494a9':boost?accent:pct<=15?'#ff6243':r.jet?'#c9ffff':'#5cdfff'
+  g.save();g.translate(x,270);g.textAlign='center';g.textBaseline='alphabetic'
+  b(-23,21,46,11,ink);b(-24,30,48,2,'#54617a')
+  dialCase(g,0,0,31,'#54627a','#090e19')
+  dialSweep(g,0,0,24,1,'#303d50',4)
+  dialSweep(g,0,0,24,ratio,color,4)
+  for(let i=0;i<=10;i++){
+   g.save();g.rotate(Math.PI*(1+i/10));b(21,-1,6,1,ink);g.restore()
+  }
+  label(boost?'BOOST':'NOS',0,-7,9,color)
+  label(enabled?value:'—',0,10,18,enabled?snow:steel)
+  label(enabled?(boost?'PSI':'%'):'OFF',0,21,9,color)
+  g.restore()
+ }
+ if(v.pods&1)pod(v.pods===3?46:88,true)
+ if(v.pods&2)pod(v.pods===3?111:88,false)
+}
+
 function customCluster(r,style){
+ if(style===1)return amberRally(r)
  const g=r.g,{box:b,disc:d,label}=pens(g),accent=['',gold,'#4cfaff','#fa5dcc'][style]
  g.save();g.translate(384,322);g.textAlign='center'
  b(-100,-41,200,88,ink);b(-93,-39,186,2,accent)
- if(style===1){
-  for(const s of [-1,1]){
-   const n=s<0?r.rpm/8000:r.speed/300
-   g.save();g.translate(59*s,1);d(0,0,37,'#9a7451');d(0,0,34,'#231812')
-   for(let j=0;j<=30;j++){
-    g.save();g.rotate(2.34+4.76*j/30);b(j%3?29:24,-1,j%3?3:8,2,j>=26?ember:gold);g.restore()
-   }
-   g.save();g.rotate(2.34+4.76*Math.min(n,1));b(-4,-1,31,3,snow);g.restore();d(0,0,4,ember)
-   b(-21,6,42,15,ink);label(Math.round(s<0?r.rpm:r.speed),0,19,14,snow);label(s<0?'RPM':'MPH',0,28,8,accent)
-   g.restore()
-  }
-  label(r.gear,0,7,29,accent)
- }else{
+
+
+
+
+
+
+
+
+
+
+
+
+
   for(let i=0;i<28;i++){
    const h=style===2?10:4+Math.round(i*.65)
    b(-83+i*6,-14-h,5,h,r.rpm>i*285?i>22?ember:accent:'#29324a')
@@ -6244,7 +6322,7 @@ function customCluster(r,style){
   label(Math.round(r.speed),-46,16,31,snow);label('MPH',-46,28,10,accent)
   label(r.gear,5,16,28,accent);label('GEAR',5,28,9,snow)
   label(Math.round(r.rpm),53,12,20,snow);label('RPM',53,25,10,accent)
- }
+
  b(-35,35,70,4,steel);b(-35,35,r.nos*.7,4,'#56d9ff');label('NOS',-49,40,9,snow)
  g.restore()
 }
@@ -7271,8 +7349,8 @@ document.addEventListener('keydown',e=>{
  if(/^Digit[1-7]$/.test(e.code))action(sections[+e.code.slice(-1)-1])
  if(page==='garage'&&e.code==='KeyG')action('custom')
  if(page==='custom'){
-  if(['ArrowLeft','ArrowRight'].includes(e.code))action('trimTab'+(decorTab+(e.code==='ArrowRight'?1:4))%5)
-  if(['ArrowUp','ArrowDown'].includes(e.code))action('style'+(decorPick+(e.code==='ArrowDown'?1:3))%4)
+  if(['ArrowLeft','ArrowRight'].includes(e.code))action('trimTab'+(decorTab+(e.code==='ArrowRight'?1:decor.length-1))%decor.length)
+  const count=decor[decorTab].length-2; if(['ArrowUp','ArrowDown'].includes(e.code))action('style'+(decorPick+(e.code==='ArrowDown'?1:count-1))%count)
   if(e.code==='Enter'&&!e.target.matches('button'))action('installStyle')
  }
  if(page==='dealer'&&e.code==='KeyB')action('findCars')
