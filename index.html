@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 5.5.3</title>
+<title>Project Redline • 5.5.4</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -727,7 +727,7 @@ header #wallet small{margin-right:8px}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 5.5.3 · Multiplayer</small>
+  <small class="kicker">Version 5.5.4 · Multiplayer</small>
   <h2>NoHesi crews</h2>
   <p>Bring 2–4 drivers to the same highway. Share a rank in Competitive or drive together without points in Convoy.</p>
   <p>Earn Swim Team at 100,000 crew points and Unstoppable at one million. Your solo badges stay with you.</p>
@@ -5094,13 +5094,13 @@ function friendsOpen(){
  pals.open=true;pals.tab='auto';pals.lastTab=null
  for(const el of main.children)if(el!==$('social'))el.inert=true
  const box=$('social');box.inert=false;box.hidden=false
- box.innerHTML=`<div class="friendPanel"><div class="row"><div><h1>Friends</h1><small>v5.5.3</small></div><div id="palTabs"><button data-do="palFriends" id="palFriends">My friends</button><button data-do="palRequests" id="palRequests">Requests (0)</button></div><small id="palCount" class="push"></small>${btn('palClose','Close / Esc')}</div>
+ box.innerHTML=`<div class="friendPanel"><div class="row"><div><h1>Friends</h1><small>v5.5.4</small></div><div id="palTabs"><button data-do="palFriends" id="palFriends">My friends</button><button data-do="palRequests" id="palRequests">Requests (0)</button></div><small id="palCount" class="push"></small>${btn('palClose','Close / Esc')}</div>
  <div class="friendBody"><div class="friendTools"><small>YOUR FRIEND CODE</small><b id="palTag"></b>
- ${btn('palCopy','Copy code')}<small>ADD A DRIVER</small>
+ <button type="button" id="palCopy" data-do="palCopy">Copy code</button><small>ADD A DRIVER</small>
  <input class="field" id="palCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FRIEND CODE" aria-label="Friend code" maxlength="12">
- ${btn('palAdd','Send request','primary')}
- <div class="friendFoot">${btn('palStatus','Appear offline')}<p id="palHint"></p></div></div>
- <div id="driverFeed" class="driverFeedPane"><div id="driverInbox" aria-label="Incoming requests and invitations" aria-live="polite"></div><div id="palList"></div><div class="row"><span id="palMsg" role="status" class="push"></span>${btn('palSync','Refresh')}</div></div></div></div>`
+ <button type="button" id="palAdd" data-do="palAdd" class="primary">Send request</button>
+ <div class="friendFoot"><button type="button" id="palStatus" data-do="palStatus">Appear offline</button><p id="palHint"></p></div></div>
+ <div id="driverFeed" class="driverFeedPane"><div id="driverInbox" aria-label="Incoming requests and invitations" aria-live="polite"></div><div id="palList"></div><div class="row"><span id="palMsg" role="status" class="push"></span><button type="button" id="palSync" data-do="palSync">Refresh</button></div></div></div></div>`
  $('palCode').oninput=e=>{const el=e.target,i=el.selectionStart;el.value=el.value.toUpperCase();el.setSelectionRange(i,i)}
  friendsPaint()
  friendsCall('sync')
