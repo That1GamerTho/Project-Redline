@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 5.3</title>
+<title>Project Redline • 5.3.1</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -639,7 +639,21 @@ main:has(.watch) section{height:720px}
 .watchBar .watchNav[hidden],#watchStatus:empty{display:none}
 .watchBar button{font-size:16px;min-height:42px;padding:8px 15px}
 #watchStatus{position:absolute;left:50%;top:83px;transform:translateX(-50%);background:#081321e6;color:#ffcb72;padding:7px 18px;font:bold 16px monospace}
-main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section{height:720px}</style>
+main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section{height:720px}
+.stepShift{display:flex;align-items:center;gap:inherit;position:relative;height:100%;padding-bottom:48px}
+.controls .stepShift button#stepKey{
+ position:absolute;bottom:21px;left:50%;transform:translateX(-50%);height:46px;width:152px;min-width:0;
+ display:flex;flex-direction:row;justify-content:center;gap:7px;padding:0 8px;border-radius:6px;
+ border:2px solid #ff4857;color:#fff5ed;box-shadow:0 4px 0 #39040b,0 0 13px #ff162a55,inset 0 1px #ff7983;
+ background:linear-gradient(#bf1326,#630416);font:bold 14px Arial;letter-spacing:.6px;
+ touch-action:none;user-select:none;overflow:hidden}
+#stepKey::before,#stepKey::after{content:'';position:absolute;top:0;bottom:0;width:8px;background:repeating-linear-gradient(-40deg,#220509 0 5px,#ff4350 5px 10px)}
+#stepKey::before{left:0}#stepKey::after{right:0}
+#stepKey kbd{font:bold 17px monospace;color:white;background:#2a0207;border:1px solid #ff8b90;padding:1px 6px}
+#stepKey svg{width:17px;height:17px;fill:#ffe099}
+.controls .stepShift button#stepKey.held{background:#ec1326;border-color:#ffccaa;box-shadow:0 0 21px #ff1228,inset 0 0 7px #600}
+.controls .stepShift button#stepKey.peak{background:#ff3725;border-color:#fff4d3;box-shadow:0 0 24px #ff2507,inset 0 0 14px #ab0018}
+</style>
 </head>
 <body>
 <main>
@@ -652,7 +666,7 @@ main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 5.3 · Multiplayer</small>
+  <small class="kicker">Version 5.3.1 · Multiplayer</small>
   <h2>NoHesi crews</h2>
   <p>Bring 2–4 drivers to the same highway. Share a rank in Competitive or drive together without points in Convoy.</p>
   <p>Earn Swim Team at 100,000 crew points and Unstoppable at one million. Your solo badges stay with you.</p>
@@ -4197,8 +4211,8 @@ function watchDraw(t){
  r.steer+=((live?.steer??Math.max(-.59,Math.min(.59,(n.lane-prior)*2)))-r.steer)*blend
  r.nos=live?.nos??r.nos;r.boost=live?.boost||0;r.nosHP=live?.shot||0
  r.brake=r.time<n.brakeEnd;r.jet=n.fire===1&&r.time<n.fireEnd
- r.pop=n.fire>1&&r.time<n.fireEnd?.2:0
- r.overrunTone={flame:n.strength||1,whistle:n.fire===3,hold:.85,tune:n.fire===4?'blast':''}
+ r.pop=crewFire(n,r.time)>1?.2:0
+ r.overrunTone={flame:live?.step?1.36:n.strength||1,whistle:n.fire===3,hold:.85,tune:n.fire===4?'blast':''}
  crewScene(r)
  viewingCar=w.car
  try{watchAudio(r,live,age);drawDash(r);cockpitPaint(r,w.car)}finally{viewingCar=null}
@@ -4211,7 +4225,7 @@ function watchDraw(t){
 function watchTelemetry(p,prev){
  if(!Number.isFinite(p.rpm))return prev.dash
  const bound=(v,max,min=0)=>Number.isFinite(v)?Math.max(min,Math.min(v,max)):min
- return {gas:p.gas===true,step:p.step===true,shots:bound(p.shots,1e7),pops:bound(p.pops,1e7),long:p.long===true,whistle:bound(p.whistle,p.long===true?6.8:3.4),
+ return {peakTime:bound(p.peakTime,10000,-1),gas:p.gas===true,step:p.step===true,shots:bound(p.shots,1e7),pops:bound(p.pops,1e7),long:p.long===true,whistle:bound(p.whistle,p.long===true?6.8:3.4),
  at:p.t,rpm:bound(p.rpm,9000,500),gear:Math.round(bound(p.gear,10,1)),steer:bound(p.steer,1,-1),nos:bound(p.nos,100),boost:bound(p.boost,1),shot:bound(p.shot,5000)}
 }
 
@@ -4430,7 +4444,7 @@ function crewMotion(r){
   }
  }
  return {...mpMotion(r),gas:!!(r.stepHold||r.gas&&!r.delay&&!r.brake),step:!!r.stepHold,
- shots:r.stepShots||0,pops:r.popEvents||0,whistle:tone?.whistle?r.pop:0,long:!!tone?.austin,rpm:Math.round(r.rpm),gear:r.gear,steer:Math.round(r.steer*100)/100,nos:Math.round(r.nos),shot:r.nosHP,boost:Math.round(r.boost*100)/100,fire,strength,brake:!!r.brake,dir:Math.sign(r.target-r.lane)}
+ peakTime:r.stepHold&&r.boost>=1?Math.round(r.stepHold.peak*1000):-1,shots:r.stepShots||0,pops:r.popEvents||0,whistle:tone?.whistle?r.pop:0,long:!!tone?.austin,rpm:Math.round(r.rpm),gear:r.gear,steer:Math.round(r.steer*100)/100,nos:Math.round(r.nos),shot:r.nosHP,boost:Math.round(r.boost*100)/100,fire,strength,brake:!!r.brake,dir:Math.sign(r.target-r.lane)}
 }
 function crewLights(g,n,x,y,w,h,t){
  if(w<5||!(n.fire||n.brake||n.signal))return
@@ -4596,6 +4610,12 @@ function drawCrewWreck(g,n,mirror,x,y,w,h){
  }
  g.restore()
 }
+function crewFire(n,t){
+ const dash=n.dash
+ if(dash?.step&&dash.peakTime>=0&&t-dash.at<.35)
+  return (dash.peakTime+Math.max(0,t-dash.at)*1000)%100<55?2:0
+ return t<n.fireEnd?n.fire:0
+}
 function crewBlink(n,t){
  const age=t-n.turn
  return age>=-.12&&(age<.14||age>=.22&&age<.36)?n.dir:0
@@ -4617,7 +4637,7 @@ function crewScene(r){
   r.remoteView.set(key,{time:r.time,lane:shown})
   drivers.push({lane:shown,d:ahead,prior:ahead-n.v*1.46667*lag})
   r.traffic.push({lane:shown,d:ahead,
-   speed:n.v,model:cars[id]?.design?id:27,crew:p.spec.name,paint:/^#[0-9a-f]{6}$/i.test(p.spec.paint)?p.spec.paint:undefined,fire:r.time<n.fireEnd?n.fire:0,strength:n.strength,
+   speed:n.v,model:cars[id]?.design?id:27,crew:p.spec.name,paint:/^#[0-9a-f]{6}$/i.test(p.spec.paint)?p.spec.paint:undefined,fire:crewFire(n,r.time),strength:n.dash?.step?1.36:n.strength,
    brake:r.time<n.brakeEnd,signal:crewBlink(n,r.time)})
  }
  r.traffic.unshift(...crewTraffic(room.seed,r.time,r.d,room.delays,drivers,frame))
@@ -5729,6 +5749,14 @@ function highwayStep(r,dt){
    if(gap<0&&gap>-29)pace=Math.min(pace,r.speed)
    if(gap>=0&&gap<24&&r.speed>pace){
     if(r.speed>pace+9)highwayNotice(r,'TRAFFIC • CHANGE LANE',.95)
+    // A slower lead car takes priority over the speed lock. Don't restore
+    // the old speed on the next tick or after pulling into a clear lane.
+    if(r.stepHold){
+     const previous=r.d-r.speed*dt*1.46666
+     r.d=Math.max(previous,Math.min(r.d,n.d+pace*dt*1.46667-24))
+     r.stepHold.speed=pace
+     r.stepHold.rpm=r.rpm=Math.max(900,Math.min(r.rpm,7600*pace/gearMax(r.gear)))
+    }
     r.speed=pace
    }
   }
@@ -5893,7 +5921,7 @@ function showWarning(r,text){
  const up=r.box.mode==='clutch'&&!r.armed?'CTRL THEN E':'E'
  if(bad)text='OVERREV • SHIFT UP '+up+' • '+(Math.ceil(r.misshift*10-1e-8)/10).toFixed(1)+' s'
  else if(hot)text='REDLINE • LIFT OR SHIFT • '+(Math.ceil((redLimit-r.redTime)*10-1e-8)/10).toFixed(1)+' s'
- if(r.stepHold){text=stepMessage(r);el.classList.toggle('danger',r.stepHold.peak>=7)}
+ if(r.stepHold){text=(r.notice?.startsWith('TRAFFIC')&&r.time<r.until?'TRAFFIC / ':'')+stepMessage(r);el.classList.toggle('danger',r.stepHold.peak>=7)}
  if(el.textContent!==text)el.textContent=text
 }
 function failureSound(engine){
@@ -6387,7 +6415,7 @@ function stage(){
  <div id="heatBar"><i></i></div>
  <div><span id="stageHint"></span><b id="gripRead"></b></div>
  </div><div id="splitTime"></div>`}
- <div class="controls${race.box.mode==='clutch'?' gated':''}">${control('down','Down','Q')}${control('up','Shift ↑','E','primary')}
+ <div class="controls${race.box.mode==='clutch'?' gated':''}">${stepFitted()?'<div class="stepShift">':''}${control('down','Down','Q')}${control('up','Shift ↑','E','primary')}${stepFitted()?'<button type="button" id="stepKey" aria-label="Hold R for Two Step" aria-pressed="false" title="Hold R or press and hold here. Release within 10 seconds at peak."><svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 1L20 19H0ZM9 7V13H11V7ZM9 14V16H11V14Z"/></svg><span>TWO STEP</span><kbd>R</kbd></button></div>':''}
  ${control('nos','Hold NOS','Shift / Space')}<canvas id="dash" width="468" height="195"></canvas>
  <div>${cruise?control('laneUp','Lane ↑','A / ←')+control('laneDown','Lane ↓','D / →'):control('launch','Launch','L')}</div>
  ${race.box.mode==='clutch'?control('clutch','Clutch','Ctrl / C','pedal'):''}
@@ -6408,6 +6436,7 @@ function stage(){
   }
   $('gas').querySelector('span').textContent='Power'
  }
+ if(stepFitted())bindStepButton(race,$('stepKey'))
  nos.style.touchAction='none'
  nos.onpointerdown=e=>{
   if(e.button!==0)return
@@ -6456,7 +6485,7 @@ window.addEventListener('blur',()=>{
 })
 function raceKey(e,down){
  if(e.code==='KeyR'&&(!down||!e.ctrlKey&&!e.metaKey&&!e.altKey)){
-  e.preventDefault();if(!e.repeat)setTwoStep(race,down);return
+  e.preventDefault();if(!e.repeat)setTwoStep(race,down,'key');return
  }
  if(race.crew&&['KeyV','KeyP','Enter'].includes(e.code))return
  if(race.cruise&&e.code==='KeyV'){
@@ -6568,10 +6597,49 @@ function paintStage(r){
  if(r.online&&mp.room.settings.roll){$('phase').textContent='ROLL · '+mp.room.settings.roll+' MPH';$('stageTime').textContent=(-r.clock).toFixed(1)+' s';$('stageHint').textContent='HOLD GAS FOR GREEN';$('gripRead').textContent='';document.querySelector('[data-do=launch]').disabled=true}
 }
 function curve(rpm){return Math.max(.08,Math.sin(Math.min(7000,rpm)/7000*Math.PI/2)**1.28-Math.max(0,rpm-7000)/6000)}
-function setTwoStep(r,down){
+function stepFitted(){
+ const e=vehicle().equipped
+ return !!(e.turbo&&e.twoStep&&!isEV())
+}
+function bindStepButton(r,b){
+ r.stepButton=b
+ let pointer=null
+ b.onpointerdown=e=>{
+  if(e.button!==0||pointer!==null)return
+  e.preventDefault()
+  pointer=e.pointerId;b.setPointerCapture(pointer)
+  setTwoStep(r,true,'pointer')
+ }
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
+  if(pointer!==e.pointerId)return
+  pointer=null;setTwoStep(r,false,'pointer')
+ }
+ b.onkeydown=e=>{
+  if(e.code==='Space'||e.code==='Enter'){
+   e.preventDefault();e.stopPropagation()
+   if(!e.repeat)setTwoStep(r,true,'focus')
+  }
+ }
+ b.onkeyup=e=>{
+  if(e.code==='Space'||e.code==='Enter'){
+   e.preventDefault();e.stopPropagation();setTwoStep(r,false,'focus')
+  }
+ }
+ b.onblur=()=>setTwoStep(r,false,'focus')
+}
+function stepIndicator(r){
+ const b=r.stepButton
+ if(!b)return
+ const held=!!r.stepHold,peak=held&&r.boost>=1
+ b.classList.toggle('held',held);b.classList.toggle('peak',peak)
+ b.setAttribute('aria-pressed',String(held))
+ b.querySelector('span').textContent=peak?'PEAK':held?'SPOOL':'TWO STEP'
+}
+function setTwoStep(r,down,source){
+ if(!down&&source&&r.stepHold?.source!==source)return
  if(!down){
   if(r.stepHold){
-   r.stepHold=null;r.pop=0;r.popCount=0
+   r.stepHold=null;r.pop=0;r.popCount=0;stepIndicator(r)
    r.redTime=0
   }
   return
@@ -6582,12 +6650,14 @@ function setTwoStep(r,down){
  }
  isrWhistle()
  r.jet=false;r.pop=r.popCount=r.nosHP=r.redTime=0
- r.stepHold={speed:r.speed,rpm:r.rpm,peak:0,next:0}
+ r.stepHold={source,speed:r.speed,rpm:r.rpm,peak:0,next:0};stepIndicator(r)
 }
 function stepBang(){
- burst(3800,.105,.85,520,'Motor')
- burst(800,.15,.52,110,'Motor')
- hit(130,.15,.45,'Motor');hit(78,.18,.28,'Motor')
+ // Short, bright crack with a separate low impulse. Both use the Motor mixer.
+ burst(4400+Math.random()*800,.076,2.65,640,'Motor')
+ burst(1100,.098,1.72,125,'Motor')
+ hit(155+Math.random()*20,.084,1.05,'Motor')
+ hit(82,.105,.68,'Motor')
 }
 function stepBoost(r,dt){
  const h=r.stepHold
@@ -6601,9 +6671,10 @@ function stepBoost(r,dt){
   r.stepFailure=true;setTwoStep(r,false);return breakCar(r,'engine')
  }
  if(h.peak+1e-8>=h.next){
-  h.next+=.20
+  if(!h.next)stepIndicator(r)
+  h.next+=.10
   r.overrunTone={tune:'twoStep',flame:1.36}
-  r.pop=.095;r.stepShots=(r.stepShots||0)+1
+  r.pop=.055;r.stepShots=(r.stepShots||0)+1
   stepBang()
  }
  return false
