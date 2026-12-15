@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 4.0.6</title>
+<title>Project Redline • 4.0.7</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -516,6 +516,15 @@ nav button:last-child{flex:1.13}
 .mpCard.mpOpen{background:#101b2c;border-style:dashed;color:#758da9;text-transform:uppercase}
 .mpPage .mpActions{margin:0}
 .mpActions small{font-size:15px}
+.mpActions button{padding-inline:15px}
+.mpChange{color:#99e6ff;border-color:#5287a7;background:#142e46}
+.mpPicker #models{grid-template-rows:repeat(2,183px);height:378px}
+.mpPicker .model:disabled{opacity:.65}
+.mpPicker .model.on:disabled{opacity:1;border-color:#65efda}
+.mpPicker .model.on b{color:#65efda}
+.mpPicker .model canvas{width:223px;height:84px}
+.mpPicker .model span{font-size:15px}
+.mpPicker .row:last-child{margin:0}
 
 </style>
 </head>
@@ -529,9 +538,9 @@ nav button:last-child{flex:1.13}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 4.0.6 • Dealership &amp; tuning</small>
-  <h2>Infiniti Q50 Coupe</h2>
-  <p>Find the new 400 HP coupe under Nissan. Search Q50 or Q60 to take it for a test drive.</p>
+  <small class="kicker">Version 4.0.7 • Multiplayer</small>
+  <h2>Change cars between races</h2>
+  <p>Choose Change car in the lobby or on the results screen. Pick a car from your garage, then ready up for the next race.</p>
   <p>Keep rolling for 3.6 seconds after you finish. Your time and speed lock in at the stripe.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
@@ -3691,6 +3700,7 @@ async function worldPost(path,body,token){
    const code=String(data?.code||data?.error_code||'')
    const tag='HTTP '+res.status+(/^[a-z0-9_]{3,40}$/i.test(code)?' / '+code:'')
    const auth=path.startsWith('/auth')
+   if(path.endsWith('/redline_swap')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run Multiplayer-Car-Switch.sql in Supabase SQL Editor.')
    if(path.endsWith('/redline_mp')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run multiplayer.sql in Supabase SQL Editor. ('+tag+')')
    const hint=res.status===429?'Too many attempts. Try again later.':
     auth?'Sign-in failed. Check anonymous access.':
@@ -3732,9 +3742,8 @@ const mpTiers=[[0,'Bronze','#e8a576'],[900,'Silver','#c3d9f3'],[1100,'Gold','#ff
 const mpRank=n=>mpTiers.filter(x=>n>=x[0]).pop()||mpTiers[0]
 const mpEsc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const mp={room:null,timer:0,busy:false,stats:worldRead(':ranks'),msg:'',sprites:new Map(),gen:0,ping:0,ws:null,live:false,old:null,errors:0}
-function mpSpec(){
- const v=vehicle()
- return {name:save.driver.name,id:v.id===q50ID?27:isEV(v)?103:v.id===horseID?167:v.id,variant:v.id===q50ID?'q50coupe':isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,hp:power(),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false)}
+function mpSpec(v=vehicle()){
+ return {name:save.driver.name,id:v.id===q50ID?27:isEV(v)?103:v.id===horseID?167:v.id,variant:v.id===q50ID?'q50coupe':isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,hp:power(v),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false,v)}
 }
 function mpCar(s){
  const v=fresh(s.id===27&&s.variant==='q50coupe'?q50ID:s.id===103&&s.variant==='ioniq5n'?evID:s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0)
@@ -3794,7 +3803,7 @@ function mpLobby(){
   <small>${end?p.place?'#'+p.place:'DNF':'Lane '+p.lane} ${p.host?'· HOST':''} ${p.mine?'· YOU':''}</small>
   <h3>${mpEsc(p.spec.name)}</h3>
   <canvas id="mpCar${p.lane}" width="240" height="90"></canvas>
-  <small>${mpEsc(cars[v.id].name)}</small>
+  <small>${end?'Next · ':''}${mpEsc(cars[v.id].name)}</small>
   <div>${Number(p.spec.hp)} HP · ${s.manual||!p.spec.auto?'Manual':'Auto'}</div>
   <div>${mpLabel(p.rating)} ${end&&p.delta?(p.delta>0?'+':'')+p.delta:''}</div>
   ${end?`<div class="mpStat">${p.ms>0?(p.ms/1000).toFixed(3)+' s · '+p.v+' MPH':'Did not finish'}</div><small>${p.ms>0?'Reaction '+p.rt+' ms':''} ${p.place===1?' · +2,500 CR':''}</small>`:''}
@@ -3805,19 +3814,39 @@ function mpLobby(){
  ${btn('mpCopy',room.code,'mpCodeTag')}</div>
  <div class="mpRules">${s.roll?s.roll+' MPH roll':'Standing start'}  /  ${s.nos?'NOS allowed':'No NOS'}  /  ${s.cap?s.cap+' HP limit':'Unlimited HP'}  /  ${s.manual?'Manual only':'Open transmission'}  /  ${active.length} of ${s.slots} players</div>
  <div class="mpCards">${cards}${end?'':'<article class="mpCard mpOpen">Open lane</article>'.repeat(Math.max(0,s.slots-order.length))}</div>
- <div class="row mpActions">${btn('mpLeave','Leave')}<small class="push">${end&&me.place===1?'Victory · 2,500 credits':all?'All drivers ready':end?'Ready up for a rematch':'Share the room code with friends'}</small>
+ <div class="row mpActions">${btn('mpLeave','Leave')}${btn('mpCars','Change car','mpChange')}<small class="push">${end&&me.place===1?'Victory · 2,500 credits':all?'All drivers ready':end?'Ready up for a rematch':'Share the room code with friends'}</small>
  ${btn('mpReady',me.ready?'Unready':end?'Rematch':'Ready up','swimSelected')}
  ${me.host?btn('mpStart',end?'Start rematch':'Start race','primary',!all):''}</div></div>`
  for(const p of order)drawPreview('mpCar'+p.lane,p.mine?vehicle():mpCar(p.spec))
  mpMessage(mp.msg)
 }
-function mpPage(){if(mp.room)mpLobby();else mpHome()}
+function mpPicker(){
+ const {code,settings:{cap}}=mp.room,offset=mp.pickOffset
+ const entries=save.cars.slice(offset,offset+8)
+ const cards=entries.map((v,j)=>{
+  const i=offset+j,hp=power(v),over=cap>0&&hp>cap,active=i===save.active
+  const tag=active?'Current':over?'Over limit':'Select'
+  return btn('mpPick-'+i,`<div><small>${hp} HP</small><b>${tag}</b></div>
+  <canvas width="240" height="90" id="pickCar${i}"></canvas>
+  <span>${mpEsc(cars[v.id].name)}</span><small>${engineLabel(v)}</small>`,'model'+(active?' on':''),over||active)
+ }).join('')
+ screenEl.innerHTML=`<div class="page mpPage mpPicker">
+  <div class="row"><h1>My cars</h1><small>Room ${mpEsc(code)} · ${cap?cap+' HP limit':'Unlimited HP'}</small>
+  <span id="mpAlert" role="status"></span>${btn('mpBack','Back to room','push')}</div>
+  <div id="models">${cards}</div>
+  <div class="row"><small class="push">${save.cars.length===1?'You own one car.':"Switching cars clears your ready status."}</small>
+  <small>${offset+1}–${offset+entries.length} of ${save.cars.length}</small>
+  ${btn('mpPrevCars','❮','',!offset)}${btn('mpNextCars','❯','',offset+8>=save.cars.length)}</div></div>`
+ entries.forEach((v,j)=>drawPreview('pickCar'+(offset+j),v))
+ mpMessage(mp.msg)
+}
+function mpPage(){if(!mp.room)mpHome();else if(mp.pickOffset!=null)mpPicker();else mpLobby()}
 function mpConnect(op,payload){
  return worldSerial(async()=>{
   if(!worldReady)throw Error('Supabase is not configured.')
   await worldSession(['profile','create','join'].includes(op))
   const start=performance.now()
-  const data=await worldRPC('mp',{op,payload})
+  const data=await (op==='swap'?worldRPC('swap',{payload}):worldRPC('mp',{op,payload}))
   const now=performance.now()
   if(data.error)throw Error(data.error)
   mp.ping=Math.round(now-start)
@@ -3847,6 +3876,7 @@ function mpCredit(data){
  }
 }
 function mpClose(){
+ mp.pickOffset=null;mp.switching=null;mp.pendingPick=null
  clearTimeout(mp.timer);mp.gen++;mp.busy=false;mp.errors=0;mp.room=null;mpSocketClose()
  if(mp.old){route=mp.old.route;street=mp.old.street;tournament=mp.old.cup;mp.old=null}
  mp.msg='';mp.sprites.clear()
@@ -3866,7 +3896,7 @@ function mpSync(){
 }
 async function mpRequest(op,extra={}){
  if(mp.busy)return
- clearTimeout(mp.timer);mp.busy=true
+ clearTimeout(mp.timer);mp.busy=true;mp.requestOp=op
  const gen=mp.gen,prev=mp.room
  const payload={code:prev?.code,heat:prev?.heat,...extra}
  if(op!=='sync')mpMessage('Connecting…')
@@ -3879,7 +3909,16 @@ async function mpRequest(op,extra={}){
   if(op==='profile'){render();return}
   for(const p of data.players)if(!p.spec)p.spec=prev?.players.find(q=>q.lane===p.lane)?.spec
   mp.room=data
+  // A sync can confirm a successful switch if the first reply was lost.
+  if(mp.switching!=null){
+   const i=mp.switching,chosen=save.cars[i],spec=mpSelf(data)?.spec
+   if(chosen&&spec&&mpCar(spec).id===chosen.id&&spec.hp===power(chosen)){
+    save.active=i;persist();mp.pickOffset=null;mp.msg='Car changed · Ready up again'
+   }
+   mp.switching=null
+  }
   if(data.phase==='race'){
+   mp.pickOffset=null
    if(prev?.heat!==data.heat||page!=='driving')mpLaunch(data)
    else{
     const r=race
@@ -3903,6 +3942,7 @@ async function mpRequest(op,extra={}){
   if(gen!==mp.gen)return
   mp.errors++
   mpMessage(e.message)
+  if(op==='swap'&&e.message.includes('Multiplayer-Car-Switch.sql'))mp.switching=null
   if(page==='driving'&&race?.online){
    if(e.message.includes('Finish could not'))race.outcome={op:'dnf',body:{}}
    if(race.done)$('signal').textContent=e.message+' · Retrying'
@@ -3912,10 +3952,39 @@ async function mpRequest(op,extra={}){
   if(gen===mp.gen){
    mp.busy=false
    if(mp.room)mp.timer=setTimeout(mpSync,mp.errors?2000:mp.room.phase==='race'?(race.outcome?20:race.done?750:mp.live?850:270):1300)
+   // A pick made during a background poll must be rechecked against its reply.
+   const pending=mp.pendingPick
+   mp.pendingPick=null
+   if(pending&&mp.pickOffset!=null&&mp.room?.heat===pending.heat&&page==='multiplayer'&&!mp.errors)mpAction(pending.key)
   }
  }
 }
 function mpAction(k){
+ if(page==='multiplayer'&&mp.room&&['lobby','results'].includes(mp.room.phase)){
+  if(k==='mpCars'){
+   mp.pickOffset=8*Math.floor(save.active/8);mp.msg='';mpPicker();return true
+  }
+  if(mp.pickOffset!=null){
+   if(k==='mpBack'){mp.pendingPick=null;mp.pickOffset=null;mp.msg='';mpLobby();return true}
+   if(k==='mpPrevCars'||k==='mpNextCars'){
+    const next=mp.pickOffset+(k==='mpNextCars'?8:-8)
+    if(next>=0&&next<save.cars.length){mp.pickOffset=next;mpPicker()}
+    return true
+   }
+   if(/^mpPick-\d+$/.test(k)){
+    const i=Number(k.slice(7)),v=save.cars[i],cap=mp.room.settings.cap
+    if(!v||i===save.active)return true
+    if(cap&&power(v)>cap){mpMessage('Car exceeds the '+cap+' HP limit');return true}
+    if(mp.busy){
+     if(mp.requestOp==='sync')mp.pendingPick={key:k,heat:mp.room.heat}
+     mpMessage('Switching cars…');return true
+    }
+    mp.switching=i
+    mpRequest('swap',{spec:mpSpec(v)})
+    return true
+   }
+  }
+ }
  if(k==='multiplayer'&&!mp.room){mp.msg='';page='multiplayer';render();return true}
  if(k==='mpLeave'){mpExit();return true}
  if(k==='mpCopy'){navigator.clipboard?.writeText(mp.room.code).then(()=>notify('Room code copied')).catch(()=>notify(mp.room.code));return true}
@@ -4926,8 +4995,8 @@ function crateCard(grant){
 }
 const rivals=['Rin','Jules','Nova','Kai','Sol']
 const limit=()=>mp.room?.phase==='race'?mp.room.settings.feet:street?2640:1320
-const gearbox=()=>isEV()?evBox:byId[vehicle().equipped.transmission]||stockBox
-const autoEnabled=cruise=>isEV()||gearbox().mode==='select'&&(cruise?cruiseAuto:automatic)
+const gearbox=(v=vehicle())=>isEV(v)?evBox:byId[v.equipped.transmission]||stockBox
+const autoEnabled=(cruise,v=vehicle())=>isEV(v)||gearbox(v).mode==='select'&&(cruise?cruiseAuto:automatic)
 function shiftOption(cruise){
  if(isEV())return btn('assist','Single speed • Electric AWD','fixedShift',true)
  const box=gearbox(),locked=box.mode!=='select'
@@ -6878,7 +6947,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.id==='secretEntry'&&e.code==='Escape'){action('settings');return}
  if(e.target.matches('input,select')&&e.code!=='Escape')return
  if(e.code==='Escape'){
-  if(mp.room){action('mpLeave');return}
+  if(mp.room){action(mp.pickOffset!=null?'mpBack':'mpLeave');return}
   if(page==='driving'&&race.cruise)action(race.done?'cruise':'endCruise')
   else action(page==='browse'?'dealer':'garage')
   return
