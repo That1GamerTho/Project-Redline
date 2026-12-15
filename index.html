@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 5.6</title>
+<title>Project Redline • 5.7</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -727,10 +727,8 @@ header #wallet small{margin-right:8px}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 5.6 · Multiplayer</small>
-  <h2>Crew starts &amp; engine blocks</h2>
-  <p>Each driver starts in a separate lane. Enjoy four seconds of open road in Competitive and Convoy.</p>
-  <p>Find six new engine blocks in Parts. Hold redline for up to 10 seconds. The gearbox still gives you one second to correct a bad shift.</p>
+  <small class="kicker">Version 5.7 · Multiplayer</small>
+  <h2>NoHesi combos</h2><p>Each cut multiplies the next cut by 1.1×, including its speed bonus. Keep cutting within 12 seconds to build your streak.</p><p>In ranked crews each driver builds a separate combo. All four drivers can add boosted points to the same score.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -4241,8 +4239,8 @@ function crewAward(profile){
 }
 const cc={room:null,timer:0,busy:false,queued:null,view:'home',rows:[],msg:'',old:null,run:null,crash:false,remote:new Map(),offset:0}
 const crewMe=(room=cc.room)=>room?.players.find(p=>p.mine)
-const crewTotal=room=>room.players.reduce((n,p)=>n+p.score,0)
-const crewNum=n=>Number(n||0).toLocaleString('en-US')
+const crewTotal=room=>room.players.reduce((n,p)=>Math.min(Number.MAX_SAFE_INTEGER,n+p.score),0)
+const crewNum=n=>runNumber(Number(n||0))
 const crewTime=ms=>boardDuration(Math.max(1,ms))
 function crewSpec(v=vehicle()){
  const cabin={auto:autoEnabled(true,v),lift:v.liftTune||'factory'}
@@ -4450,7 +4448,7 @@ function crewApply(data){
   if(me.ack>=run.first){run.path.splice(0,me.ack-run.first+1);run.first=me.ack+1}
   for(const p of data.players)crewReceive({...p,t:p.ack/25})
   if(me.score>race.points){
-   highwayNotice(race,'CUT  +'+(me.score-race.points)+'  /  '+me.combo+'×',1)
+   highwayNotice(race,'CUT  +'+runNumber(me.score-race.points)+'  /  '+me.combo+' IN A ROW',1)
    hit(630,.08,.09,'Effects')
   }
   race.points=me.score;race.combo=me.combo
@@ -4808,7 +4806,7 @@ function crewDrive(r,dt){
 function crewHUD(r){
  const room=cc.room
  $('passCount').textContent=room.players.filter(p=>p.ms==null).length+' LIVE'
- $('heat').textContent=room.ranked?crewNum(r.points)+' · '+r.combo+'×':(r.d/5280).toFixed(2)+' MI'
+ $('heat').textContent=room.ranked?crewNum(r.points)+(r.points===scoreMax?' MAX':' / NEXT '+nextCombo(r.combo)):(r.d/5280).toFixed(2)+' MI'
  $('timer').textContent=(room.ranked?'CREW '+crewNum(crewTotal(room))+'  /  ':'')+crewTime(r.time*1000)
  if(!r.nextCrewHUD||r.time>=r.nextCrewHUD){
   r.nextCrewHUD=r.time+.15
@@ -5011,31 +5009,48 @@ function cutStep(r,dt){
   if(n.scored)continue
   n.scored=true;r.cuts++;r.combo++;if(r.combo===1)r.chains.push(0);r.chains[r.chains.length-1]++;r.lastCut=r.time
   r.longest=Math.max(r.longest,r.combo)
-  const band=speedBand(r.speed),amount=100+10*Math.min(10,r.combo-1)+5*band
-  r.speedBands[band]++;r.speedBonus+=5*band
+  const band=speedBand(r.speed),prior=r.combo-1
+  const amount=Math.min(scoreMax-r.points,cutPayout(prior,band))
+  r.cutBands+=band
+  r.speedBonus+=Math.max(0,amount-cutPayout(prior,0))
   r.points+=amount;r.lastGain=amount
  }
 }
+// Round once, after applying the entire chain to the current speed tier.
+const scoreMax=Number.MAX_SAFE_INTEGER
+function cutPayout(prior,band){
+ if(prior>=340)return scoreMax
+ const n=BigInt(prior),d=10n**n
+ return Math.min(scoreMax,Number((BigInt(100+5*band)*11n**n+d/2n)/d))
+}
+function nextCombo(cuts){
+ const x=1.1**Math.min(cuts,340)
+ return x>=1e5?x.toExponential(1)+'×':x.toFixed(x<100?2:0)+'×'
+}
+function runNumber(n){
+ return n<1e7?n.toLocaleString('en-US'):n.toExponential(3)
+}
 function speedBand(mph){return Math.max(0,Math.min(4,Math.floor((Math.round(mph)-60)/30)))}
 function noHesiStep(r,dt){
- const before=r.points,oldBonus=r.speedBonus
+ const before=r.points
  soloFlow(r,dt)
  cutStep(r,dt)
  if(r.crashed){
   r.gas=false;highwayPaint(r);burst(1200,.42,.68,75);hit(74,.35,.5,'Effects');endCruise();return
  }
  if(r.points>before){
-  highwayNotice(r,'CUT  +'+(r.points-before)+'  /  '+r.combo+'× COMBO'+(r.speedBonus>oldBonus?'  /  SPEED +'+(r.speedBonus-oldBonus):''),1)
+  highwayNotice(r,'CUT  +'+runNumber(r.points-before)+'  /  '+r.combo+' IN A ROW',1)
   hit(520+Math.min(12,r.combo)*46,.09,.12,'Effects')
   if(r.points>=swimGoal&&!save.certified)certify(r)
   earnRed(r)
  }
 }
 function scoreHUD(r){
- $('heat').textContent=r.combo+'× COMBO'
- $('timer').textContent=r.points.toLocaleString()+' PTS'
+ $('heat').textContent=r.points===scoreMax?'MAX SCORE':'NEXT '+nextCombo(r.combo)
+ $('timer').textContent=runNumber(r.points)+' PTS'
  $('passCount').textContent=r.cuts+' CUT'+(r.cuts===1?'':'S')
- if(speedBand(r.speed))$('passCount').textContent+='  /  SPEED +'+5*speedBand(r.speed)
+ if(r.combo)$('passCount').textContent+='  /  '+r.combo+' STREAK'
+ if(speedBand(r.speed))$('passCount').textContent+='  /  BASE +'+5*speedBand(r.speed)
  $('swimFill').style.width=Math.min(100,100*r.points/(save.certified?redGoal:swimGoal))+'%'
  $('swimFill').style.background=save.certified?'#ff284b':''
  $('chainFill').style.width=(r.combo?Math.max(0,100*(1-(r.time-r.lastCut)/comboWindow)):0)+'%'
@@ -5068,6 +5083,7 @@ async function worldPost(path,body,token){
    const tag='HTTP '+res.status+(/^[a-z0-9_]{3,40}$/i.test(code)?' / '+code:'')
    const auth=path.startsWith('/auth')
    if(path.endsWith('/redline_friends')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run Friends.sql in the Supabase SQL Editor first.')
+   if(path.endsWith('/redline_combo_finish')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run NoHesi-5.7.sql in Supabase.')
    if(path.endsWith('/redline_speed_finish')&&(code==='PGRST202'||res.status===404))throw Error('SPEED_RPC_MISSING')
    if(path.endsWith('/redline_swap')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run Multiplayer-Car-Switch.sql in Supabase SQL Editor.')
    if(path.endsWith('/redline_mp')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run multiplayer.sql in Supabase SQL Editor. ('+tag+')')
@@ -5769,7 +5785,7 @@ function mpDraw(r,g){
 
 function worldStart(r){
  r.chains=[]
- r.speedBands=[0,0,0,0,0];r.speedBonus=0
+ r.cutBands='';r.speedBonus=0
  if(!worldJoined)return
  r.worldTicket=worldSerial(()=>worldRPC('start')).catch(e=>{
   r.worldIssue=e.message
@@ -5795,20 +5811,11 @@ function worldFinish(r){
  worldSerial(async()=>{
   body.token=await r.worldTicket
   if(!body.token)throw Error(r.worldIssue)
-  let improved,baseOnly=false
-  if(r.speedBonus){
-   try{improved=await worldRPC('speed_finish',{...body,bands:r.speedBands.slice()})}
-   catch(e){
-    if(e.message!=='SPEED_RPC_MISSING')throw e
-    improved=await worldRPC('finish',{...body,points:body.points-r.speedBonus})
-    baseOnly=true
-   }
-  }else improved=await worldRPC('finish',body)
+  const improved=await worldRPC('combo_finish',{...body,tiers:r.cutBands})
   status.textContent=improved?'New global entry':'Best score kept'
   const board=await worldRPC('board')
   const me=board.rows.find(x=>x.mine)
   if(me)status.textContent='World #'+me.place+'  •  '+me.points.toLocaleString()+' pts'
-  if(baseOnly)status.textContent+=' · Base points only'
  }).catch(e=>{worldError=e.message;if(status.textContent==='Submitting…')status.textContent='Local only • See board'})
 }
 function worldAvatar(canvas,a){
@@ -5839,7 +5846,7 @@ function worldRow(x){
  if(worldRed(x))driver.insertAdjacentHTML('beforeend',redMark());else if(certified)driver.insertAdjacentHTML('beforeend',swimmerMark())
  if(x.crew!=null||x.mine&&save.crewBest!=null)driver.insertAdjacentHTML('beforeend',crewMark(x.crew??save.crewBest))
  row.append(driver)
- for(const val of [cars[variant??x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',boardDuration(x.duration_ms),x.points.toLocaleString()]){
+ for(const val of [cars[variant??x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',boardDuration(x.duration_ms),runNumber(x.points)]){
   const cell=document.createElement('span');cell.textContent=val;cell.title=val;row.append(cell)
  }
  return row
@@ -5895,7 +5902,7 @@ function swimFinish(r,reason){
  persist()
  $('results').innerHTML=`<div class="panel ${r.crashed||reason?'loss':''}"><small class="kicker">NoHesi • ${highways[highway]}</small>
  <h1>${reason||(r.crashed?'Collision':'Run complete')}</h1><h2>${r.points.toLocaleString()} PTS</h2>
- <p>${r.cuts} cuts　•　${r.longest}× best combo　•　${Math.floor(r.time/60)}m ${Math.floor(r.time%60)}s　•　${Math.round(r.top)} MPH${r.speedBonus?' · Speed +'+r.speedBonus.toLocaleString():''}</p>
+ <p>${r.cuts} cuts　•　${r.longest}× best combo　•　${Math.floor(r.time/60)}m ${Math.floor(r.time%60)}s　•　${Math.round(r.top)} MPH${r.speedBonus?' · Speed +'+runNumber(r.speedBonus):''}</p>
  <small>${record?'NEW ':''}BEST　${save.swimBest.toLocaleString()}</small><span id="worldStatus" aria-live="polite"></span>
  <div class="row">${btn('garage','Garage')}${btn('worldOpen','Board')}${btn('cruise','NoHesi')}${btn('freeway','Retry →','primary')}</div></div>
  <div class="swimResult" style="${save.redCertified?'color:#ff768a;border-color:#ff284b':''}">${r.redNew?'Redline Certified · Close results to choose your car':save.redCertified?'Redline Certified':r.newBadge?'★ Certified Swimmer • Riptide & tee unlocked':save.certified?'★ Certified Swimmer':(swimGoal-r.points).toLocaleString()+' points short of Certified Swimmer'}</div>`
@@ -7680,6 +7687,24 @@ function froHead(){
  b(15,19,1,3,light);b(15,22,3,1,shade)
  b(11,23,1,1,'#923d44');b(12,24,8,1,'#923d44');b(20,23,1,1,'#923d44')
  b(13,25,6,1,'#e7897b');b(14,27,4,1,light)
+ // Short, stepped creases stay legible on the 60px dash sprite.
+ const crease='#b56355',fold='#9e554e',warm='#dc8f77',ridge='#ffceaa'
+ for(const [x,y,w] of [[17,11,4],[14,12,3],[19,13,3],[15,14,2]])b(x,y,w,1,crease)
+ b(17,12,4,1,ridge);b(13,13,2,1,ridge);b(16,15,1,1,warm)
+ for(const side of [0,1]){
+  const mark=(x,y,w,c)=>b(side?32-x-w:x,y,w,1,c)
+  // Outer eye creases and lower lids, just below the glasses.
+  mark(7,20,1,fold)
+  mark(6,21,1,crease);mark(8,21,2,warm);mark(10,21,3,crease)
+  mark(9,22,3,ridge);mark(12,22,1,warm)
+  mark(8,23,2,crease);mark(9,24,1,ridge)
+  // Smile folds taper back toward the chin.
+  mark(14,22,1,fold);mark(12,23,2,crease)
+  mark(10,24,1,fold);mark(10,25,1,crease);mark(11,26,1,warm)
+  mark(11,25,1,ridge);mark(12,27,2,crease)
+  mark(10,19,3,warm)
+ }
+ b(14,26,4,1,'#c46e5e');b(15,27,2,1,ridge)
  return g.canvas
 }
 function froToy(g,tilt,bounce){
