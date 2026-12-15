@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 4.0.14</title>
+<title>Project Redline • 5.0</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -570,7 +570,61 @@ nav button:last-child{flex:1.13}
 .swimInfo .redGoal{display:flex;align-items:center;gap:10px;color:#ff8091;font-size:16px}
 .swimInfo{gap:9px}
 
-</style>
+.crewPage{background:linear-gradient(125deg,#071628,#14192c 65%,#123645)}
+.crewPage h1{font-size:36px}
+.crewPage h2{font-size:26px;overflow-wrap:anywhere}
+.crewPage p{font:17px/1.3 Arial;color:#ccd8ed;margin:3px 0}
+.crewPage #crewMsg{color:#ffcb79;max-width:440px;overflow-wrap:anywhere;font-size:15px}
+.crewGrid,.crewRoom{display:grid;gap:16px;height:433px;grid-template-columns:1.1fr 1fr 1fr}
+.crewRoom{grid-template-columns:1fr 330px}
+.crewPage .panel{background:linear-gradient(154deg,#21354b,#11182b 74%);border-color:#354c62;padding:19px;gap:11px}
+.crewPage .panel .row{margin:0;justify-content:space-between;gap:8px}
+.crewPage .panel .bottom{margin-top:auto}
+.crewPage input,.crewPage select{width:100%;min-width:0;font-size:16px}
+.crewPage input{text-transform:none;cursor:text}
+.crewPage option{background:#101e31}
+.crewPage .kicker{color:#72f2dc;font-size:14px}
+.crewMilestones>b{border-top:1px solid #40546b;padding-top:14px;color:#ffcb79}
+.crewMark{display:inline-flex;align-items:center;border:1px solid currentColor;padding:3px 5px;line-height:1;font:900 11px Arial;text-transform:uppercase;vertical-align:middle;border-radius:4px;background:#071122;white-space:nowrap;flex:none;gap:4px}
+.crewMark:before{content:"";width:10px;height:12px;background:currentColor;clip-path:polygon(50% 0,100% 18%,88% 74%,50% 100%,12% 74%,0 18%,36% 24%,25% 65%,46% 65%,64% 19%,80% 24%,66% 65%,51% 65%,39% 25%,0 18%)}
+.worldDriver:has(.crewMark){display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:1px!important}
+.worldDriver .crewMark{grid-column:1/3;justify-self:start;font-size:10px;padding:1px 4px}
+.crewMember,.crewLine{display:grid;gap:8px;align-items:center;background:#0c1526;border-bottom:1px solid #34445a;padding:0 12px;height:64px;font-size:16px;grid-template-columns:2fr 1.5fr 1fr .7fr .8fr}
+.crewMember>*,.crewLine>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crewMember>span:first-child,.crewLine>span:nth-child(3){white-space:normal;overflow-wrap:anywhere}
+.crewMember small{font-size:15px;color:#b3c7d5}
+.crewMember b{font-size:14px}
+.crewMember strong,.crewLine strong,.crewSummary strong{color:#63ffda}
+.crewSummary strong{font-size:35px}
+.crewSummary .crewMark{font-size:18px;align-self:flex-start;padding:6px 10px}
+.crewTable{height:393px;overflow:auto;background:#0d1523}
+.crewLine{grid-template-columns:64px 1.3fr 1.6fr .7fr .8fr .75fr .9fr;height:54px}
+.crewLine:first-child{position:sticky;top:0;background:#324259;height:42px;text-transform:uppercase;font:900 14px Arial;color:#c8e2fd}
+.crewPage .self{box-shadow:inset 4px 0 #60ffe7;background:#15394b}
+.crewPrize{text-align:center}
+.crewPrize .redPair{justify-content:center;margin:10px 0}
+.crewPrize>button{margin:auto}
+.crewPrize .redPair canvas{height:145px}
+.mack{position:absolute;inset:0;background:#020203;z-index:22;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px}
+.mack strong{text-transform:uppercase;font:italic 1000 100px/.96 Arial;letter-spacing:-6px;color:#ff3832;text-shadow:0 6px #6a0b12;animation:mack .45s ease-out}
+.mack span{color:#bbbcc6;font:16px monospace;letter-spacing:4px;text-transform:uppercase}
+@keyframes mack{from{transform:scale(1.27);opacity:.08}}
+.crewHud .row{gap:12px}.crewHud #timer{font-size:21px}.crewHud #heat{color:#5bffe0}
+.crewHud .crewLive{display:flex;gap:12px;font:700 15px monospace;color:#9ffeee}
+[data-do=crewOpen]{white-space:nowrap;color:#6fffea;border-color:#349e99;background:#153840}
+
+.crewHud .crewLive{white-space:pre;display:inline-block;padding:4px 10px;background:#060e1dd9;border-left:3px solid #58e4df;max-width:95%;overflow:hidden}
+.crewHud h3{max-width:320px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.crewPage .crewGrid .row input{flex:1}
+.crewPage input,.crewPage select{padding:10px 12px}
+.crewPage .crewGrid .row{margin-bottom:0}
+.crewPage .crewMilestones{gap:8px}
+.crewPage .crewMilestones h2{font-size:23px}
+.crewLine span:nth-child(3){display:flex;align-items:center;gap:5px}
+.crewPage .crewRoom .panel{gap:9px}
+
+
+main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section{height:720px}</style>
 </head>
 <body>
 <main>
@@ -583,10 +637,10 @@ nav button:last-child{flex:1.13}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 4.0.14 · NoHesi &amp; Workshop</small>
-  <h2>Solo acceleration tests</h2>
-  <p>Open Workshop → 0–60 Test to time your current build on an empty drag strip. Get your 0–60 time, quarter-mile time and finish speed.</p>
-  <p>In first-person NoHesi, an amber triangle in a side mirror warns you when a lane change could cause a collision.</p>
+  <small class="kicker">Version 5.0 · Multiplayer</small>
+  <h2>NoHesi crews</h2>
+  <p>Bring 2–4 drivers to the same highway. Share a rank in Competitive or drive together without points in Convoy.</p>
+  <p>Earn Swim Team at 100,000 crew points and Unstoppable at one million. Your solo badges stay with you.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -1728,6 +1782,7 @@ function modelBody(v,m){
  }
 
  if(redIDs.includes(v.id))redTrim(g,v,color)
+ if(crewCars.includes(v.id))crewTrim(g,v,color)
  return g.canvas
 }
 
@@ -2247,6 +2302,14 @@ function carSprite(v){
 }
 
 function drawLivery({box:b,poly:p},lv){
+ if(lv===19){
+  p('#062449',54,57,83,42,110,52,152,37,133,57,99,62,84,54,57,63)
+  for(let k=0;k<3;k++)p(['#21e6da','#f5ffff','#20adff'][k],58,54+k*4,85,42+k*4,105,49+k*4,148,37+k*4,108,53+k*4,85,46+k*4)
+ }
+ if(lv===20){
+  p('#210f2e',56,61,83,42,126,45,153,38,132,61)
+  for(let k=0;k<5;k++)p(['#e73244','#ff7324','#ffbe28','#ffffab','#ffffff'][k],65+k*10,62,86+k*10,39,91+k*10,39,80+k*10,57)
+ }
  if(lv===18){
   p('#140e1b',56,63,86,41,146,38,117,60)
   p('#a10829',56,63,91,44,145,39,111,56)
@@ -2648,6 +2711,7 @@ family('renesis','Renesis','rx8',1.44,0,1.32,[78])
 family('kei','Kei','i3',1.26,.4,1.25,[86,101,102])
 for(const [type,name,clip] of [['I4','Sport',null],['I6','Classic','datsun'],['V6','Sport',null],['V8','Vintage','small'],['Flat8','Flat','flat'],['V10','5.2','hur'],['V12','6.5','avent'],['I3','Micro','i3'],['H4','Boxer',null],['Rotary','12A','rx7'],['H6','Boxer','porsche'],['I5','Turbo','five']])family(type.toLowerCase(),name,clip,1,type==='V8'?1:.5,1)
 family('w16','8.0',null,.94,.22,1.4,[-6]);family('jesko','5.0','flat',1.19,.4,1.21,[-7])
+family('venomF5','6.6 TT','ls',1.09,.44,1.4,[-8]);family('apolloEvo','6.3','avent',1.22,.24,1.14,[-9])
 function soundProfile(v=vehicle()){
  if(isEV(v))return {key:'ev',name:'Dual motor',lope:0,body:1,brightness:1}
  const p=byId[v.equipped.engine],type=engine(v)
@@ -3294,12 +3358,12 @@ function cockpitPreview(g,preview){
 }
 // Straight-ahead elevations, cached once per model and direction.
 const faces=new Map()
-function trafficFace(id,front){
- const key=id*2+Number(front)
+function trafficFace(id,front,paint){
+ const key=paint?id+'-'+paint+'-'+front:id*2+Number(front)
  if(faces.has(key))return faces.get(key)
  const police=id===-1,m=cars[police?185:id].design
  const van=['W','H','T'].includes(m.type),sport=['M','F','O'].includes(m.type)
- const color=police?'#c9d3e1':finishes[m.hue],s=f=>shade(color,f)
+ const color=police?'#c9d3e1':paint||finishes[m.hue],s=f=>shade(color,f)
  const g=surface(68,52),{box:b,poly:p}=pens(g)
  const top=van?3:sport?12:8
  b(2,46,64,5,'#070916aa');b(5,36,11,14,ink);b(52,36,11,14,ink)
@@ -3410,7 +3474,12 @@ function throughGlass(r,x,y,w,h,mirror,side=0){
   if(cx< -4*s||cx>w+4*s||bottom>h+5*s)continue
   const width=Math.max(4,Math.round(6.8*s)),height=Math.round(width*52/68)
   const top=Math.round(bottom-height)
-  g.drawImage(trafficFace(police?-1:n.model,mirror),Math.round(cx-width/2),top,width,height)
+  g.drawImage(trafficFace(police?-1:n.model,mirror,n.paint),Math.round(cx-width/2),top,width,height)
+  if(n.crew){
+   const ty=Math.max(11,top-2),tx=Math.min(w-38,Math.max(38,cx))
+   b(tx-38,ty-10,76,11,'#071525eb');g.textAlign='center';g.fillStyle='#63ffe0';g.font='bold 9px Arial';g.fillText(n.crew,tx,ty-2,72)
+   if(n.fire&&!mirror)glow(cx,bottom-4,Math.min(17,width*.4),n.fire===1?'#50cfffcc':'#ff7722cc')
+  }
   if(night&&!save.low&&width>13)for(const sign of [-1,1])glow(cx+sign*2.1*s,top+height*.56,1.5*s,mirror?'#b7ebff70':'#ff243692')
   if(police&&n.active){
    const red=Math.sin(r.time*21)>0
@@ -3826,6 +3895,345 @@ for(const [id,make,model,hp,weight,motorType,hue,ax,u,a,f,y] of [
  design:{ax,radius:16,cBase:id===-6?42:23,cTop:u,aTop:a,aBase:f,roof:y,belt:37,type:'F',nose:'s',tail:'l',hue,rim:id===-6?9:14,inset:4,flags:['carbon'],lamp:45,tailY:39,seatX:96}}
 }
 byId.redshift={id:'redshift',cat:'livery',style:true,reward:true,name:'Redshift',label:'Redline Certified',tier:18,hp:0,price:0}
+const crewCars=[-8,-9],crewDrops=[['tidal','Tidal Rush',14,100000],['eclipseCrew','Solar Flare',15,1000000]]
+finishes.VF='#17d5ab';finishes.AE='#ff6335'
+for(const [id,make,model,hp,weight,motorType,hue] of [[-8,'Hennessey','Venom F5',1817,2998,'V8','VF'],[-9,'Apollo','EVO',900,2866,'V12','AE']]){
+ cars[id]={make,model,name:make+' '+model,hp,weight,motorType,region:id===-8?'NA':'EU',gen:'Unstoppable',price:0,
+ design:{...cars[id===-8?-7:-6].design,ax:[43,165],hue,rim:id===-8?14:9,roof:id===-8?17:14,cTop:id===-8?70:80,aTop:112,aBase:152}}
+}
+crewDrops.forEach(([id,name,top,goal],i)=>byId[id]={id,name,cat:'livery',tier:19+i,label:i?'Unstoppable':'Swim Team',crewGoal:goal,hp:0,price:0,reward:true,style:true})
+function crewTrim(g,v,color){
+ const {box:b,line:l,poly:p}=pens(g),f=v.id===-8,hot=f?'#47ffe4':'#ff4714'
+ if(!f&&!v.equipped.spoiler){
+  p(ink,9,35,16,14,23,14,20,35,32,32,45,14,49,15,42,36)
+  b(3,11,54,5,ink);b(4,12,51,1,hot);p(ink,29,31,78,9,86,16,56,36)
+ }
+ p(ink,52,38,82,32,68,45,62,62);l(63,60,71,43,hot)
+ p(ink,5,35,23,37,20,59,5,62);l(6,37,21,42,hot);l(6,47,21,42,hot)
+ p(ink,179,38,202,44,202,61,183,65,190,55);l(183,41,199,46,snow);l(185,45,199,f?48:40,snow)
+ if(!f)for(let j=0;j<3;j++)p(ink,182,56+j*4,206,52+j*5,191,59+j*4)
+ b(62,63,84,3,ink);b(65,64,78,1,hot)
+}
+const crewTiers=[[0,'Rookie','#aabbd5'],[10000,'Bronze','#efa67d'],[40000,'Silver','#dce9ff'],[100000,'Swim Team','#42f2d5'],[250000,'Gold','#ffd766'],[500000,'Diamond','#9db6ff'],[1000000,'Unstoppable','#ff8252']]
+function crewTier(total){return crewTiers.filter(t=>t[0]<=total).pop()||crewTiers[0]}
+function crewMark(total){
+ if(total==null)return ''
+ const [,name,color]=crewTier(total)
+ return '<b class="crewMark" title="Crew · '+name+'" style="color:'+color+'">'+name+'</b>'
+}
+function crewRestore(s){
+ s.crewBest=Number.isSafeInteger(s.crewBest)&&s.crewBest>=0?s.crewBest:null
+ if(s.crewBest<1000000||!crewCars.includes(s.crewCar))s.crewCar=null
+ for(const [id,,top,goal] of crewDrops){
+  const k=gearKey(0,top)
+  if(s.crewBest>=goal){
+   if(!s.driver.owned.includes(k))s.driver.owned.push(k)
+   if(!s.owned.includes(id))s.owned.push(id)
+   s.partCounts[id]=1
+  }else{
+   s.driver.owned=s.driver.owned.filter(x=>x!==k)
+   if(s.driver.look[0]===top)s.driver.look[0]=0
+  }
+ }
+ if(s.crewCar&&!s.cars.some(v=>v.id===s.crewCar)){
+  const v=fresh(s.crewCar)
+  if(!s.cars.some(c=>c.equipped.livery==='eclipseCrew'))v.equipped.livery='eclipseCrew'
+  s.cars.push(v)
+ }
+}
+function crewAward(profile){
+ if(!profile||!Number.isSafeInteger(profile.total))return
+ const former=save.crewBest??-1
+ let change=profile.total>former
+ if(change)save.crewBest=profile.total
+ if(profile.total>=1000000&&!save.crewPaid){
+  save.cash+=200000;save.crewPaid=true;change=true
+ }
+ if(crewCars.includes(profile.choice)&&!save.crewCar){save.crewCar=profile.choice;change=true}
+ if(!change)return
+ crewRestore(save);persist()
+ if(profile.total>=1000000&&former<1000000)notify('Unstoppable · +200,000 CR · shirt, livery and car choice')
+ else if(profile.total>=100000&&former<100000)notify('Swim Team · shirt and livery unlocked')
+ else if(crewTier(former)[1]!==crewTier(profile.total)[1])notify('Crew rank · '+crewTier(profile.total)[1])
+}
+const cc={room:null,timer:0,busy:false,queued:null,view:'home',rows:[],msg:'',old:null,run:null,crash:false,remote:new Map(),offset:0}
+const crewMe=(room=cc.room)=>room?.players.find(p=>p.mine)
+const crewTotal=room=>room.players.reduce((n,p)=>n+p.score,0)
+const crewNum=n=>Number(n||0).toLocaleString('en-US')
+const crewTime=ms=>boardDuration(Math.max(1,ms))
+function crewSpec(v=vehicle()){
+ return {id:v.id,hp:power(v),name:save.driver.name,solo:save.swimBest,paint:paints[tier('paint',v)-1]||finishes[cars[v.id].design?.hue]||factory[v.id]||'#8595a5'}
+}
+function crewHeader(title,controls=''){
+ return '<div class="row"><h1>'+title+'</h1><small id="crewMsg" role="status">'+mpEsc(cc.msg)+'</small>'+controls+'</div>'
+}
+function crewPage(){
+ const room=cc.room,m=crewMe()
+ let html=''
+ if(cc.crash){
+  screenEl.innerHTML='<div class="mack"><strong>You macked</strong><span>Returning to your crew</span></div>';return
+ }
+ if(cc.view==='prize'){
+  html=crewHeader('Unstoppable',btn('cBack','Back'))+'<div class="crewPrize"><small>ONE MILLION · CHOOSE ONE CAR TO KEEP</small><div class="redPair">'+crewCars.map(id=>btn('cPick'+id,'<small>'+cars[id].make+'</small><canvas id="pr'+id+'" width="240" height="90"></canvas><b>'+cars[id].model+'</b><span>'+crewNum(cars[id].hp)+' HP</span>',cc.pick===id?'selected':'')).join('')+'</div>'+btn('cClaim',cc.pick?'Claim '+cars[cc.pick].model:'Select a car','primary',!cc.pick)+'</div>'
+ }else if(cc.view==='board'){
+  html=crewHeader('Crew leaderboard',btn('cBoard','Refresh')+btn('cBack','Back'))+
+   '<div class="crewTable"><div class="crewLine"><b>Rank</b><b>Crew</b><b>Driver</b><b>Time</b><b>Score</b><b>Run time</b><b>Crew total</b></div>'+
+   (cc.rows.map(x=>'<div class="crewLine '+(x.mine?'self':'')+'"><b>#'+x.place+'</b><span>'+mpEsc(x.title)+'</span><span>'+mpEsc(x.nickname)+' '+(x.solo>=redGoal?redMark():x.solo>=swimGoal?swimmerMark():'')+crewMark(x.total)+'</span><span>'+crewTime(x.duration)+'</span><b>'+crewNum(x.points)+'</b><span>'+crewTime(x.elapsed)+'</span><strong>'+crewNum(x.total)+'</strong></div>').join('')||'<p>No ranked runs yet.</p>')+'</div><p>Best crew total per driver. Tied totals share a rank. Time shows individual survival.</p>'
+ }else if(!room){
+  html=crewHeader('NoHesi',btn('cBoard','Crew leaderboard','swimSelected')+btn('cBack','Drag racing'))+
+  `<div class="crewGrid"><div class="panel"><small class="kicker">First person · 2–4 drivers</small><h2>Create a crew</h2>
+   <input class="field" id="crewName" maxlength="24" placeholder="Crew name" aria-label="Crew name" value="${mpEsc(save.driver.name).replaceAll('"','&quot;')} Racing">
+   <select id="crewMode" aria-label="Mode"><option value="ranked">Competitive · Ranked co-op</option><option value="convoy">Convoy · No scoring</option></select>
+   <select id="crewMap" aria-label="Highway">${highways.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')}</select>
+   <p>Everyone starts at 45 MPH. A collision takes out the drivers involved. Survivors keep going.</p>
+   ${btn('cCreate','Create lobby','primary bottom')}</div>
+   <div class="panel"><small class="kicker">Invite code</small><h2>Join a crew</h2>
+   <div class="row"><input id="crewCode" class="field" maxlength="6" placeholder="Room code" aria-label="Room code">${btn('cJoin','Join','swimSelected')}</div>
+   <p>In Competitive, cut through traffic to build your crew score. Every starter earns the same rank.</p>
+   <small>YOUR CAR</small><b>${cars[vehicle().id].name}</b>${btn('cShift',autoEnabled(true)?'Automatic shifts':'Manual shifts','bottom',gearbox().mode!=='select')}</div>
+   <div class="panel crewMilestones"><small class="kicker">Personal crew best</small><h2>${save.crewBest==null?'Unranked':crewNum(save.crewBest)} ${crewMark(save.crewBest)}</h2>
+   <b>100,000 · Swim Team ${save.crewBest>=100000?'✓':''}</b><p>Tidal Rush livery and crew tee</p>
+   <b>1,000,000 · Unstoppable ${save.crewBest>=1000000?'✓':''}</b><p>Solar Flare livery, shirt, 200,000 CR and your choice of Venom F5 or Apollo EVO.</p>
+   ${save.crewBest>=1000000&&!save.crewCar?btn('cPrize','Choose car','primary bottom'):btn('cProfile','Sync rewards','bottom')}</div></div>`
+ }else{
+  const lobby=room.phase==='lobby',end=room.phase==='results',ranked=room.ranked
+  const total=crewTotal(room),ready=room.players.length>=2&&room.players.every(p=>p.ready)
+  const headline=end?'Final results':lobby?'Crew lobby':'Crew driving'
+  html=crewHeader(headline,btn('cCopy','Code · '+room.code,'swimSelected')+btn('cLeave','Leave'))+
+   `<div class="crewRoom"><div class="panel"><div class="row"><h2>${mpEsc(room.title)}</h2><small>${ranked?'RANKED':'CONVOY'} · ${highways[room.map]}</small></div>
+    <div class="crewList">${room.players.map(p=>{
+     const s=p.spec
+     return '<div class="crewMember '+(p.mine?'self':'')+'"><span>'+mpEsc(s.name)+(p.host?' ★':'')+' '+(s.solo>=redGoal?redMark():s.solo>=swimGoal?swimmerMark():'')+crewMark(p.best)+'</span><small>'+mpEsc(cars[s.id]?.name||'Driver')+'</small><b>'+(lobby?p.ready?'READY':'Waiting':p.ms!=null?mpEsc(p.reason):'Driving')+'</b><span>'+(lobby?s.hp+' HP':crewTime(p.ms??room.frame*40))+'</span><strong>'+(!lobby&&ranked?crewNum(p.score):'')+'</strong></div>'
+    }).join('')}</div>
+    <div class="row bottom">${lobby?btn('cReady',m.ready?'Unready':'Ready up','swimSelected')+(m.host?btn('cStart','Start run','primary',!ready):'<small>Host starts when everyone is ready</small>'):end?(m.host?btn('cReset','Rematch','primary'):'<small>Waiting for host to reopen the lobby</small>'):'<small>Waiting for the remaining drivers</small>'}</div></div>
+    <div class="panel crewSummary"><small class="kicker">${lobby?'Garage':end?'Run complete':'Live run'}</small>
+    ${lobby?'<canvas id="crewPreview" width="240" height="90"></canvas><div class="row">'+btn('cPrev','‹')+'<b>'+mpEsc(cars[vehicle().id].model||cars[vehicle().id].name)+'</b>'+btn('cNext','›')+'</div>'+btn('cShift',autoEnabled(true)?'Automatic':'Manual','',gearbox().mode!=='select')+(m.host?btn('cRename','Rename crew','bottom'):''):
+    '<h2>'+crewTime(room.frame*40)+'</h2>'+(ranked?'<small>COMBINED SCORE</small><strong>'+crewNum(total)+'</strong>'+crewMark(total):'<h2>Convoy</h2>')+'<p>'+room.players.filter(p=>p.ms==null).length+' drivers remaining</p>'}
+    ${end&&save.crewBest>=1000000&&!save.crewCar?btn('cPrize','Choose your car','primary bottom'):''}</div></div>`
+ }
+ screenEl.innerHTML='<div class="page crewPage">'+html+'</div>'
+ if(cc.view==='prize')for(const id of crewCars){const v=fresh(id);v.equipped.livery='eclipseCrew';drawPreview('pr'+id,v)}
+ else if(room?.phase==='lobby')drawPreview('crewPreview',vehicle())
+}
+
+
+function crewMsg(s){
+ cc.msg=s
+ const el=$('crewMsg');if(el)el.textContent=s
+}
+function crewClose(){
+ clearTimeout(cc.timer);clearTimeout(cc.fade);mpSocketClose()
+ if(cc.old){highway=cc.old.highway;noHesi=cc.old.noHesi;cc.old=null}
+ cc.room=cc.run=cc.queued=null;cc.crash=false;cc.view='home';cc.remote.clear()
+ page='crew';render()
+}
+function crewLaunch(room){
+ if(!cc.old)cc.old={highway,noHesi}
+ cc.run={heat:room.heat,tick:0,first:1,path:[],next:0,stopping:'',green:performance.now()+room.green-room.now-cc.offset}
+ cc.remote.clear();mpSocket(room)
+ highway=room.map;noHesi=true;launchCruise=true;trial=null
+ page='driving';render()
+}
+function crewOut(me){
+ const r=race
+ if(!cc.run)return
+ cc.run=null;mpSocketClose();cancelAnimationFrame(frame);silence()
+ if(r){r.done=true;r.gas=r.spray=r.brake=false}
+ page='crew';cc.crash=me.reason==='Macked'
+ if(cc.crash){
+  burst(1200,.42,.68,75);hit(74,.35,.5,'Effects')
+  cc.fade=setTimeout(()=>{cc.crash=false;if(page==='crew')render()},2350)
+ }
+ render()
+}
+function crewApply(data){
+ const prev=cc.room
+ cc.room=data
+ const me=crewMe()
+ if(!me){crewClose();return}
+ if(cc.view==='prize'&&data.phase==='run')cc.view='home'
+ if(data.phase==='run'&&me.ms==null){
+  if(!cc.run||cc.run.heat!==data.heat)crewLaunch(data)
+  const run=cc.run
+  if(me.ack>=run.first){run.path.splice(0,me.ack-run.first+1);run.first=me.ack+1}
+  for(const p of data.players)crewReceive({...p,t:p.ack/25})
+  if(me.score>race.points){
+   highwayNotice(race,'CUT  +'+(me.score-race.points)+'  /  '+me.combo+'×',1)
+   hit(630,.08,.09,'Effects')
+  }
+  race.points=me.score;race.combo=me.combo
+ }else if(cc.run)crewOut(me)
+ else if(!cc.crash&&cc.view!=='prize'&&(!prev||data.phase!==prev.phase||data.title!==prev.title||JSON.stringify(data.players)!==JSON.stringify(prev.players))){
+  page='crew';render()
+ }
+}
+async function crewRequest(op,extra={}){
+ if(cc.busy){if(op!=='sync'&&(cc.op==='sync'||cc.op==='profile'))cc.queued=[op,extra];return}
+ clearTimeout(cc.timer);cc.busy=true;cc.op=op;if(op!=='sync')crewMsg('')
+ const run=cc.run,room=cc.room
+ const payload={code:room?.code,...extra}
+ if(run&&op==='sync'){
+  const path=run.path.slice(0,160)
+  if(run.stopping&&path.length===run.path.length)op='stop'
+  Object.assign(payload,{heat:run.heat,first:run.first,path,reason:run.stopping})
+ }
+ try{
+  const data=await worldSerial(async()=>{
+   await worldSession(true)
+   const start=performance.now(),data=await worldRPC('crew',{op,payload})
+   cc.offset=(performance.now()-start)/2
+   return data
+  })
+  if(data.closed||data.left){crewClose();if(data.error)crewMsg(data.error);return}
+  if(data.error){crewMsg(data.error);return}
+  crewAward(data.profile)
+  if(op==='board'){cc.rows=data.rows;cc.view='board';render()}
+  else if(op==='profile'||op==='choose'){cc.view='home';if(op==='choose'||data.profile)render()}
+  else{
+   if((op==='car'||op==='join'||op==='create')&&cc.pending!=null){
+    save.active=cc.pending;cc.pending=null;persist()
+   }
+   crewApply(data)
+  }
+ }catch(e){
+  const msg=/PGRST202|404|42501/.test(e.message)?'Run Crew.sql in Supabase to enable NoHesi.':e.message
+  if(op==='leave'){crewClose();return}
+  crewMsg(msg)
+  if(cc.run){highwayNotice(race,'RECONNECTING',1.5);if(cc.run.path.length>260||cc.run.stopping&&++cc.run.failures>3){crewClose();crewMsg('Disconnected · Sync rewards after the crew finishes.')}}
+ }finally{
+  cc.busy=false
+  if(cc.queued){const next=cc.queued;cc.queued=null;crewRequest(...next)}
+  else if(cc.room)cc.timer=setTimeout(()=>crewRequest('sync'),cc.run?220:900)
+ }
+}
+function crewAction(k){
+ if(k==='crewOpen'&&!mp.room&&!mp.busy){
+  cc.view='home';cc.msg='';page='crew';render();crewRequest('profile');return true
+ }
+ if(!cc.room&&page!=='crew')return false
+ if(cc.crash)return true
+ if(cc.run){
+  if(k==='endCruise'||k==='garage'||k==='cruise'){crewStop('retire');return true}
+  if(['gas','brake','up','down','clutch','nos','laneUp','laneDown','full'].includes(k))return false
+  return true
+ }
+ if(k==='cPrize'){cc.pick=0;cc.view='prize';render()}
+ else if(k==='cPick-8'||k==='cPick-9'){cc.pick=+k.slice(5);render()}
+ else if(k==='cClaim'&&crewCars.includes(cc.pick))crewRequest('choose',{car:cc.pick})
+ else if(k==='cBack'){
+  if(cc.view!=='home'){cc.view='home';render()}
+  else if(!cc.busy){page='multiplayer';render()}
+ }else if(k==='cBoard')crewRequest('board')
+ else if(k==='cProfile')crewRequest('profile')
+ else if(k==='cCreate'||k==='cJoin'){
+  const create=k==='cCreate',code=$('crewCode').value.trim().toUpperCase(),title=$('crewName').value.trim()
+  if(create&&!title){crewMsg('Enter a crew name');return true}
+  if(!create&&!/^[A-F0-9]{6}$/.test(code)){crewMsg('Enter the six-character code');return true}
+  cc.pending=save.active
+  crewRequest(create?'create':'join',{title,code,ranked:$('crewMode').value==='ranked',map:+$('crewMap').value,spec:crewSpec()})
+ }else if(k==='cCopy'){navigator.clipboard?.writeText(cc.room.code).then(()=>notify('Code copied')).catch(()=>notify(cc.room.code))}
+ else if(k==='cShift'){
+  if(gearbox().mode==='select')cruiseAuto=!cruiseAuto
+  const btnEl=document.querySelector('[data-do=cShift]');if(btnEl)btnEl.textContent=autoEnabled(true)?'Automatic':'Manual'
+ }else if(k==='cNext'||k==='cPrev'){
+  if(cc.busy&&cc.op!=='sync')return true
+  if(save.cars.length<2){notify('Only one car in your garage');return true}
+  cc.pending=(save.active+save.cars.length+(k==='cNext'?1:-1))%save.cars.length
+  crewRequest('car',{spec:crewSpec(save.cars[cc.pending])})
+ }else if(k==='cRename'){
+  const title=window.prompt('Crew name (24 characters)',cc.room.title)?.trim().slice(0,24)
+  if(title)crewRequest('rename',{title})
+ }else if(['cReady','cStart','cLeave','cReset'].includes(k))crewRequest(k.slice(1).toLowerCase())
+ else if(!cc.busy&&!cc.room)return false
+ return true
+}
+function crewReceive(p){
+ if(!cc.run||!p||!Number.isFinite(p.t)||!Number.isFinite(p.d)||!Number.isFinite(p.v)||!Number.isFinite(p.lane)||p.mine)return
+ const current=cc.remote.get(p.seat)
+ if(current&&current.t>p.t||p.t>cc.run.tick/125+2||p.lane<0||p.lane>3||p.v<0||p.v>650)return
+ cc.remote.set(p.seat,{d:p.d,v:p.v,lane:p.lane,t:p.t,fire:p.fire})
+}
+const crewModels=[16,27,31,46,50,62,85,99,105,123,135,152,156,166,179,193]
+function crewTraffic(seed,time,d){
+ const traffic=[]
+ for(let lane=0;lane<4;lane++){
+  const pitch=361+lane*22,speed=57+lane*2,base=96+(seed*17+lane*79)%192+speed*1.46667*time
+  const mid=Math.round((d-base)/pitch)
+  for(let i=mid-2;i<=mid+2;i++){
+   const gap=base+i*pitch-d
+   if(Math.abs(gap)>530)continue
+   traffic.push({lane,d:base+i*pitch,speed,model:crewModels[(seed+i*7+lane*13)&15]})
+  }
+ }
+ return traffic
+}
+function crewScene(r){
+ const room=cc.room
+ r.traffic=crewTraffic(room.seed,r.time,r.d)
+ for(const p of room.players){
+  if(p.mine||p.ms!=null)continue
+  const quick=cc.remote.get(p.seat),n=quick||{d:p.d,lane:p.lane,v:p.v,t:p.ack/25}
+  const id=p.spec.id===-1?40:p.spec.id
+  const ahead=n.d+Math.max(0,Math.min(.55,r.time-n.t))*n.v*1.46667
+  const key=p.seat,old=r.remoteView?.get(key)
+  r.remoteView??=new Map()
+  const blend=old?1-Math.exp(-Math.max(0,r.time-old.time)*25):1
+  const shown=old?old.lane+(n.lane-old.lane)*blend:n.lane
+  r.remoteView.set(key,{time:r.time,lane:shown})
+  r.traffic.push({lane:shown,d:ahead,
+   speed:n.v,model:cars[id]?.design?id:27,crew:p.spec.name,paint:/^#[0-9a-f]{6}$/i.test(p.spec.paint)?p.spec.paint:undefined,fire:n.fire})
+ }
+}
+function crewStop(reason){
+ if(!cc.run||cc.run.stopping)return
+ cc.run.stopping=reason;cc.run.failures=0;silence()
+ $('signal').textContent='RETURNING TO CREW'
+ crewRequest('sync')
+}
+function crewTick(r,t){
+ const run=cc.run
+ if(!run||run.stopping)return
+ const target=Math.floor((t-run.green)/8)
+ if(target-run.tick>625){crewStop('retire');return}
+ if(target<0){
+  $('signal').textContent='CREW START  /  '+Math.ceil(-target/125)
+ }else{
+  while(run.tick<target){
+   simulate(.008)
+   if(run.stopping)return
+   run.tick++
+   if(run.tick%5===0)run.path.push([+r.d.toFixed(3),+r.lane.toFixed(3),+r.speed.toFixed(2)])
+  }
+  if(run.path.length>260){crewStop('retire');return}
+  if(mp.live&&t>=run.next){run.next=t+83;mp.send({...mpMotion(r),seat:crewMe().seat,t:run.tick/125,lane:r.lane})}
+  crewScene(r);motor(r.rpm,r.gas&&!r.delay&&!r.brake?1:0,r.speed,false,r.boost,r.jet,exhaustTone(),true)
+  highwayPaint(r)
+ }
+ frame=requestAnimationFrame(tick)
+}
+function crewDrive(r,dt){
+ if(r.lane===r.target&&r.target!==r.request)r.target+=Math.sign(r.request-r.target)
+ const delta=r.target-r.lane
+ r.steer+=(Math.sign(delta)*.59-r.steer)*Math.min(1,dt*(delta?15:9))
+ r.lane+=Math.sign(delta)*Math.min(Math.abs(delta),dt*cutMotion.rate)
+}
+function crewHUD(r){
+ const room=cc.room
+ $('passCount').textContent=room.players.filter(p=>p.ms==null).length+' LIVE'
+ $('heat').textContent=room.ranked?crewNum(r.points)+' · '+r.combo+'×':(r.d/5280).toFixed(2)+' MI'
+ $('timer').textContent=(room.ranked?'CREW '+crewNum(crewTotal(room))+'  /  ':'')+crewTime(r.time*1000)
+ if(!r.nextCrewHUD||r.time>=r.nextCrewHUD){
+  r.nextCrewHUD=r.time+.15
+  $('crewLive').textContent=room.players.filter(p=>!p.mine).map(p=>{
+   const other=cc.remote.get(p.seat)
+   const delta=Math.round((other?other.d+Math.min(.55,Math.max(0,r.time-other.t))*other.v*1.46667:p.d)-r.d)
+   return p.spec.name+'  '+(p.ms!=null?'OUT':Math.abs(delta)<10?'ALONGSIDE':(delta>0?'+':'')+delta+' FT')+(room.ranked?' · '+crewNum(p.score):'')
+  }).join('     /     ')
+ }
+ showWarning(r,r.time<r.until?r.notice:r.flash>0?r.message:r.time<2?'DRIVE TOGETHER':'')
+}
+
+
 function redCar(id){const v=fresh(id);v.equipped.livery='redshift';return v}
 function redTrim(g,v,color){
  const {box:b,poly:p,line:l}=pens(g),hot='#ff183f',hi=shade(color,1.6)
@@ -4080,10 +4488,10 @@ function swimmerMark(){
 function mpCertified(p){return p.mine?save.certified===true:p.spec?.certified===true}
 function mpRed(p){return p.mine?!!save.redCertified:p.spec?.redCertified===true}
 function mpSpec(v=vehicle()){
- return {name:save.driver.name,certified:save.certified===true,redCertified:!!save.redCertified,id:v.id===-6?41:v.id===-7?52:v.id===q50ID?27:isEV(v)?103:v.id===horseID?167:v.id,variant:v.id===-6?'bolide':v.id===-7?'jesko':v.id===q50ID?'q50coupe':isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,hp:power(v),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false,v)}
+ return {name:save.driver.name,certified:save.certified===true,redCertified:!!save.redCertified,crew:save.crewBest,id:v.id===-8?42:v.id===-9?53:v.id===-6?41:v.id===-7?52:v.id===q50ID?27:isEV(v)?103:v.id===horseID?167:v.id,variant:v.id===-8?'f5':v.id===-9?'evo':v.id===-6?'bolide':v.id===-7?'jesko':v.id===q50ID?'q50coupe':isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,hp:power(v),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false,v)}
 }
 function mpCar(s){
- const v=fresh(s.id===41&&s.variant==='bolide'?-6:s.id===52&&s.variant==='jesko'?-7:s.id===27&&s.variant==='q50coupe'?q50ID:s.id===103&&s.variant==='ioniq5n'?evID:s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0)
+ const v=fresh(s.id===42&&s.variant==='f5'?-8:s.id===53&&s.variant==='evo'?-9:s.id===41&&s.variant==='bolide'?-6:s.id===52&&s.variant==='jesko'?-7:s.id===27&&s.variant==='q50coupe'?q50ID:s.id===103&&s.variant==='ioniq5n'?evID:s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0)
  for(const k of s.gear.slice(0,80)){
   if(typeof k!=='string'||!Object.hasOwn(byId,k))continue
   const p=byId[k]
@@ -4109,7 +4517,7 @@ function mpHome(){
  const profile=mp.stats||{rating:1000,wins:0,races:0}
  const rank=mpRank(profile.rating),next=mpTiers[mpTiers.indexOf(rank)+1]
  const pairs=xs=>xs.map(x=>[x,x])
- screenEl.innerHTML=`<div class="page mpPage"><div class="row"><h1>Multiplayer</h1><span id="mpAlert" role="status"></span><small>${mpEsc(cars[vehicle().id].name)} · ${power()} HP</small></div>
+ screenEl.innerHTML=`<div class="page mpPage"><div class="row"><h1>Multiplayer</h1>${btn('crewOpen','NoHesi · Crews')}<span id="mpAlert" role="status"></span><small>${mpEsc(cars[vehicle().id].name)} · ${power()} HP</small></div>
  <div class="mpGrid"><div class="panel mpHost"><div class="row"><h2>Create race</h2><b>WIN +2,500 CR</b></div>
  <div class="mpFields">
  ${mpSelect('ranked','Format',[[0,'Casual'],[1,'Ranked']],0)}
@@ -4138,7 +4546,7 @@ function mpLobby(){
   const v=mpCar(p.spec),status=p.gone?'Left':p.ready?'Ready':'Waiting'
   return `<article class="mpCard ${p.mine?'myCard':''}">
   <small>${end?p.place?'#'+p.place:'DNF':'Lane '+p.lane} ${p.host?'· HOST':''} ${p.mine?'· YOU':''}</small>
-  <h3 class="mpDriver"><em>${mpEsc(p.spec.name)}</em>${mpRed(p)?redMark():mpCertified(p)?swimmerMark():""}</h3>
+  <h3 class="mpDriver"><em>${mpEsc(p.spec.name)}</em>${mpRed(p)?redMark():mpCertified(p)?swimmerMark():""}${crewMark(p.spec.crew)}</h3>
   <canvas id="mpCar${p.lane}" width="240" height="90"></canvas>
   <small>${end?'Next · ':''}${mpEsc(cars[v.id].name)}</small>
   <div>${Number(p.spec.hp)} HP · ${s.manual||!p.spec.auto?'Manual':'Auto'}</div>
@@ -4381,7 +4789,7 @@ function mpSocket(room){
     const m=JSON.parse(e.data)
     if(m.topic!==topic)return
     if(m.event==='phx_reply'&&m.ref==='1')mp.live=m.payload.status==='ok'
-    if(m.event==='broadcast'&&m.payload.event==='car')mpReceive(m.payload.payload,true)
+    if(m.event==='broadcast'&&m.payload.event==='car')cc.run?crewReceive(m.payload.payload):mpReceive(m.payload.payload,true)
     if(m.event==='phx_error'||m.event==='phx_close')mp.live=false
    }catch{}
   }
@@ -4406,7 +4814,7 @@ function mpLaunch(room){
  mp.sprites.clear()
  for(const p of room.players.slice().sort((a,b)=>a.lane-b.lane)){
   const v=p.mine?vehicle():mpCar(p.spec)
-  mp.sprites.set(p.lane,{mine:p.mine,red:mpRed(p),certified:mpCertified(p),vCar:v,name:String(p.spec.name).slice(0,16),sprite:carSprite(v),d:0,v:s.roll,display:0,fire:0,quick:-999,at:performance.now()})
+  mp.sprites.set(p.lane,{mine:p.mine,crew:p.mine?save.crewBest:p.spec.crew,red:mpRed(p),certified:mpCertified(p),vCar:v,name:String(p.spec.name).slice(0,16),sprite:carSprite(v),d:0,v:s.roll,display:0,fire:0,quick:-999,at:performance.now()})
  }
  mp.green=room.localGreen;mp.lastSend=0
  page='driving';render();mpSocket(room)
@@ -4542,6 +4950,10 @@ function mpDraw(r,g){
   g.font='bold 8px Arial';g.fillStyle=o.mine?'#7cfff1':'#fff';g.textAlign='left'
   const tx=x>300?x-74:x+w+4,ty=y+w*.38-8
   b(tx-2,ty-8,73,10,'#080e1de6');g.fillStyle=o.mine?'#7cfff1':'#fff';g.fillText(o.mine?'YOU':o.name,tx,ty,69)
+  if(Number.isSafeInteger(o.crew)){
+   const [,tierName,tierColor]=crewTier(o.crew)
+   b(tx-2,ty+2,73,9,'#071729ed');g.fillStyle=tierColor;g.font='bold 7px Arial';g.fillText(tierName.toUpperCase(),tx,ty+9,69)
+  }
  })
  r.position=r.done?(mpSelf()?.place||r.position||pos):pos
  const head=document.querySelector('.hud h3')
@@ -4571,6 +4983,7 @@ function worldFinish(r){
  if(body.car===evID){body.car=103;body.avatar[1]|=8}
  if(body.car===horseID){body.car=167;body.avatar[1]|=8}
  if(body.car===-6||body.car===-7){body.car=body.car===-6?41:52;body.avatar[1]|=8}
+ if(crewCars.includes(body.car)){body.car=body.car===-8?42:53;body.avatar[1]|=8}
  if(save.redCertified)body.avatar[2]|=4
  worldSerial(async()=>{
   body.token=await r.worldTicket
@@ -4609,7 +5022,7 @@ function worldRow(x){
  const tag=document.createElement('strong');tag.textContent='#'+x.place;row.append(tag)
  if(x.place<=3)row.style.setProperty('--medal',['#ffd064','#c6d9ef','#f69862'][x.place-1])
  const pic=document.createElement('canvas');pic.width=pic.height=54;const avatar=x.avatar.slice()
- const variant=(avatar[1]&8)?({41:-6,52:-7,27:q50ID,167:horseID,103:evID})[x.car]:undefined
+ const variant=(avatar[1]&8)?({42:-8,53:-9,41:-6,52:-7,27:q50ID,167:horseID,103:evID})[x.car]:undefined
  const certified=worldCertified(x)
  avatar[1]&=3
  avatar[2]&=3
@@ -4617,6 +5030,7 @@ function worldRow(x){
  const driver=document.createElement('span'),name=document.createElement('em')
  driver.className='worldDriver';name.textContent=x.nickname;name.title=x.nickname;driver.append(name)
  if(worldRed(x))driver.insertAdjacentHTML('beforeend',redMark());else if(certified)driver.insertAdjacentHTML('beforeend',swimmerMark())
+ if(x.crew!=null||x.mine&&save.crewBest!=null)driver.insertAdjacentHTML('beforeend',crewMark(x.crew??save.crewBest))
  row.append(driver)
  for(const val of [cars[variant??x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',boardDuration(x.duration_ms),x.points.toLocaleString()]){
   const cell=document.createElement('span');cell.textContent=val;cell.title=val;row.append(cell)
@@ -4646,6 +5060,7 @@ function worldPage(){
   const mine=board.rows.find(x=>x.mine)
   if(mine){$('worldPlace').textContent='World #'+mine.place;$('worldScore').textContent=mine.points.toLocaleString()+' pts • '+boardDuration(mine.duration_ms)+' · '+board.total.toLocaleString()+' drivers'}
   if(mine&&worldRed(mine))$('worldPlace').insertAdjacentHTML('beforeend',redMark());else if(mine&&worldCertified(mine))$('worldPlace').insertAdjacentHTML('beforeend',swimmerMark())
+  if(mine?.crew!=null)$('worldPlace').insertAdjacentHTML('beforeend',crewMark(mine.crew))
   if(!board.rows.length){blank('No ranked runs yet. Set the first score.');return}
   list.className='';list.replaceChildren(...board.rows.filter(x=>x.place<=100).map(worldRow))
  }).catch(e=>blank(e.message))
@@ -4752,7 +5167,7 @@ function highwayAction(k){
 let launchCruise=false
 function beginHighway(r){
  Object.assign(r,{noHesi,points:0,cuts:0,combo:0,longest:0,lastCut:-20,celebrate:0})
- if(noHesi)worldStart(r)
+ if(noHesi&&!cc.run)worldStart(r)
  const pool=[16,27,31,46,50,62,85,99,105,123,135,152,156,166,179,193]
  const offset=Math.floor(Math.random()*pool.length)
  const ids=Array.from({length:8},(_,i)=>pool[(offset+i*3)%pool.length])
@@ -4764,6 +5179,9 @@ function beginHighway(r){
  const rpm=7600*r.speed/gearMax(r.gear)
  r.rpm=isEV()?Math.round(rpm):Math.min(7800,Math.max(900,rpm))
  r.wanted=0;r.peak=0;r.chaseTime=0;r.contact=0;r.nextPatrol=470;r.cop=null
+ if(cc.run){
+  r.crew=true;r.lane=r.target=r.request=crewMe().seat;r.traffic=crewTraffic(cc.room.seed,0,0);return
+ }
  if(!r.noHesi)r.patrolSprite=carSprite({...fresh(185),equipped:{paint:'paint3',wheels:'wheels1'}})
  r.traffic=[]
  for(let lane=0;lane<4;lane++){
@@ -4800,7 +5218,7 @@ function highwayStep(r,dt){
  r.top=Math.max(r.top,r.speed)
  if(!r.spray&&!isEV())r.nos=Math.min(100,r.nos+dt*2.3)
  if(!r.misshift&&r.auto&&r.gear>1&&!r.delay&&r.speed<gearMax(r.gear-1)*.72)drive('down',true)
- return noHesiStep(r,dt)
+ if(r.crew)return crewDrive(r,dt);return noHesiStep(r,dt)
  }
  if(r.lane===r.target)checkMerge(r)
  const delta=r.target-r.lane
@@ -4924,7 +5342,7 @@ function highwayPaint(r){
   if(r.failure)return
   drawDash(r)
  }
- if(r.noHesi)scoreHUD(r);else{
+ if(r.crew)crewHUD(r);else if(r.noHesi)scoreHUD(r);else{
  const heat=$('heat')
  const title=r.wanted?'WANTED  '+'★'.repeat(r.wanted)+'☆'.repeat(5-r.wanted):patrols?'PATROL  •  65 MPH':'FREE DRIVE'
  if(heat.textContent!==title)heat.textContent=title
@@ -4940,6 +5358,7 @@ function highwayPaint(r){
 }
 function endCruise(){
  const r=race
+ if(r?.crew)return crewStop('retire')
  if(!r?.cruise||r.done)return
  cancelAnimationFrame(frame);r.done=true;silence()
  $('signal').textContent=''
@@ -5005,6 +5424,7 @@ function failureSound(engine){
 }
 function breakCar(r,reason){
  if(r.done)return true
+ if(r.crew){crewStop('engine');return true}
  if(r.online){mpEnd(r,reason==='engine'?'ENGINE BLOWN':'GEARBOX BROKEN');return true}
  const engine=reason==='engine'
  cancelAnimationFrame(frame);silence()
@@ -5520,13 +5940,21 @@ function stage(){
  }
  race.g=$('raceScene').getContext('2d',{alpha:false,willReadFrequently:!!save.low});race.g.imageSmoothingEnabled=false
  race.dash=$('dash').getContext('2d',{willReadFrequently:!!save.low})
- if(cruise)configureCamera(race)
+ if(cruise)configureCamera(race,race.crew||!!save.cockpit)
+ if(race.crew){
+  const hud=document.querySelector('.hud');hud.classList.add('crewHud')
+  hud.querySelector('h3').textContent=cc.room.title
+  hud.querySelector('[data-do=camera]').hidden=true;hud.querySelector('[data-do=pause]').hidden=true
+  hud.querySelector('[data-do=endCruise]').textContent='Retire'
+  $('swimFill').parentElement.hidden=true
+  hud.insertAdjacentHTML('beforeend','<div id="crewLive" class="crewLive"></div>')
+ }
  if(mp.room?.phase==='race')mpStage(race)
  paintRace(0);race.last=performance.now();frame=requestAnimationFrame(tick)
 }
 function pauseRace(){
  const r=race
- if(r.online){r.gas=r.brake=r.spray=r.clutch=false;r.nosHeld.clear();return}
+ if(r.online||r.crew){r.gas=r.brake=r.spray=r.clutch=false;r.nosHeld.clear();return}
  if(r.done)return
  r.paused=!r.paused
  if(r.paused){cancelAnimationFrame(frame);silence();r.nosHeld.clear();r.spray=r.jet=false;r.nosHP=0;document.querySelector('[data-do=nos]').classList.remove('held');r.armed=0;r.clutch=r.gas=r.brake=r.burn=false;$('signal').textContent='PAUSED';document.querySelector('[data-do=pause]').textContent='Resume • P'}
@@ -5538,6 +5966,7 @@ window.addEventListener('blur',()=>{
  else if(race.done){cancelAnimationFrame(frame);silence()}
 })
 function raceKey(e,down){
+ if(race.crew&&['KeyV','KeyP','Enter'].includes(e.code))return
  if(race.cruise&&e.code==='KeyV'){
   e.preventDefault()
   if(down&&!e.repeat&&!race.done)highwayAction('camera')
@@ -5737,6 +6166,7 @@ function simulate(dt){
 function tick(t){
  const r=race
  if(page!=='driving'||r.paused||r.done)return
+ if(r.crew)return crewTick(r,t)
  const elapsed=(t-r.last)/1000
  if(elapsed<(save.low?.031:.015)){frame=requestAnimationFrame(tick);return}
  r.last=t
@@ -6011,6 +6441,7 @@ function matches(){
  const f=dealerFilter,words=f.query.trim().split(/\s+/).map(clean)
  const catalog=showroomIndex.concat(f.owned&&save.evClaimed?[evIndex]:[],f.owned&&save.bonus?[specialIndex]:[],f.owned&&save.fast?[fastIndex]:[],f.owned&&save.certified?[swimIndex]:[],f.owned&&save.horseClaimed?[horseIndex]:[])
  if(f.owned&&save.redChoice){const c=cars[save.redChoice];catalog.push({id:save.redChoice,brand:c.make,region:'EU',keywords:(c.name+'redlinecertified').toLowerCase().replaceAll(' ','')})}
+ if(f.owned&&save.crewCar){const c=cars[save.crewCar];catalog.push({id:save.crewCar,brand:c.make,region:c.region,keywords:(c.name+'unstoppable').toLowerCase().replaceAll(' ','')})}
  const ids=catalog.filter(o=>(f.region==='ALL'||f.region===o.region)&&(!f.brand||o.brand===f.brand)&&words.every(w=>o.keywords.includes(w))&&(!f.owned||save.cars.some(v=>v.id===o.id))).map(o=>o.id)
  if(f.sort==='price')ids.sort((a,b)=>cars[a].price-cars[b].price)
  if(f.sort==='power')ids.sort((a,b)=>cars[b].hp-cars[a].hp)
@@ -6023,6 +6454,7 @@ function browse(){
  const f=dealerFilter
  const brands=[...new Set(showroomIndex.map(o=>o.brand))].sort()
  if(f.owned&&save.redChoice&&!brands.includes(cars[save.redChoice].make))brands.push(cars[save.redChoice].make)
+ if(f.owned&&save.crewCar&&!brands.includes(cars[save.crewCar].make))brands.push(cars[save.crewCar].make)
  const select=(k,title,entries)=>`<select id="${k}" aria-label="${title}">${entries.map(([key,name])=>`<option value="${key}" ${f[k]===key?'selected':''}>${name}</option>`).join('')}</select>`
  screenEl.innerHTML=`<div class="page market"><div class="row">
  <h2 class="push">Car finder</h2><input id="find" class="field" type="search" placeholder="Model or generation" aria-label="Model or generation">
@@ -6062,7 +6494,7 @@ function browseAction(k){
  else if(k==='clearFilters')resetDealer()
  else if(k==='less'||k==='more')f.offset=Math.max(0,f.offset+(k==='less'?-8:8))
  else if(k.startsWith('model-')){
-  if(redIDs.includes(+k.slice(6))){
+  if([...redIDs,...crewCars].includes(+k.slice(6))){
    const i=save.cars.findIndex(v=>v.id===+k.slice(6))
    if(i>=0){save.active=i;persist();page='garage';resetDealer();render()}
    return true
@@ -6705,7 +7137,7 @@ const features=[
  ['Facial hair','beard',['None','Stubble','Goatee','Mustache','Full beard']]
 ]
 const garments=[
- ['Tops','Crew tee|Racing stripe|Pit hoodie|Varsity|Track jacket|Checkered|Team jersey|Moto suit|Bomber|Night vest|Box tee|Speed zip|Swimmer tee|Apex tee',450],
+ ['Tops','Crew tee|Racing stripe|Pit hoodie|Varsity|Track jacket|Checkered|Team jersey|Moto suit|Bomber|Night vest|Box tee|Speed zip|Swimmer tee|Apex tee|Swim Team|Unstoppable',450],
  ['Bottoms','Denim|Cargos|Track pants|Racing suit|Chinos|Tech joggers|Check pants|Pit shorts',350],
  ['Shoes','Low tops|High tops|Pit boots|Track lows|Court shoes|Slip-ons|Retro runners|Rally boots',300],
  ['Headwear','None|Team cap|Backwards|Beanie|Bucket hat|Headband|Full helmet|Visor cap|Pom beanie|Rally lid',500],
@@ -6780,6 +7212,15 @@ function driverPortrait(d){
  const x=18-build,w=64-2*x
  panel(x,42,w,24,shirt);b(x+3,41,w-6,2,shirt);b(x+2,64,w-4,2,ink)
  if(top===12){b(x,48,w,14,'#102955');p('#2af6e1',x,56,28,49,36,53,x+w,48,39,56,35,57,28,54);p(snow,x,61,28,56,36,59,x+w,55,38,62,28,59);b(36,49,3,3,gold)}
+ if(top===14||top===15){
+  const aqua=top===14
+  panel(x,42,w,24,aqua?'#062449':'#210f2e')
+  for(let k=0;k<3;k++){
+   const c=(aqua?['#21e6da','#ffffff','#20adff']:['#ff3737','#ff9117','#fff881'])[k]
+   if(aqua)p(c,x,52+k*4,27,46+k*4,35,50+k*4,x+w,45+k*4,36,53+k*4,27,49+k*4,x,55+k*4)
+   else p(c,21+k*6,60,29+k*6,46,33+k*6,46,26+k*6,60)
+  }
+ }
  if(top===redTop){
   panel(x,42,w,24,'#1c1420');b(x,46,w,15,'#bb092d')
   p('#ff1c41',x,59,x+w,45,x+w,54,x,63)
@@ -6939,14 +7380,14 @@ function characterPage(){
  const controls=features.map(([name,key,options,colors])=>`<div class="faceChoice"><small>${name}</small><div class="row">${btn('face-'+key+'-0','‹')}<b>${colors?'<i style="background:'+colors[d[key]]+'"></i>':''}${options[d[key]]}</b>${btn('face-'+key+'-1','›')}</div></div>`).join('')
  const rail=garments.map(({name},i)=>btn('slot'+i,name,i===slot?'on':'')).join('')
  const choices=group.items.map((name,i)=>{
-  if(slot===0&&(i===swimTop||i===redTop)&&closetMode!==2)return ''
+  if(slot===0&&(i===swimTop||i>=redTop)&&closetMode!==2)return ''
   const have=d.owned.includes(gearKey(slot,i))
   if(closetMode===2&&!have)return ''
   return btn('item'+i,'<canvas width="88" height="55" data-garment="'+i+'"></canvas><b>'+name+'</b><small>'+(i===d.look[slot]?'Equipped':have?'Owned':money(garmentPrice(slot,i)))+'</small>',i===tryItem?'on':'')
  }).join('')
  const palette=dyes.map((color,i)=>'<button aria-label="'+dyeNames[i]+'" title="'+dyeNames[i]+'" data-do="dye'+i+'" class="'+(i===tryDye?'chosen':'')+'" style="background:'+color+'"></button>').join('')
  screenEl.innerHTML=`<div class="page driverPage">
- <div class="row"><h1>Character</h1>${save.redCertified?'<span class="swimPin" style="color:#ff5770">'+redMark()+' Redline Certified</span>':''}${save.certified?'<span class="swimPin">'+swimBadge()+' Certified Swimmer</span>':''}${pages}</div>
+ <div class="row"><h1>Character</h1>${crewMark(save.crewBest)}${save.redCertified?'<span class="swimPin" style="color:#ff5770">'+redMark()+' Redline Certified</span>':''}${save.certified?'<span class="swimPin">'+swimBadge()+' Certified Swimmer</span>':''}${pages}</div>
  <div class="driverLayout"><div class="driverPreview">
  <canvas width="144" height="108" id="driverModel" aria-label="Outfit preview"></canvas>
  <div class="driverTag"><input maxlength="16" id="driverName" class="field" aria-label="Driver name" placeholder="Driver name">${btn('nameSave','Save name')}</div>
@@ -7000,6 +7441,7 @@ function driverAction(k){
   const id=gearKey(slot,tryItem),price=garmentPrice(slot,tryItem)
   if(id===gearKey(0,swimTop)&&!save.certified)return true
   if(id===gearKey(0,redTop)&&!save.redCertified)return true
+  if(crewDrops.some(([, ,top,goal])=>id===gearKey(0,top)&&!(save.crewBest>=goal)))return true
   if(!d.owned.includes(id)){
    if(closetMode===2||save.cash<price)return true
    save.cash-=price;d.owned.push(id);purchaseSound()
@@ -7034,7 +7476,7 @@ function purchasablePart(p){return !p.reward&&!p.special&&!p.limited&&availableP
 function handlePart(p,spare){
  const v=vehicle()
  if(!p||p.special&&!save.bonus||p.limited&&(!save.fast||v.id!==fastID||!save.owned.includes(p.id)))return
- if(p.reward&&!save.redCertified)return
+ if(p.reward&&(p.crewGoal?!(save.crewBest>=p.crewGoal):!save.redCertified))return
  if(!fitsCar(p,v)||p.evOnly&&!save.evClaimed)return
  if(p.cat==='cam'&&engine(v)==='Rotary'&&!spare){notify('Rotaries have no camshafts');return}
  const fitted=v.equipped[p.cat]===p.id
@@ -7076,10 +7518,11 @@ function migrate(raw){
  s.migrated=true
  s.cars??=[{...fresh(0),equipped:s.equipped}]
  if(!Number.isInteger(s.active)||!s.cars[s.active]||![s.cash,s.wins].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error()
- s.owned=[...new Set(s.owned.filter(k=>typeof k==='string'&&byId[k]?.id===k&&(s.redCertified||k!=="redshift")&&(!byId[k].evOnly||s.evClaimed)&&(!byId[k].special||s.bonus)&&(!byId[k].limited||s.fast)))]
+ s.owned=[...new Set(s.owned.filter(k=>typeof k==='string'&&byId[k]?.id===k&&(!byId[k].crewGoal||Number.isSafeInteger(s.crewBest)&&s.crewBest>=byId[k].crewGoal)&&(s.redCertified||k!=="redshift")&&(!byId[k].evOnly||s.evClaimed)&&(!byId[k].special||s.bonus)&&(!byId[k].limited||s.fast)))]
  for(let v of s.cars){
   if(!Number.isInteger(v.id)||!cars[v.id]||isEV(v)&&!s.evClaimed||v.id===horseID&&!s.horseClaimed||v.id===specialID&&!s.bonus||v.id===swimID&&!s.certified||v.id===fastID&&!s.fast)throw Error()
   if(redIDs.includes(v.id)&&v.id!==s.redChoice)throw Error()
+  if(crewCars.includes(v.id)&&(s.crewCar!==v.id||!(s.crewBest>=1000000)))throw Error()
   v.equipped=Object.fromEntries(Object.entries(v.equipped||{}).filter(([k,id])=>byId[id]?.cat===k&&fitsCar(byId[id],v)&&s.owned.includes(id)&&(!byId[id].limited||v.id===fastID)))
   if(engine(v)==='Rotary')delete v.equipped.cam
   if(!Object.hasOwn(mapsByTune,v.liftTune))v.liftTune='factory'
@@ -7102,6 +7545,7 @@ function migrate(raw){
   s.driver.owned=s.driver.owned.filter(k=>k!==gearKey(0,redTop))
   if(s.driver.look[0]===redTop)s.driver.look[0]=0
  }
+ crewRestore(s)
  s.medals=[...new Set((Array.isArray(s.medals)?s.medals:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<classes.length*5))]
  s.records=Object.fromEntries(Object.entries(s.records||{}).filter(([k,val])=>Number.isFinite(val)&&val>0))
  s.levels=Object.fromEntries(mixer.map(k=>[k,Number.isInteger(s.levels?.[k])?Math.max(0,Math.min(100,s.levels[k])):k==='Music'?32:55]))
@@ -7334,8 +7778,9 @@ function render(){
  cancelAnimationFrame(frame);silence();musicState();main.classList.toggle('low',!!save.low)
  main.classList.toggle('racing',page==='driving')
  $('wallet').innerHTML=sym('wins')+save.wins+' <small>Wins</small>'+rep()+' <small>REP</small>'+sym('cash')+'<span class="accent">'+money(save.cash)+'</span>'
- document.querySelector('nav').innerHTML=sections.map((k,i)=>btn(k,sym(k)+titles[i],(page===k||['career','cruise','world'].includes(page)&&k==='race'||page==='browse'&&k==='dealer'||page==='inventory'&&k==='parts'?'on ':'')+(k==='race'?'primary':''))).join('')
+ document.querySelector('nav').innerHTML=sections.map((k,i)=>btn(k,sym(k)+titles[i],(page===k||page==='crew'&&k==='multiplayer'||['career','cruise','world'].includes(page)&&k==='race'||page==='browse'&&k==='dealer'||page==='inventory'&&k==='parts'?'on ':'')+(k==='race'?'primary':''))).join('')
  if(page==='multiplayer')mpPage()
+ if(page==='crew')crewPage()
  if(page==='character')characterPage()
  if(page==='sponsors')sponsorPage()
  if(page==='custom')decorPage()
@@ -7355,6 +7800,7 @@ function action(k){
  unlock();hit()
  if(k!=='fit'&&k!=='spare')removedGlow=null
  if(redScene)return redAction(k)
+ if(crewAction(k))return
  if(page==='driving'&&race?.done&&race.noHesi&&redPending()&&['garage','worldOpen','cruise','freeway'].includes(k))return showRed(k)
  if(mpAction(k))return
  if(overlayAction(k)||sponsorAction(k)||driverAction(k))return
@@ -7487,6 +7933,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.id==='secretEntry'&&e.code==='Escape'){action('settings');return}
  if(e.target.matches('input,select')&&e.code!=='Escape')return
  if(e.code==='Escape'){
+  if(cc.room||page==='crew'){action(cc.run?'endCruise':cc.view!=='home'?'cBack':cc.room?'cLeave':'cBack');return}
   if(mp.room){action(mp.pickOffset!=null?'mpBack':'mpLeave');return}
   if(page==='driving'&&race.cruise)action(race.done?'cruise':'endCruise')
   else action(page==='browse'?'dealer':'garage')
