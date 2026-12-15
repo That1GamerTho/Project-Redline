@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 6.2</title>
+<title>Project Redline • 6.3</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -746,7 +746,7 @@ header #newsButton{font-size:14px;padding:9px}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 6.2 • Race school</small><h2>Your first drag race</h2><p>Stage a solo race to learn burnouts, launch control, shifting and nitrous. Both cars wait while you practice.</p><p>To play it again, open Help and pick Drag tutorial.</p>
+  <small class="kicker">Version 6.3 • Race school</small><h2>Your first drag race</h2><p>Stage a solo race to learn burnouts, launch control, shifting and nitrous. Both cars wait while you practice.</p><p>To play it again, open Help and pick Drag tutorial.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -4853,7 +4853,7 @@ function crewDrive(r,dt){
 function crewHUD(r){
  const room=cc.room
  $('passCount').textContent=room.players.filter(p=>p.ms==null).length+' LIVE'
- $('heat').textContent=room.ranked?crewNum(r.points)+(r.points===scoreMax?' MAX':' / NEXT '+nextCombo(r.combo)):(r.d/5280).toFixed(2)+' MI'
+ $('heat').textContent=room.ranked?crewNum(r.points)+(r.points===scoreMax?' MAX':' / NEXT '+nextCombo(r.combo,true)):(r.d/5280).toFixed(2)+' MI'
  $('timer').textContent=(room.ranked?'CREW '+crewNum(crewTotal(room))+'  /  ':'')+crewTime(r.time*1000)
  if(!r.nextCrewHUD||r.time>=r.nextCrewHUD){
   r.nextCrewHUD=r.time+.15
@@ -5066,13 +5066,13 @@ function cutStep(r,dt){
 // Round once, after applying the entire chain to the current speed tier.
 const scoreMax=Number.MAX_SAFE_INTEGER
 function cutPayout(prior,band){
- if(prior>=340)return scoreMax
+ if(prior>=17)return 5*(100+5*band)
  const n=BigInt(prior),d=10n**n
  return Math.min(scoreMax,Number((BigInt(100+5*band)*11n**n+d/2n)/d))
 }
-function nextCombo(cuts){
- const x=1.1**Math.min(cuts,340)
- return x>=1e5?x.toExponential(1)+'×':x.toFixed(x<100?2:0)+'×'
+function nextCombo(cuts,crew=false){
+ const cap=crew?6:5
+ return Math.min(cap,1.1**Math.min(19,cuts)).toFixed(2)+'x'
 }
 function runNumber(n){
  return n<1e7?n.toLocaleString('en-US'):n.toExponential(3)
@@ -5130,7 +5130,7 @@ async function worldPost(path,body,token){
    const tag='HTTP '+res.status+(/^[a-z0-9_]{3,40}$/i.test(code)?' / '+code:'')
    const auth=path.startsWith('/auth')
    if(path.endsWith('/redline_friends')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run Friends.sql in the Supabase SQL Editor first.')
-   if(path.endsWith('/redline_combo_finish')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run NoHesi-5.7.sql in Supabase.')
+   if(path.endsWith('/redline_combo_finish')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run NoHesi-5.7-Combined.sql then NoHesi-6.3.sql in Supabase.')
    if(path.endsWith('/redline_speed_finish')&&(code==='PGRST202'||res.status===404))throw Error('SPEED_RPC_MISSING')
    if(path.endsWith('/redline_swap')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run Multiplayer-Car-Switch.sql in Supabase SQL Editor.')
    if(path.endsWith('/redline_mp')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run multiplayer.sql in Supabase SQL Editor. ('+tag+')')
@@ -5893,14 +5893,14 @@ function worldRow(x){
  if(worldRed(x))driver.insertAdjacentHTML('beforeend',redMark());else if(certified)driver.insertAdjacentHTML('beforeend',swimmerMark())
  if(x.crew!=null||x.mine&&save.crewBest!=null)driver.insertAdjacentHTML('beforeend',crewMark(x.crew??save.crewBest))
  row.append(driver)
- for(const val of [cars[variant??x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',boardDuration(x.duration_ms),runNumber(x.points)]){
+ for(const val of [cars[variant??x.car]?.name||'Unknown',x.combo+' cuts',x.mph+' MPH',boardDuration(x.duration_ms),runNumber(x.points)]){
   const cell=document.createElement('span');cell.textContent=val;cell.title=val;row.append(cell)
  }
  return row
 }
 function worldPage(){
  screenEl.innerHTML=`<div class="page world"><div class="row"><h1>Global leaderboard</h1>${btn('worldRefresh','Refresh','',!worldReady||worldBusy)}${btn('cruise','‹ NoHesi')}</div>
- <div class="worldGrid"><div class="worldTable"><div class="worldLine worldHead"><span>Rank</span><i></i><span>Driver</span><span>Car</span><span>Combo</span><span>Speed</span><span>Time</span><span>Points</span></div>
+ <div class="worldGrid"><div class="worldTable"><div class="worldLine worldHead"><span>Rank</span><i></i><span>Driver</span><span>Car</span><span>Streak</span><span>Speed</span><span>Time</span><span>Points</span></div>
  <div id="worldRows" aria-live="polite"></div></div>
  <div class="panel worldSide"><small class="kicker">NoHesi / Top 100</small><h2 id="worldPlace">Unranked</h2><small id="worldScore"></small>
  <div class="worldLocal">Local best <b>${save.swimBest.toLocaleString()}</b></div>
@@ -5949,7 +5949,7 @@ function swimFinish(r,reason){
  persist()
  $('results').innerHTML=`<div class="panel ${r.crashed||reason?'loss':''}"><small class="kicker">NoHesi • ${highways[highway]}</small>
  <h1>${reason||(r.crashed?'Collision':'Run complete')}</h1><h2>${r.points.toLocaleString()} PTS</h2>
- <p>${r.cuts} cuts　•　${r.longest}× best combo　•　${Math.floor(r.time/60)}m ${Math.floor(r.time%60)}s　•　${Math.round(r.top)} MPH${r.speedBonus?' · Speed +'+runNumber(r.speedBonus):''}</p>
+ <p>${r.cuts} cuts　•　best streak of ${r.longest}　•　${Math.floor(r.time/60)}m ${Math.floor(r.time%60)}s　•　${Math.round(r.top)} MPH${r.speedBonus?' · Speed +'+runNumber(r.speedBonus):''}</p>
  <small>${record?'NEW ':''}BEST　${save.swimBest.toLocaleString()}</small><span id="worldStatus" aria-live="polite"></span>
  <div class="row">${btn('garage','Garage')}${btn('worldOpen','Board')}${btn('cruise','NoHesi')}${btn('freeway','Retry →','primary')}</div></div>
  <div class="swimResult" style="${save.redCertified?'color:#ff768a;border-color:#ff284b':''}">${r.redNew?'Redline Certified · Close results to choose your car':save.redCertified?'Redline Certified':r.newBadge?'★ Certified Swimmer • Riptide & tee unlocked':save.certified?'★ Certified Swimmer':(swimGoal-r.points).toLocaleString()+' points short of Certified Swimmer'}</div>`
