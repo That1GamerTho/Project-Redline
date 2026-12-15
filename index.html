@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 4.0.3</title>
+<title>Project Redline • 4.0.4</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -529,10 +529,10 @@ nav button:last-child{flex:1.13}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 4.0.3 • Dash toys</small>
-  <h2>Bro With The Fro</h2>
+  <small class="kicker">Version 4.0.4 • Multiplayer</small>
+  <h2>Across the finish line</h2>
+  <p>Keep rolling for 3.6 seconds after you finish. Your time and speed lock in at the stripe.</p>
   <p>Find the new bobblehead in Customize → Dash toys for 67,000 coins. Press V in Cruise to see it bounce along.</p>
-  <p>Hear the louder exhaust and stronger cam chop with Idle &amp; Rev. Compare four camshafts in Parts. The boost fades as you accelerate.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -968,7 +968,7 @@ function evSound(speed,load,inside){
   voice('inverter','sine','Motor','lowpass',4400,.5)
   voice('rotor','triangle','Motor','lowpass',1650,.6)
  }
- const now=audio.currentTime,x=Math.min(1,speed/162),roll=Math.min(1,speed/12)
+ const now=audio.currentTime,x=Math.min(1,speed/evLimit()),roll=Math.min(1,speed/12)
  const amps={inverter:roll*(.013+.038*load),rotor:roll*(.025+.066*load),wind:x*x*.052,road:x*.043}
  for(const [k,v] of Object.entries(voices))v.gain.gain.setTargetAtTime(amps[k]||0,now,.035)
  cabin.frequency.setTargetAtTime(inside?2100:19500,now,.06)
@@ -988,6 +988,7 @@ function evPreview(){
 }
 
 const evTime=v=>v.equipped.ecu==='ecu5n'?2.7:2.9
+const evLimit=(v=vehicle())=>v.equipped.ecu==='ecu5n'?250:162
 const fitsCar=(p,v)=>isEV(v)?p.evOnly||evCosmetics.has(p.cat):!p.evOnly
 
 const horseID=-4
@@ -3847,9 +3848,17 @@ async function mpRequest(op,extra={}){
     const r=race
     if(r.outcome&&mpSelf(data).ms!==null)r.outcome=null
     for(const p of data.players)if(!p.mine)mpReceive(p,false)
-    if(r.done)$('signal').textContent='Waiting for results · '+data.players.filter(p=>p.ms!==null).length+'/'+data.players.length
+    if(r.done&&!r.roll)$('signal').textContent='Waiting for results · '+data.players.filter(p=>p.ms!==null).length+'/'+data.players.length
    }
   }else{
+   if(page==='driving'&&race?.online&&race.roll&&data.phase==='results'&&data.heat===prev?.heat){
+    // A fast results reply must not interrupt the last driver's coast.
+    for(const p of data.players)if(!p.mine)mpReceive(p,false)
+    race.outcome=null
+    const place=mpSelf(data)?.place
+    if(place)$('signal').textContent=(place===1?'WIN':'P'+place)+' · '+race.time.toFixed(3)+' s'
+    return
+   }
    if(page==='driving'){mpSocketClose();page='multiplayer'}
    if(!prev||prev.phase!==data.phase||JSON.stringify(prev.players)!==JSON.stringify(data.players)||op!=='sync')render()
   }
@@ -3975,11 +3984,22 @@ function mpStage(r){
 }
 function mpEnd(r,reason=''){
  if(r.done)return
- r.done=true;cancelAnimationFrame(frame);silence()
+ r.done=true;cancelAnimationFrame(frame)
  document.querySelector('.controls').inert=true
  $('staging').hidden=true;$('splitTime').hidden=true
  $('signal').textContent=reason||'FINISH · '+r.time.toFixed(3)+' s'
  r.outcome=reason?{op:'dnf',body:{}}:{op:'finish',body:{...mpMotion(r),ms:Math.round(r.time*1000),rt:r.rt??0}}
+ if(reason)silence()
+ else{
+  isrWhistle()
+  $('raceScene').classList.remove('spraying')
+  $('signal').classList.remove('perfect')
+  $('gas').firstChild.textContent=isEV()?'Power':'Gas'
+  for(const button of document.querySelectorAll('.controls .held'))button.classList.remove('held')
+  r.roll={...r,ai:{...r.ai},elapsed:0,last:performance.now(),gas:false,brake:false,slip:false,
+   jet:false,spray:false,pop:0,popCount:0,impact:0,nosHP:0,boost:0}
+  frame=requestAnimationFrame(coast)
+ }
  if(!mp.busy){clearTimeout(mp.timer);mpSync()}
 }
 function mpTick(r,t){
@@ -4008,8 +4028,9 @@ function mpDraw(r,g){
  all.forEach((o,i)=>{
   const age=Math.max(0,now-o.at)/1000
   // Keep finishers rolling past the stripe instead of parking them at the line.
-  const coast=o.finishTime?Math.max(0,r.time-o.finishTime):0
-  const target=o.d+(o.finished?coast:Math.max(0,Math.min(r.clock,age,.82)))*o.v*1.46667
+  const seconds=o.finishTime?Math.min(o.v/10,Math.max(0,r.time+(r.elapsed||0)-o.finishTime)):0
+  const travel=o.finished?seconds*(o.v-5*seconds):Math.max(0,Math.min(r.clock,age,.82))*o.v
+  const target=o.d+travel*1.46667
   const blend=1-Math.exp(-Math.max(0,now-(o.drawAt??now-80))/55)
   o.display=o.mine?r.d:o.finished?target:Math.min(s.feet,o.display+(target-o.display)*blend)
   o.drawAt=now
@@ -4030,9 +4051,9 @@ function mpDraw(r,g){
   const tx=x>300?x-74:x+w+4,ty=y+w*.38-8
   b(tx-2,ty-8,73,10,'#080e1de6');g.fillStyle=o.mine?'#7cfff1':'#fff';g.fillText(o.mine?'YOU':o.name,tx,ty,69)
  })
- r.position=pos
+ r.position=r.done?(mpSelf()?.place||r.position||pos):pos
  const head=document.querySelector('.hud h3')
- head.textContent='P'+pos+' / '+n+' · '+(mp.live?'LIVE':'SYNC')+' · '+mp.ping+' ms'
+ head.textContent=r.done?(mpSelf()?.place?'P'+r.position+' / '+n:'FINISH')+' · '+Math.round(race.speed)+' MPH':'P'+pos+' / '+n+' · '+(mp.live?'LIVE':'SYNC')+' · '+mp.ping+' ms'
  r.ai.d=Math.max(0,...all.filter(o=>!o.mine).map(o=>o.display))
 }
 
@@ -5007,7 +5028,7 @@ function raceKey(e,down){
  drive(k,down,e.code)
 }
 function flash(text){race.message=text;race.flash=.62}
-function gearMax(gear){return isEV()?162:52*3.5*4.1/(vehicle().ratios[gear-1]*vehicle().final)}
+function gearMax(gear){return isEV()?evLimit():52*3.5*4.1/(vehicle().ratios[gear-1]*vehicle().final)}
 function drive(k,down,source=k){
  const r=race
  if(r.done||r.paused)return
@@ -5116,7 +5137,7 @@ function simulate(dt){
  if(prev<0){
   if(prev>=-4&&Math.ceil(-prev)!==Math.ceil(-r.clock))hit(r.clock>=0?990:520,.19,.2,'Effects')
   r.rpm+=((r.gas?r.launch?4400:r.slip?7250:6100:900)-r.rpm)*dt*8
-  if(isEV())r.rpm=r.slip?4800:Math.round(7600*r.speed/162)
+  if(isEV())r.rpm=r.slip?4800:Math.round(7600*r.speed/evLimit())
   if(r.clock>=0){r.burn=false;r.launch=false;r.impact=.28;r.jump=r.rpm>=3600&&r.rpm<=5100;if(r.jump)flash('CLEAN LAUNCH')}
   return
  }
@@ -5337,7 +5358,7 @@ function drawDash(r){
   b(-40,24,80,46,ink);label(Math.round(max===8?n*1000:n),0,48,26,snow);label(unit,0,65,12,'#9cacbe')
   g.restore()
  }
- gauge(95,r.rpm/1000,8,'RPM');gauge(373,r.speed,240,'MPH')
+ gauge(95,r.rpm/1000,8,'RPM');gauge(373,r.speed,isEV()&&evLimit()>240?280:240,'MPH')
  g.textAlign='center';label((r.auto?'AUTO':r.box.mode==='clutch'?'CLUTCH':'GEAR')+' / '+r.box.ratios.length,234,40,14,snow);label(r.gear,234,101,62,gold)
  for(let i=0;i<7;i++)b(193+i*12,111,9,8,r.rpm>4100+420*i?i<4?'#51efbc':ember:steel)
  if(isEV()){label('DUAL MOTOR',234,145,13,'#8ceaff');label(power()+' HP',234,176,14,gold);return}
@@ -5417,14 +5438,24 @@ function coast(t){
  const dt=(t-roll.last)/1000
  if(dt<(save.low?.031:.015)){frame=requestAnimationFrame(coast);return}
  roll.last=t;roll.elapsed+=dt
- if(roll.elapsed>=3.6||document.hidden){silence();return}
+ if(roll.elapsed>=3.6||document.hidden){
+  silence()
+  if(roll.online){
+   race.roll=null
+   if(mp.room?.phase==='results'){mpSocketClose();page='multiplayer';render()}
+   else $('signal').textContent='Waiting for results · '+race.time.toFixed(3)+' s'
+  }
+  return
+ }
+ const previousSpeed=roll.speed
  roll.speed=Math.max(0,roll.speed-dt*10)
  roll.ai.v=Math.max(0,roll.ai.v-dt*11)
- roll.d+=roll.speed*dt*1.46667;roll.ai.d+=roll.ai.v*dt*1.46667
+ roll.d+=(roll.online?(previousSpeed+roll.speed)/2:roll.speed)*dt*1.46667;roll.ai.d+=roll.ai.v*dt*1.46667
  roll.turn+=advanceWheel(roll.speed,dt);roll.ai.turn+=advanceWheel(roll.ai.v,dt)
- roll.rpm=Math.max(950,roll.rpm-1380*dt)
+ roll.rpm=isEV()?Math.round(7600*roll.speed/evLimit()):Math.max(950,roll.rpm-1380*dt)
  motor(roll.rpm,0,roll.speed)
  paintRace(dt,roll)
+ if(roll.online)drawDash(roll)
  frame=requestAnimationFrame(coast)
 }
 
@@ -6546,7 +6577,7 @@ function shop(inventory){
  <canvas id="preview" width="240" height="90"></canvas>
  ${p.cat==='seat'?'<canvas id="cabin" width="34" height="24" aria-label="Cabin close-up"></canvas>':''}
  <h2>${p.name}</h2><p>${(p.cat==='cam'&&engine()==='Rotary'?'Incompatible':effect(p))}${p.cat==='cam'&&engine()==='Rotary'?'':p.cat==='light'?' • '+carMass(vehicle())+' → '+carMass(preview)+' lb':styleCats.has(p.cat)||['transmission','nos','seat','fly','diff','pulse'].includes(p.cat)?'':' • '+power()+' → '+power(preview)+' HP'}</p>
- <small>${p.evOnly?'Ioniq 5N only • 700 HP • 2.7s to 60':p.cat==='cam'||p.cat==='engine'?engineLabel(preview)+(engine(preview)==='Rotary'?' • No cams':p.cat==='engine'&&on?' • Stock preview':p.cat==='cam'&&on?' • Stock idle':p.cat==='cam'?' • Fades by 1,800 RPM':p.crateHP?' • Replaces base engine':' • Swap') :p.bull?'Replaces base engine • Keeps bolt-ons':p.twin?'Rear bumper delete included':p.limited?'Limited • 2FAST':p.style?'Custom series':p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
+ <small>${p.evOnly?'Ioniq 5N only • 700 HP • 2.7s to 60 • 250 MPH':p.cat==='cam'||p.cat==='engine'?engineLabel(preview)+(engine(preview)==='Rotary'?' • No cams':p.cat==='engine'&&on?' • Stock preview':p.cat==='cam'&&on?' • Stock idle':p.cat==='cam'?' • Fades by 1,800 RPM':p.crateHP?' • Replaces base engine':' • Swap') :p.bull?'Replaces base engine • Keeps bolt-ons':p.twin?'Rear bumper delete included':p.limited?'Limited • 2FAST':p.style?'Custom series':p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
   ${['engine','cam'].includes(p.cat)?'<small id="engineStatus">Press Test to hear this build</small>':''}
  <div class="stockBar"><span>Owned <b>${total}</b></span><span>Installed <b>${used}</b></span><span>Free <b>${free}</b></span></div> ${partControls(p,on,free)}</div></div></div>`
  bindSearch();drawPreview('preview',preview)
