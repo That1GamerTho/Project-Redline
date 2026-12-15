@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 5.5.4</title>
+<title>Project Redline • 5.6</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -727,10 +727,10 @@ header #wallet small{margin-right:8px}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 5.5.4 · Multiplayer</small>
-  <h2>NoHesi crews</h2>
-  <p>Bring 2–4 drivers to the same highway. Share a rank in Competitive or drive together without points in Convoy.</p>
-  <p>Earn Swim Team at 100,000 crew points and Unstoppable at one million. Your solo badges stay with you.</p>
+  <small class="kicker">Version 5.6 · Multiplayer</small>
+  <h2>Crew starts &amp; engine blocks</h2>
+  <p>Each driver starts in a separate lane. Enjoy four seconds of open road in Competitive and Convoy.</p>
+  <p>Find six new engine blocks in Parts. Hold redline for up to 10 seconds. The gearbox still gives you one second to correct a bad shift.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -889,10 +889,33 @@ function brakeIcon(p){
  '<path d="M88 24L100 27L106 38M106 62L99 73L88 76" fill="none" stroke="#ffffff99" stroke-width="2"/>'+
  '<text transform="translate(99 50) rotate(-90)" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="10" fill="#101528">T'+p.tier+'</text></svg>'
 }
+// Material tiers and endurance times are arcade balance values.
+groups.push(['Engine blocks','engineBlock'])
+const blockMaterials=[
+ ['Cast iron',3500,4,'#94a3b8'],
+ ['Aluminum alloy',7500,5,'#85d7ff'],
+ ['Ductile iron',14000,6,'#65dfb6'],
+ ['Compacted graphite iron',25000,7,'#be96fa'],
+ ['Billet aluminum',45000,8,'#ff9656'],
+ ['Billet steel',80000,10,'#ffd257']
+]
+blockMaterials.forEach(([name,price,seconds,metal],i)=>parts.push({
+ id:'blockKit'+i,cat:'engineBlock',label:'Engine blocks',name,price,seconds,metal,tier:i+1,hp:0
+}))
+function blockIcon(p){
+ const c=p.metal
+ let detail=''
+ for(let i=0;i<4;i++){
+  const x=32+i*20,y=39-i*4
+  detail+='<g transform="translate('+x+' '+y+')"><ellipse rx="9" ry="6" fill="#0b1321" stroke="#eef6ff"/><path d="M-7 1Q0 -4 7 1" fill="none" stroke="#586677" stroke-width="2"/><path d="M11 16v26h4V16" fill="#0b1626"/><circle cx="5" cy="26" r="3" fill="#152133" stroke="'+c+'"/></g>'
+ }
+ return '<svg width="128" height="100" viewBox="0 0 128 100" role="img" aria-label="Engine block"><path d="M14 36L95 19L115 31V74L34 92L14 78Z" fill="#172333" stroke="#060d17" stroke-width="4"/><path d="M14 36L95 19L115 31L34 49Z" fill="'+c+'"/><path d="M34 49L115 31V74L34 92Z" fill="'+c+'" opacity=".45"/><path d="M34 51L115 33M34 87L115 70M14 38L34 51V90" stroke="'+c+'" stroke-width="3" fill="none"/><path d="M17 52L29 60V77L17 69Z" fill="#080f18" stroke="'+c+'"/>'+detail+'</svg>'
+}
 const byId=Object.fromEntries(parts.map(p=>[p.id,p]));
 // Nitrous power is transient and is excluded from the garage's base HP.
 const shots=[50,75,100,125,150,175,200,250,300]
 function effect(p){
+ if(p.cat==='engineBlock')return p.seconds+' s at redline (+'+(p.seconds-3)+' s over stock)'
  if(p.cat==='brakes')return '+'+p.bonus+'% braking force'
  if(p.cat==='twoStep')return 'Hold R to lock speed and RPM while building boost.'
  if(p.cat==='cam')return p.desc+' • +'+p.hp+' HP'
@@ -909,6 +932,7 @@ function effect(p){
  return p.cat==='transmission'?p.ratios.length+'-speed • '+boxLabel(p)+' • '+Math.round(100-p.factor*100)+'% shorter shifts':p.hp?'+'+p.hp+' HP':p.cat==='nos'?'+'+shots[p.tier]+' HP while spraying • +'+(p.tier*20)+'% duration':p.cat==='tires'?'+'+(p.tier*9)+'% launch grip':'Appearance upgrade'}
 
 function icon(p){
+ if(p.cat==='engineBlock')return blockIcon(p)
  if(p.cat==='brakes')return brakeIcon(p)
  if(p.cat==='twoStep')return '<svg width="128" height="100" viewBox="0 0 128 100" role="img" aria-label="Two Step module"><path stroke="#728599" stroke-width="4" fill="#1c2638" d="M14 25h100v55H14z"/><path stroke="#0a121e" stroke-width="6" d="M25 78v12m12-12v12m54-12v12m12-12v12"/><path fill="#0a111a" d="M21 32h86v40H21z"/><path fill="none" stroke="#69f4dd" stroke-width="3" d="M26 46h20V36h12v10h12V36h12v10h19"/><text x="64" y="65" text-anchor="middle" fill="#fff" font-family="monospace" font-size="15" font-weight="bold">TWO STEP</text></svg>'
  if(p.cat==='cam')return camArt(p.tier)
@@ -4596,7 +4620,7 @@ function crewReceive(p){
  if((!cc.run&&!cc.watch)||!p||!Number.isInteger(p.seat)||p.seat<0||p.seat>3||!Number.isFinite(p.t)||!Number.isFinite(p.d)||!Number.isFinite(p.v)||!Number.isFinite(p.lane)||p.mine)return
  const current=cc.remote.get(p.seat)
  if(current&&current.t>p.t||p.t>(cc.run?cc.run.tick/125:(performance.now()-cc.watch.green)/1000)+2||p.lane<0||p.lane>3||p.v<0||p.v>650)return
- const prev=current||{t:0,v:45,lane:p.seat}
+ const prev=current||{t:0,v:45,lane:cc.room?.delays?.launch?p.lane:p.seat}
  const dt=p.t-prev.t
  const direction=Math.abs(p.dir)===1?Math.sign(p.dir):Math.abs(p.lane-prev.lane)>.03?Math.sign(p.lane-prev.lane):0
  const turn=direction&&(direction!==prev.dir||p.t-prev.turn>.46)
@@ -4611,7 +4635,10 @@ function crewReceive(p){
 const crewModels=[16,27,31,46,50,62,85,99,105,123,135,152,156,166,179,193]
 function crewTraffic(seed,time,d,delays={},drivers=[],frame=time*25){
  const traffic=[]
+ // First active NPC indices are fixed by the server once every driver reaches frame 101.
+ if(delays.launch&&(time<=4||delays.first0==null))return traffic
  for(let lane=0;lane<4;lane++){
+  const first=delays.launch?delays['first'+lane]:-Infinity
   const pitch=361+lane*22,speed=57+lane*2,velocity=speed*1.46667
   const base=96+(seed*17+lane*79)%192+velocity*time
   const travel=Math.min(2,Math.max(0,time-frame/25))*velocity
@@ -4620,6 +4647,7 @@ function crewTraffic(seed,time,d,delays={},drivers=[],frame=time*25){
   while(position(i+1)<=d+530+travel)i++
   let ahead=Infinity
   for(;position(i)>=d-530;i--){
+   if(i>=-3&&i<first)continue
    const natural=position(i)
    let at=Math.min(natural,ahead-26)
    // Predict braking during the interval since the last authoritative frame.
@@ -4755,7 +4783,8 @@ function crewTick(r,t){
  const target=Math.floor((t-run.green)/8)
  if(target-run.tick>625){crewStop('retire');return}
  if(target<0){
-  $('signal').textContent='CREW START  /  '+Math.ceil(-target/125)
+  r.lane=r.target=r.request=r.startLane
+  $('signal').textContent='LANE '+(r.startLane+1)+'  /  CREW START  '+Math.ceil(-target/125)
  }else{
   while(run.tick<target){
    simulate(.008)
@@ -4789,7 +4818,7 @@ function crewHUD(r){
    return p.spec.name+'  '+(p.ms!=null?'OUT':Math.abs(delta)<10?'ALONGSIDE':(delta>0?'+':'')+delta+' FT')+(room.ranked?' · '+crewNum(p.score):'')
   }).join('     /     ')
  }
- showWarning(r,r.time<r.until?r.notice:r.flash>0?r.message:r.time<2?'DRIVE TOGETHER':'')
+ showWarning(r,r.time<r.until?r.notice:r.flash>0?r.message:room.delays?.launch&&r.time<4?'CLEAR ROAD  /  '+Math.ceil(4-r.time)+'s':r.time<2?'DRIVE TOGETHER':'')
 }
 
 
@@ -5094,7 +5123,7 @@ function friendsOpen(){
  pals.open=true;pals.tab='auto';pals.lastTab=null
  for(const el of main.children)if(el!==$('social'))el.inert=true
  const box=$('social');box.inert=false;box.hidden=false
- box.innerHTML=`<div class="friendPanel"><div class="row"><div><h1>Friends</h1><small>v5.5.4</small></div><div id="palTabs"><button data-do="palFriends" id="palFriends">My friends</button><button data-do="palRequests" id="palRequests">Requests (0)</button></div><small id="palCount" class="push"></small>${btn('palClose','Close / Esc')}</div>
+ box.innerHTML=`<div class="friendPanel"><div class="row"><div><h1>Friends</h1><small>v5.6</small></div><div id="palTabs"><button data-do="palFriends" id="palFriends">My friends</button><button data-do="palRequests" id="palRequests">Requests (0)</button></div><small id="palCount" class="push"></small>${btn('palClose','Close / Esc')}</div>
  <div class="friendBody"><div class="friendTools"><small>YOUR FRIEND CODE</small><b id="palTag"></b>
  <button type="button" id="palCopy" data-do="palCopy">Copy code</button><small>ADD A DRIVER</small>
  <input class="field" id="palCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FRIEND CODE" aria-label="Friend code" maxlength="12">
@@ -5958,7 +5987,10 @@ function beginHighway(r){
  r.rpm=isEV()?Math.round(rpm):Math.min(7800,Math.max(900,rpm))
  r.wanted=0;r.peak=0;r.chaseTime=0;r.contact=0;r.nextPatrol=470;r.cop=null
  if(cc.run){
-  r.crew=true;r.lane=r.target=r.request=crewMe().seat;r.traffic=crewTraffic(cc.room.seed,0,0);return
+  const me=crewMe()
+  r.crew=true;r.startLane=cc.room.delays?.launch?me.lane:me.seat
+  r.lane=r.target=r.request=r.startLane
+  crewScene(r);return
  }
  if(r.noHesi){
   r.traffic=[]
@@ -5979,7 +6011,7 @@ function beginHighway(r){
 function highwayNotice(r,text,duration=1.25){r.notice=text;r.until=r.time+duration}
 function moveLane(dir){
  const r=race
- if(!r?.cruise||r.done||r.paused)return
+ if(!r?.cruise||r.done||r.paused||r.crew&&cc.run&&performance.now()<cc.run.green)return
  r.request=Math.max(0,Math.min(3,r.request+dir))
  if(!r.noHesi&&r.lane===r.target)checkMerge(r)
 }
@@ -6166,7 +6198,7 @@ function endCruise(){
 
 </script><script>
 // Timers use simulation seconds so paused time never counts.
-const redLimit=3
+function blockLimit(v=vehicle()){return byId[v.equipped.engineBlock]?.seconds||3}
 // One exponential threshold per run. Splitting a spray or changing FPS never rerolls it.
 function nosLimit(){return -Math.log1p(-Math.random())}
 function shotPower(v){return Math.round(shots[tier('nos',v)]*(1+.07*tier('pulse',v)))}
@@ -6182,7 +6214,7 @@ function checkDamage(r,dt,spraySeconds=dt){
   if(r.misshift<=1e-8)return breakCar(r,'transmission')
  }else{
   r.redTime=!r.stepHold&&r.gas&&!r.brake&&!r.slip&&!r.delay&&r.rpm>=7500?r.redTime+dt:0
-  if(r.redTime>=redLimit-1e-8)return breakCar(r,'engine')
+  if(r.redTime>=blockLimit()-1e-8)return breakCar(r,'engine')
  }
  if(r.nosHP>0){
   r.nosLoad+=nosRate(r.nosHP)*spraySeconds
@@ -6198,7 +6230,7 @@ function showWarning(r,text){
  el.classList.toggle('danger',bad||hot)
  const up=r.box.mode==='clutch'&&!r.armed?'CTRL THEN E':'E'
  if(bad)text='OVERREV • SHIFT UP '+up+' • '+(Math.ceil(r.misshift*10-1e-8)/10).toFixed(1)+' s'
- else if(hot)text='REDLINE • LIFT OR SHIFT • '+(Math.ceil((redLimit-r.redTime)*10-1e-8)/10).toFixed(1)+' s'
+ else if(hot)text='REDLINE • LIFT OR SHIFT • '+(Math.ceil((blockLimit()-r.redTime)*10-1e-8)/10).toFixed(1)+' s'
  if(r.stepHold){text=(r.notice?.startsWith('TRAFFIC')&&r.time<r.until?'TRAFFIC / ':'')+stepMessage(r);el.classList.toggle('danger',r.stepHold.peak>=7)}
  if(el.textContent!==text)el.textContent=text
 }
@@ -8001,7 +8033,7 @@ const manual=[
   ['F / Esc','Fullscreen / back','F toggles fullscreen. Esc closes this guide or exits to the garage from most menus. Settings lets you export your save.']
  ]],
  ['Reliability',[
-  ['3 sec','Redline','Staying at redline can blow the engine. Lift off the gas or shift up before the countdown expires.'],
+  ['3–10 sec','Redline','Stock blocks last 3 seconds. Upgrade under Parts → Engine blocks. Lift or shift before the timer expires.'],
   ['1 sec','Overrev','If a downshift puts you over the limiter, shift back up within one second to save the gearbox.'],
   ['NOS','Engine overload','Use short NOS bursts. With a turbo and Two Step fitted, hold R to spool. Release R within 10 seconds at peak.'],
   ['Retry','After a failure','A breakdown ends the race or cruise and resets a tournament streak. Retry for free. Your parts and credits stay safe.']
@@ -8605,8 +8637,8 @@ function shop(inventory){
  <div class="panel preview partView"><small>${cars[vehicle().id].name} / ${actualGlow?'Current car':on?'Stock preview':'Fit preview'}</small>
  <canvas id="preview" width="240" height="90"></canvas>
  ${p.cat==='seat'?'<canvas id="cabin" width="34" height="24" aria-label="Cabin close-up"></canvas>':''}
- <h2>${p.name}</h2><p>${(p.cat==='cam'&&engine()==='Rotary'?'Incompatible':effect(p))}${p.cat==='cam'&&engine()==='Rotary'?'':p.cat==='light'?' • '+carMass(vehicle())+' → '+carMass(preview)+' lb':styleCats.has(p.cat)||['transmission','nos','seat','fly','diff','pulse','twoStep','brakes'].includes(p.cat)?'':' • '+power()+' → '+power(preview)+' HP'}</p>
- <small>${p.cat==='brakes'?'100 to 0 MPH  /  '+(100/brakeRate()).toFixed(2)+'s → '+(100/brakeRate(preview)).toFixed(2)+'s':p.cat==='twoStep'?'Turbo required. Release R within 10 seconds at peak or the engine blows.':p.evOnly?'Ioniq 5N only • 700 HP • 2.7s to 60 • 250 MPH':p.cat==='cam'||p.cat==='engine'?engineLabel(preview)+(engine(preview)==='Rotary'?' • No cams':p.cat==='engine'&&on?' • Stock preview':p.cat==='cam'&&on?' • Stock idle':p.cat==='cam'?' • Fades by 1,800 RPM':p.crateHP?' • Replaces base engine':' • Swap') :p.bull?'Replaces base engine • Keeps bolt-ons':p.twin?'Rear bumper delete included':p.limited?'Limited • 2FAST':p.style?'Custom series':p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
+ <h2>${p.name}</h2><p>${(p.cat==='cam'&&engine()==='Rotary'?'Incompatible':effect(p))}${p.cat==='cam'&&engine()==='Rotary'?'':p.cat==='light'?' • '+carMass(vehicle())+' → '+carMass(preview)+' lb':styleCats.has(p.cat)||['transmission','nos','seat','fly','diff','pulse','twoStep','brakes','engineBlock'].includes(p.cat)?'':' • '+power()+' → '+power(preview)+' HP'}</p>
+ <small>${p.cat==='engineBlock'?'Redline '+blockLimit()+'s → '+blockLimit(preview)+'s · Gearbox stays at 1s':p.cat==='brakes'?'100 to 0 MPH  /  '+(100/brakeRate()).toFixed(2)+'s → '+(100/brakeRate(preview)).toFixed(2)+'s':p.cat==='twoStep'?'Turbo required. Release R within 10 seconds at peak or the engine blows.':p.evOnly?'Ioniq 5N only • 700 HP • 2.7s to 60 • 250 MPH':p.cat==='cam'||p.cat==='engine'?engineLabel(preview)+(engine(preview)==='Rotary'?' • No cams':p.cat==='engine'&&on?' • Stock preview':p.cat==='cam'&&on?' • Stock idle':p.cat==='cam'?' • Fades by 1,800 RPM':p.crateHP?' • Replaces base engine':' • Swap') :p.bull?'Replaces base engine • Keeps bolt-ons':p.twin?'Rear bumper delete included':p.limited?'Limited • 2FAST':p.style?'Custom series':p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
   ${['engine','cam'].includes(p.cat)?'<small id="engineStatus">Press Test to hear this build</small>':''}
  <div class="stockBar"><span>Owned <b>${total}</b></span><span>Installed <b>${used}</b></span><span>Free <b>${free}</b></span></div> ${partControls(p,on,free)}</div></div></div>`
  bindSearch();drawPreview('preview',preview)
