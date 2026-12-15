@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 5.1</title>
+<title>Project Redline • 5.2</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -624,6 +624,21 @@ nav button:last-child{flex:1.13}
 .crewPage .crewRoom .panel{gap:9px}
 
 
+
+main:has(.watch) header,main:has(.watch) nav{display:none}
+main:has(.watch) section{height:720px}
+.watch{position:absolute;inset:0;background:#050d18}
+.watch canvas{display:block;width:1152px;height:648px;margin:auto;image-rendering:pixelated}
+.watchBar{display:flex;align-items:center;height:72px;padding:0 26px;gap:24px;background:#0e1b2c;border-bottom:2px solid #36ceba}
+.watchBar>div{display:grid;gap:3px;min-width:185px}
+.watchBar .watchModel{flex:1;min-width:0}
+.watchBar small{color:#65ffe2;font:700 13px monospace;letter-spacing:1px}
+.watchBar span,.watchBar strong{font:700 19px Arial;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:252px}
+.watchBar .watchModel span{max-width:none}
+.watchBar .watchNav{display:flex;gap:8px}
+.watchBar .watchNav[hidden],#watchStatus:empty{display:none}
+.watchBar button{font-size:16px;min-height:42px;padding:8px 15px}
+#watchStatus{position:absolute;left:50%;top:83px;transform:translateX(-50%);background:#081321e6;color:#ffcb72;padding:7px 18px;font:bold 16px monospace}
 main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section{height:720px}</style>
 </head>
 <body>
@@ -637,7 +652,7 @@ main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 5.1 · Multiplayer</small>
+  <small class="kicker">Version 5.2 · Multiplayer</small>
   <h2>NoHesi crews</h2>
   <p>Bring 2–4 drivers to the same highway. Share a rank in Competitive or drive together without points in Convoy.</p>
   <p>Earn Swim Team at 100,000 crew points and Unstoppable at one million. Your solo badges stay with you.</p>
@@ -3206,7 +3221,7 @@ function menuScore(){
 }
 function musicState(){
  if(!audio||!buses.Music)return
- const playing=page!=='driving'&&!document.hidden&&!save.muted&&save.levels.Music>0
+ const playing=page!=='driving'&&!cc.watch&&!document.hidden&&!save.muted&&save.levels.Music>0
  if(playing&&!soundtrack){
   soundtrack=audio.createBufferSource();soundtrack.buffer=menuScore();soundtrack.loop=true
   menuFade=audio.createGain();menuFade.gain.value=0
@@ -4088,17 +4103,119 @@ const crewTotal=room=>room.players.reduce((n,p)=>n+p.score,0)
 const crewNum=n=>Number(n||0).toLocaleString('en-US')
 const crewTime=ms=>boardDuration(Math.max(1,ms))
 function crewSpec(v=vehicle()){
- return {id:v.id===austinID?27:v.id,variant:v.id===austinID?"g35x":undefined,hp:power(v),name:save.driver.name,solo:save.swimBest,paint:paints[tier('paint',v)-1]||finishes[cars[v.id].design?.hue]||factory[v.id]||'#8595a5'}
+ const cabin={auto:autoEnabled(true,v)}
+ for(const [,key] of decor.slice(1))cabin[key]=v[key]||0
+ for(const key of ['turbo','transmission','paint','height','nos','ecu'])cabin[key]=v.equipped[key]
+ return {cabin,id:v.id===austinID?27:v.id,variant:v.id===austinID?"g35x":undefined,hp:power(v),name:save.driver.name,solo:save.swimBest,paint:paints[tier('paint',v)-1]||finishes[cars[v.id].design?.hue]||factory[v.id]||'#8595a5'}
 }
 function crewHeader(title,controls=''){
  return '<div class="row"><h1>'+title+'</h1><small id="crewMsg" role="status">'+mpEsc(cc.msg)+'</small>'+controls+'</div>'
 }
+let viewingCar=null
+function watchDrivers(){
+ return cc.room?.phase==='run'?cc.room.players.filter(p=>!p.mine&&p.ms==null).sort((a,b)=>a.seat-b.seat):[]
+}
+function watchEnd(){
+ if(!cc.watch)return
+ cancelAnimationFrame(cc.watch.frame)
+ cc.watch=null;mpSocketClose()
+}
+function watchBegin(green){
+ if(!watchDrivers().length)return false
+ cc.watch={green,heat:cc.room.heat,seat:null,frame:0}
+ if(!mp.ws)mpSocket(cc.room)
+ watchSelect(0)
+ return true
+}
+function watchSelect(step){
+ const w=cc.watch,list=watchDrivers()
+ if(!w||!list.length)return
+ let i=list.findIndex(p=>p.seat===w.seat)
+ if(i<0)i=list.findIndex(p=>p.seat>w.seat)
+ i=i<0?0:(i+step+list.length)%list.length
+ const p=list[i]
+ if(w.seat!==p.seat){
+  w.seat=p.seat
+  const id=crewModel(p.spec),v=fresh(Number.isInteger(id)&&cars[id]?id:27)
+  for(const [,key,...items] of decor.slice(1)){
+   const value=p.spec.cabin?.[key]
+   v[key]=Number.isInteger(value)&&value>=0&&value<items.length?value:0
+  }
+  for(const key of ['turbo','transmission','paint','height','nos','ecu']){
+   const part=p.spec.cabin?.[key]
+   if(typeof part==='string'&&byId[part]?.cat===key)v.equipped[key]=part
+  }
+  w.car=v
+  w.scene={spectating:p.seat,inside:true,crew:true,cruise:true,noHesi:true,done:true,auto:p.spec.cabin?.auto!==false,
+   g:w.g,dash:surface(468,195),box:gearbox(v),traffic:[],time:0,clock:1,steer:0,gear:1,boost:0,nos:100,nosHP:0,impact:0,until:0,
+   wrecks:w.scene?.wrecks||new Map(cc.room.players.filter(q=>q.ms!=null).map(q=>[q.seat,{start:-100}]))}
+ }
+ if(w.g&&!cc.crash){
+  $('watchName').textContent=p.spec.name
+  $('watchCar').textContent=cars[w.car.id].name
+  $('watchIndex').textContent=(i+1)+' / '+list.length+' LIVE'
+  $('watchSwitch').hidden=list.length<2
+ }
+}
+function watchPage(){
+ const w=cc.watch
+ screenEl.innerHTML=`<div class="watch">
+ <div class="watchBar"><div><small id="watchIndex"></small><strong id="watchName"></strong></div>
+ <div class="watchModel"><small>SPECTATING</small><span id="watchCar"></span></div>
+ <div><small id="watchMode"></small><strong id="watchStats"></strong></div>
+ <div class="watchNav" id="watchSwitch">${btn('watchPrev','&#8592; Prev')}${btn('watchNext','Next &#8594;')}</div>
+ ${btn('watchLobby','Lobby · Esc')}</div>
+ <canvas width="768" height="432" id="watchRoad"></canvas><span id="watchStatus"></span></div>`
+ w.g=$('watchRoad').getContext('2d');w.g.imageSmoothingEnabled=false;w.scene.g=w.g
+ watchSelect(0)
+ cancelAnimationFrame(w.frame)
+ w.frame=requestAnimationFrame(watchDraw)
+}
+function watchDraw(t){
+ const w=cc.watch
+ if(!w||cc.crash||page!=='crew')return
+ const p=cc.room.players.find(p=>p.seat===w.seat&&p.ms==null)
+ if(!p)return
+ const r=w.scene,n=cc.remote.get(w.seat)||{t:p.ack/25,d:p.d,lane:p.lane,v:p.v}
+ const time=Math.max(0,(t-w.green)/1000),age=Math.max(0,time-n.t)
+ const dt=Math.max(0,Math.min(.1,time-r.time)),blend=1-Math.exp(-dt*19)
+ const prior=r.lane??n.lane
+ r.time=r.clock=Math.min(time,n.t+.55)
+ r.speed=n.v
+ r.lane=prior+(n.lane-prior)*blend
+ const dest=n.d+Math.min(.55,age)*n.v*1.46667
+ const prediction=(r.d??dest)+dt*n.v*1.46667
+ r.d=r.d==null||age>.55||Math.abs(prediction-dest)>60?dest:prediction+(dest-prediction)*blend
+ const live=n.dash&&Math.abs(n.dash.at-r.time)<.65?n.dash:null
+ r.gear=live?.gear??Math.max(1,Math.min(r.box.ratios.length,1+Math.floor(r.speed/48)))
+ r.rpm=live?.rpm??Math.max(900,Math.min(7600,7600*r.speed*r.box.ratios[r.gear-1]/182))
+ r.steer+=((live?.steer??Math.max(-.59,Math.min(.59,(n.lane-prior)*2)))-r.steer)*blend
+ r.nos=live?.nos??r.nos;r.boost=live?.boost||0;r.nosHP=live?.shot||0
+ r.brake=r.time<n.brakeEnd;r.jet=n.fire===1&&r.time<n.fireEnd
+ r.pop=n.fire>1&&r.time<n.fireEnd?.2:0
+ r.overrunTone={flame:n.strength||1,whistle:n.fire===3,hold:.85,tune:n.fire===4?'blast':''}
+ crewScene(r)
+ viewingCar=w.car
+ try{drawDash(r);cockpitPaint(r,w.car)}finally{viewingCar=null}
+ const ranked=cc.room.ranked
+ $('watchMode').textContent=ranked?'CREW  '+crewNum(crewTotal(cc.room))+' PTS':'CONVOY'
+ $('watchStats').textContent=crewTime(r.time*1000)+(ranked?'  /  '+crewNum(p.score)+' pts':'')
+ $('watchStatus').textContent=age>1?'Waiting for driver updates':r.time<r.until?r.notice:''
+ w.frame=requestAnimationFrame(watchDraw)
+}
+function watchTelemetry(p,prev){
+ if(!Number.isFinite(p.rpm))return prev.dash
+ const bound=(v,max,min=0)=>Number.isFinite(v)?Math.max(min,Math.min(v,max)):min
+ return {at:p.t,rpm:bound(p.rpm,9000),gear:Math.round(bound(p.gear,10,1)),steer:bound(p.steer,1,-1),nos:bound(p.nos,100),boost:bound(p.boost,1),shot:bound(p.shot,5000)}
+}
+
 function crewPage(){
  const room=cc.room,m=crewMe()
  let html=''
  if(cc.crash){
-  screenEl.innerHTML='<div class="mack"><strong>You macked</strong><span>'+(['Engine failure','Transmission failure'].includes(m?.reason)?m.reason+' / ':'')+'Returning to your crew</span></div>';return
+  screenEl.innerHTML='<div class="mack"><strong>You macked</strong><span>'+(['Engine failure','Transmission failure'].includes(m?.reason)?m.reason+' / ':'')+(cc.watch?'Switching to spectator view':'Returning to your crew')+'</span></div>';return
  }
+ if(cc.watch){watchPage();return}
  if(cc.view==='prize'){
   html=crewHeader('Unstoppable',btn('cBack','Back'))+'<div class="crewPrize"><small>ONE MILLION · CHOOSE ONE CAR TO KEEP</small><div class="redPair">'+crewCars.map(id=>btn('cPick'+id,'<small>'+cars[id].make+'</small><canvas id="pr'+id+'" width="240" height="90"></canvas><b>'+cars[id].model+'</b><span>'+crewNum(cars[id].hp)+' HP</span>',cc.pick===id?'selected':'')).join('')+'</div>'+btn('cClaim',cc.pick?'Claim '+cars[cc.pick].model:'Select a car','primary',!cc.pick)+'</div>'
  }else if(cc.view==='board'){
@@ -4132,7 +4249,7 @@ function crewPage(){
      const s=p.spec
      return '<div class="crewMember '+(p.mine?'self':'')+'"><span>'+mpEsc(s.name)+(p.host?' ★':'')+' '+(s.solo>=redGoal?redMark():s.solo>=swimGoal?swimmerMark():'')+crewMark(p.best)+'</span><small>'+mpEsc(cars[s.id]?.name||'Driver')+'</small><b>'+(lobby?p.ready?'READY':'Waiting':p.ms!=null?mpEsc(p.reason):'Driving')+'</b><span>'+(lobby?s.hp+' HP':crewTime(p.ms??room.frame*40))+'</span><strong>'+(!lobby&&ranked?crewNum(p.score):'')+'</strong></div>'
     }).join('')}</div>
-    <div class="row bottom">${lobby?btn('cReady',m.ready?'Unready':'Ready up','swimSelected')+(m.host?btn('cStart','Start run','primary',!ready):'<small>Host starts when everyone is ready</small>'):end?(m.host?btn('cReset','Rematch','primary'):'<small>Waiting for host to reopen the lobby</small>'):'<small>Waiting for the remaining drivers</small>'}</div></div>
+    <div class="row bottom">${lobby?btn('cReady',m.ready?'Unready':'Ready up','swimSelected')+(m.host?btn('cStart','Start run','primary',!ready):'<small>Host starts when everyone is ready</small>'):end?(m.host?btn('cReset','Rematch','primary'):'<small>Waiting for host to reopen the lobby</small>'):(watchDrivers().length?btn('watchOpen','Spectate','swimSelected'):'<small>Waiting for results</small>')}</div></div>
     <div class="panel crewSummary"><small class="kicker">${lobby?'Garage':end?'Run complete':'Live run'}</small>
     ${lobby?'<canvas id="crewPreview" width="240" height="90"></canvas><div class="row">'+btn('cPrev','‹')+'<b>'+mpEsc(cars[vehicle().id].model||cars[vehicle().id].name)+'</b>'+btn('cNext','›')+'</div>'+btn('cShift',autoEnabled(true)?'Automatic':'Manual','',gearbox().mode!=='select')+(m.host?btn('cRename','Rename crew','bottom'):''):
     '<h2>'+crewTime(room.frame*40)+'</h2>'+(ranked?'<small>COMBINED SCORE</small><strong>'+crewNum(total)+'</strong>'+crewMark(total):'<h2>Convoy</h2>')+'<p>'+room.players.filter(p=>p.ms==null).length+' drivers remaining</p>'}
@@ -4149,12 +4266,14 @@ function crewMsg(s){
  const el=$('crewMsg');if(el)el.textContent=s
 }
 function crewClose(){
+ watchEnd()
  clearTimeout(cc.timer);clearTimeout(cc.fade);mpSocketClose()
  if(cc.old){highway=cc.old.highway;noHesi=cc.old.noHesi;cc.old=null}
  cc.room=cc.run=cc.queued=null;cc.crash=false;cc.view='home';cc.remote.clear()
  page='crew';render()
 }
 function crewLaunch(room){
+ watchEnd();clearTimeout(cc.fade);cc.crash=false
  if(!cc.old)cc.old={highway,noHesi}
  cc.run={heat:room.heat,tick:0,first:1,path:[],next:0,stopping:'',green:performance.now()+room.green-room.now-cc.offset}
  cc.remote.clear();mpSocket(room)
@@ -4164,9 +4283,11 @@ function crewLaunch(room){
 function crewOut(me){
  const r=race
  if(!cc.run)return
- cc.run=null;mpSocketClose();cancelAnimationFrame(frame);silence()
+ const green=cc.run.green
+ cc.run=null;cancelAnimationFrame(frame);silence()
  if(r){r.done=true;r.gas=r.spray=r.brake=false}
  page='crew';cc.crash=['Macked','Engine failure','Transmission failure'].includes(me.reason)
+ if(!cc.crash||!watchBegin(green))mpSocketClose()
  if(cc.crash){
   burst(1200,.42,.68,75);hit(74,.35,.5,'Effects')
   cc.fade=setTimeout(()=>{cc.crash=false;if(page==='crew')render()},2350)
@@ -4190,6 +4311,14 @@ function crewApply(data){
   }
   race.points=me.score;race.combo=me.combo
  }else if(cc.run)crewOut(me)
+ else if(cc.watch){
+  if(cc.watch.heat!==data.heat||!watchDrivers().length){
+   watchEnd();if(!cc.crash)render()
+  }else{
+   for(const p of data.players)crewReceive({...p,t:p.ack/25})
+   watchSelect(0)
+  }
+ }
  else if(!cc.crash&&cc.view!=='prize'&&(!prev||data.phase!==prev.phase||data.title!==prev.title||JSON.stringify(data.players)!==JSON.stringify(prev.players))){
   page='crew';render()
  }
@@ -4230,7 +4359,7 @@ async function crewRequest(op,extra={}){
  }finally{
   cc.busy=false
   if(cc.queued){const next=cc.queued;cc.queued=null;crewRequest(...next)}
-  else if(cc.room)cc.timer=setTimeout(()=>crewRequest('sync'),cc.run?220:900)
+  else if(cc.room)cc.timer=setTimeout(()=>crewRequest('sync'),cc.run||cc.watch?220:900)
  }
 }
 function crewAction(k){
@@ -4239,6 +4368,16 @@ function crewAction(k){
  }
  if(!cc.room&&page!=='crew')return false
  if(cc.crash)return true
+ if(cc.watch){
+  if(k==='full')return false
+  if(k==='watchPrev'||k==='watchNext')watchSelect(k==='watchPrev'?-1:1)
+  if(k==='watchLobby'||k==='cLeave'){watchEnd();render()}
+  return true
+ }
+ if(k==='watchOpen'&&crewMe()?.ms!=null){
+  if(watchBegin(performance.now()+cc.room.green-cc.room.now-cc.offset))render()
+  return true
+ }
  if(cc.run){
   if(k==='endCruise'||k==='garage'||k==='cruise'){crewStop('retire');return true}
   if(['gas','brake','up','down','clutch','nos','laneUp','laneDown','full'].includes(k))return false
@@ -4284,7 +4423,7 @@ function crewMotion(r){
    strength=Math.round(100*tone.flame*Math.min(1,r.pop*(tone.hold?5:25)))/100
   }
  }
- return {...mpMotion(r),fire,strength,brake:!!r.brake,dir:Math.sign(r.target-r.lane)}
+ return {...mpMotion(r),rpm:Math.round(r.rpm),gear:r.gear,steer:Math.round(r.steer*100)/100,nos:Math.round(r.nos),shot:r.nosHP,boost:Math.round(r.boost*100)/100,fire,strength,brake:!!r.brake,dir:Math.sign(r.target-r.lane)}
 }
 function crewLights(g,n,x,y,w,h,t){
  if(w<5||!(n.fire||n.brake||n.signal))return
@@ -4333,9 +4472,9 @@ function crewLights(g,n,x,y,w,h,t){
 }
 
 function crewReceive(p){
- if(!cc.run||!p||!Number.isFinite(p.t)||!Number.isFinite(p.d)||!Number.isFinite(p.v)||!Number.isFinite(p.lane)||p.mine)return
+ if((!cc.run&&!cc.watch)||!p||!Number.isInteger(p.seat)||p.seat<0||p.seat>3||!Number.isFinite(p.t)||!Number.isFinite(p.d)||!Number.isFinite(p.v)||!Number.isFinite(p.lane)||p.mine)return
  const current=cc.remote.get(p.seat)
- if(current&&current.t>p.t||p.t>cc.run.tick/125+2||p.lane<0||p.lane>3||p.v<0||p.v>650)return
+ if(current&&current.t>p.t||p.t>(cc.run?cc.run.tick/125:(performance.now()-cc.watch.green)/1000)+2||p.lane<0||p.lane>3||p.v<0||p.v>650)return
  const prev=current||{t:0,v:45,lane:p.seat}
  const dt=p.t-prev.t
  const direction=Math.abs(p.dir)===1?Math.sign(p.dir):Math.abs(p.lane-prev.lane)>.03?Math.sign(p.lane-prev.lane):0
@@ -4343,7 +4482,7 @@ function crewReceive(p){
  const brake=typeof p.brake==='boolean'?p.brake:dt>0&&dt<1&&prev.v-p.v>dt*24
  const fire=[1,2,3,4].includes(p.fire)?p.fire:0
  const strength=Number.isFinite(p.strength)?Math.min(3.6,Math.max(.1,p.strength)):1
- cc.remote.set(p.seat,{d:p.d,v:p.v,lane:p.lane,t:p.t,
+ cc.remote.set(p.seat,{dash:watchTelemetry(p,prev),d:p.d,v:p.v,lane:p.lane,t:p.t,
   dir:direction||prev.dir,turn:turn?p.t:prev.turn,
   brakeEnd:brake?p.t+.2:prev.brakeEnd,
   fire:fire||prev.fire,strength:fire?strength:prev.strength,fireEnd:fire?p.t+.15:prev.fireEnd})
@@ -4460,7 +4599,7 @@ function crewScene(r){
  const drivers=[{lane:r.lane,d:r.d,prior:r.d-r.speed*1.46667*lag}]
  r.traffic=[]
  for(const p of room.players){
-  if(p.mine||p.ms!=null)continue
+  if(p.mine||p.ms!=null||p.seat===r.spectating)continue
   const quick=cc.remote.get(p.seat),n=quick||{d:p.d,lane:p.lane,v:p.v,t:p.ack/25}
   const id=crewModel(p.spec)
   const ahead=n.d+Math.max(0,Math.min(.55,r.time-n.t))*n.v*1.46667
@@ -5122,7 +5261,7 @@ function mpSocket(room){
     const m=JSON.parse(e.data)
     if(m.topic!==topic)return
     if(m.event==='phx_reply'&&m.ref==='1')mp.live=m.payload.status==='ok'
-    if(m.event==='broadcast'&&m.payload.event==='car')cc.run?crewReceive(m.payload.payload):mpReceive(m.payload.payload,true)
+    if(m.event==='broadcast'&&m.payload.event==='car')(cc.run||cc.watch)?crewReceive(m.payload.payload):mpReceive(m.payload.payload,true)
     if(m.event==='phx_error'||m.event==='phx_close')mp.live=false
    }catch{}
   }
@@ -7417,7 +7556,7 @@ const manual=[
  ['Garage',[
   ['1 / 2','Garage / Dealership','Use the arrows to switch cars. In Garage, press G for skins and cockpit gear. In Dealership, press B to browse.'],
   ['3 / 4','Parts / Workshop','Buy and equip upgrades, then tune your gearing. Lower the final drive number if you hit the limiter too early.'],
-  ['5 / 6','Race / Multiplayer','Race opens events and Cruise. Multiplayer lets you create or join private rooms with a six-character code.'],
+  ['5 / 6','Race / Multiplayer','Join with a six-character code. After a crew crash, use left/right arrows to spectate teammates or Esc for the lobby.'],
   ['F / Esc','Fullscreen / back','F toggles fullscreen. Esc closes this guide or exits to the garage from most menus. Settings lets you export your save.']
  ]],
  ['Reliability',[
@@ -7913,7 +8052,7 @@ let save,blocked=false,toastTimer
 try{save=migrate(JSON.parse(localStorage.getItem('redline-save')));save.low??=localStorage.getItem('redline-quality')==='low'}
 catch{blocked=true;save=migrate({});setTimeout(()=>notify('Save unavailable • use Settings to export this session'),300)}
 let trial=null
-const vehicle=()=>trial?.car||save.cars[save.active],tier=(k,v=vehicle())=>byId[v.equipped[k]]?.tier||0
+const vehicle=()=>viewingCar||trial?.car||save.cars[save.active],tier=(k,v=vehicle())=>byId[v.equipped[k]]?.tier||0
 function power(v=vehicle()){return isEV(v)?(v.equipped.ecu==='ecu5n'?700:641):(byId[v.equipped.engine]?.crateHP??cars[v.id].hp)+Object.values(v.equipped).reduce((n,k)=>n+byId[k].hp,0)}
 function persist(){
  save.equipped=vehicle().equipped
@@ -8289,6 +8428,11 @@ document.addEventListener('keydown',e=>{
  if(!$('overlay').hidden){overlayKey(e);return}
  if(e.target.id==='secretEntry'&&e.code==='Escape'){action('settings');return}
  if(e.target.matches('input,select')&&e.code!=='Escape')return
+ if(cc.watch&&!cc.crash&&['ArrowLeft','ArrowRight','Escape'].includes(e.code)){
+  e.preventDefault()
+  if(!e.repeat)action(e.code==='Escape'?'watchLobby':e.code==='ArrowLeft'?'watchPrev':'watchNext')
+  return
+ }
  if(e.code==='Escape'){
   if(cc.room||page==='crew'){action(cc.run?'endCruise':cc.view!=='home'?'cBack':cc.room?'cLeave':'cBack');return}
   if(mp.room){action(mp.pickOffset!=null?'mpBack':'mpLeave');return}
