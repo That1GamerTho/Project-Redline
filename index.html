@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 4.0.7</title>
+<title>Project Redline • 4.0.10</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -453,7 +453,18 @@ nav button:last-child{flex:1.13}
 
 .worldGrid{display:grid;grid-template-columns:1fr 284px;gap:18px;height:438px}
 .worldTable{background:#0c1423;border:2px solid #32435d;border-radius:8px;overflow:hidden}
-.worldLine{display:grid;grid-template-columns:66px 58px 174px 1fr 83px 100px 108px;align-items:center;height:62px;padding:0 14px;border-bottom:1px solid #25344b;font:700 16px Arial;background:linear-gradient(95deg,color-mix(in srgb,var(--medal,#34435e) 12%,transparent),transparent 55%)}
+.worldLine{display:grid;grid-template-columns:66px 58px 184px minmax(0,1fr) 83px 100px 108px;align-items:center;height:62px;padding:0 14px;border-bottom:1px solid #25344b;font:700 16px Arial;background:linear-gradient(95deg,color-mix(in srgb,var(--medal,#34435e) 12%,transparent),transparent 55%)}
+.worldLine .worldDriver,.mpCard .mpDriver{display:flex;align-items:center;gap:5px;min-width:0}
+.worldDriver em,.mpDriver em{min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.swimmerMark{display:inline-flex;flex:none;color:#64f4e3;vertical-align:middle;align-items:center}
+.swimmerMark svg{width:23px;height:25px}
+.worldSide .swimmerMark{margin-left:6px}
+#raceScene.mpTrack~#staging{top:92px;padding:4px 18px;width:660px;left:310px}
+#raceScene.mpTrack~#staging>div{font-size:14px}
+#raceScene.mpTrack~#staging #phase,#raceScene.mpTrack~#staging #stageTime{font-size:18px}
+#raceScene.mpTrack~#staging #heatBar{height:5px;margin:6px 0}
+#raceScene.mpTrack~#staging #heatBar i{height:13px;top:-4px}
+#raceScene.mpTrack~#signal{top:103px;font-size:30px}
 .worldLine strong{color:var(--medal,#9fb4ce);font:italic 1000 22px Arial}
 .worldLine canvas{width:46px;height:46px;border-radius:5px;background:#172337}
 .worldLine span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-right:8px}
@@ -526,10 +537,34 @@ nav button:last-child{flex:1.13}
 .mpPicker .model span{font-size:15px}
 .mpPicker .row:last-child{margin:0}
 
+#redFilm{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse at 50% 48%,#68102688,transparent 65%),repeating-linear-gradient(115deg,#ffffff03 0 2px,transparent 2px 17px),#090912;color:white;box-shadow:inset 0 5px #f62946,inset 0 -5px #f62946}
+#redFilm strong{display:block;font:italic 1000 65px/1.2 Arial;text-transform:uppercase;letter-spacing:-3px}
+#redFilm small,#redFilm p{display:block;color:#ff7288;font:bold 18px monospace;letter-spacing:3px;margin:14px 0}
+#redFilm p{color:#fbdfe6;letter-spacing:2px}
+#redFilm>button{margin-top:28px;min-width:250px}
+.redHero{height:275px;display:grid;place-items:center;filter:drop-shadow(0 12px 25px #ff123b44)}
+.redHero svg{width:185px;height:210px}
+.redHero canvas{height:248px;width:auto}
+#redFilm canvas{image-rendering:pixelated}
+.redPair{display:flex;gap:24px;margin-top:18px}
+.redPair button{display:block;width:498px;padding:12px 20px 26px;background:linear-gradient(155deg,#30202b,#100e19);border:2px solid #66404d}
+.redPair button.selected{border-color:#ff3454;box-shadow:0 0 32px #ff123b40,inset 0 -5px #ff3454}
+.redPair canvas{display:block;width:450px;background:radial-gradient(ellipse at 50% 88%,#ff365930,transparent 56%)}
+.redPair b{display:block;font:italic 900 32px Arial;margin:10px 0}
+.redPair span{font:16px monospace;color:#ddc7ce}
+.redShot,.redPair{animation:redEntry .55s ease-out both}
+.redShot .redHero{animation:redDrift 2.65s ease-out both}
+@keyframes redEntry{from{opacity:0;transform:translateY(30px)}}
+@keyframes redDrift{from{transform:scale(.76) translateX(-55px)}to{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.redShot,.redPair,.redShot .redHero{animation:none}}
+.swimInfo .redGoal{display:flex;align-items:center;gap:10px;color:#ff8091;font-size:16px}
+.swimInfo{gap:9px}
+
 </style>
 </head>
 <body>
 <main>
+<div id="redFilm" role="dialog" aria-modal="true" aria-label="Redline Certified" hidden></div>
 <div id="intro">
  <div id="splash" role="status">
   <small>PROJECT</small><strong>REDLINE</strong>
@@ -538,10 +573,10 @@ nav button:last-child{flex:1.13}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 4.0.7 • Multiplayer</small>
-  <h2>Change cars between races</h2>
-  <p>Choose Change car in the lobby or on the results screen. Pick a car from your garage, then ready up for the next race.</p>
-  <p>Keep rolling for 3.6 seconds after you finish. Your time and speed lock in at the stripe.</p>
+  <small class="kicker">Version 4.0.10 · Cruise &amp; NoHesi</small>
+  <h2>Rolling starts</h2>
+  <p>Start at 45 MPH in both highway modes. Blow an engine in first person and see flames, sparks and smoke over the hood.</p>
+  <p>NoHesi cuts earn 5 extra points at 90 MPH, 10 at 120, 15 at 150 and 20 at 180 or above. Keep your combo for up to 220 points per cut.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -1682,6 +1717,7 @@ function modelBody(v,m){
   }
  }
 
+ if(redIDs.includes(v.id))redTrim(g,v,color)
  return g.canvas
 }
 
@@ -2200,6 +2236,13 @@ function carSprite(v){
 }
 
 function drawLivery({box:b,poly:p},lv){
+ if(lv===18){
+  p('#140e1b',56,63,86,41,146,38,117,60)
+  p('#a10829',56,63,91,44,145,39,111,56)
+  p('#ff163e',62,62,96,46,152,38,117,52)
+  for(let x of [87,99])p(snow,x,57,x+11,43,x+19,43,x+8,57)
+  for(let j=0;j<5;j++)b(120+4*j,56-j*2,3,3,'#ff3753')
+ }
  if(lv===9){b(6,47,196,7,'#f8f1d9');b(6,49,196,3,'#942232')}
  if(lv===10){for(let j=0;j<5;j++){let x=45+j*20;p(j%2?ink:'#283655',x,60,x+24,39+j%3*4,x+42,60);p(snow,x+16,46+j%3*4,x+24,39+j%3*4,x+29,45+j%3*4)}}
  if(lv===11)for(let j=0;j<4;j++)p(['#ffe793','#ffad37','#f04832','#932447'][j],10,41+j*4,65,41+j*4,110,55+j*2,169,54+j*2,105,57+j*2,60,44+j*4,10,44+j*4)
@@ -2346,7 +2389,7 @@ function courseArt(route){
 // Crank-order synthesis. One cycle spans two crank revolutions.
 // Combustion, exhaust, mechanical whine and surface noise have independent gains.
 const firing={
- I3:[0,1/3,2/3],I5:[0,.2,.4,.6,.8],H4:[0,.21,.5,.71],H6:[0,.157,.333,.49,.667,.824],V12:Array.from({length:12},(_,i)=>i/12),V10:Array.from({length:10},(_,i)=>i/10),
+ I3:[0,1/3,2/3],I5:[0,.2,.4,.6,.8],H4:[0,.21,.5,.71],H6:[0,.157,.333,.49,.667,.824],W16:Array.from({length:16},(_,i)=>i/16),V12:Array.from({length:12},(_,i)=>i/12),V10:Array.from({length:10},(_,i)=>i/10),
  I4:[0,.25,.5,.75],I6:[0,1/6,2/6,.5,4/6,5/6],
  V6:[0,.15,.333,.484,.666,.817],V8:[0,.125,.25,.375,.5,.625,.75,.875],
  Rotary:[0,.25,.5,.75],Flat8:[0,.125,.25,.375,.5,.625,.75,.875]
@@ -2593,6 +2636,7 @@ family('rot','13B','rx7',1.19,0,1.15,[76,77])
 family('renesis','Renesis','rx8',1.44,0,1.32,[78])
 family('kei','Kei','i3',1.26,.4,1.25,[86,101,102])
 for(const [type,name,clip] of [['I4','Sport',null],['I6','Classic','datsun'],['V6','Sport',null],['V8','Vintage','small'],['Flat8','Flat','flat'],['V10','5.2','hur'],['V12','6.5','avent'],['I3','Micro','i3'],['H4','Boxer',null],['Rotary','12A','rx7'],['H6','Boxer','porsche'],['I5','Turbo','five']])family(type.toLowerCase(),name,clip,1,type==='V8'?1:.5,1)
+family('w16','8.0',null,.94,.22,1.4,[-6]);family('jesko','5.0','flat',1.19,.4,1.21,[-7])
 function soundProfile(v=vehicle()){
  if(isEV(v))return {key:'ev',name:'Dual motor',lope:0,body:1,brightness:1}
  const p=byId[v.equipped.engine],type=engine(v)
@@ -2692,7 +2736,7 @@ let audio,buses={},voices={},lastLoad=0,lastType='',noise
 // Local packs override the shared set. See audio/README.md.
 const bankRPM=[900,1800,3000,4400,6000,7600]
 const sharedFiles=bankRPM.map((_,i)=>i?'loop_'+i+'_0.wav':'loop_0.wav')
-const profiles={I3:[1.06,1.15],I4:[1.08,1.18],I5:[1.03,1.04],I6:[1,1.09],V6:[.97,1.12],V8:[.82,.76],Flat8:[1.09,1.22],V10:[1.14,1.24],V12:[1.12,1.06],H4:[.88,.85],H6:[.94,.95],Rotary:[1.23,1.32]}
+const profiles={I3:[1.06,1.15],I4:[1.08,1.18],I5:[1.03,1.04],I6:[1,1.09],V6:[.97,1.12],V8:[.82,.76],Flat8:[1.09,1.22],V10:[1.14,1.24],W16:[.93,1.12],V12:[1.12,1.06],H4:[.88,.85],H6:[.94,.95],Rotary:[1.23,1.32]}
 let bankKey='',bankToken=0,loops=[],bankState='Ready to rev',sharedBank,cabin,engineMix,packMap
 function bankStatus(msg){
  bankState=msg
@@ -2893,7 +2937,7 @@ function hit(freq=690,len=.06,level=.12,key='Menu',delay=0){
 function purchaseSound(){[640,860,1280].forEach((f,i)=>hit(f,.17,.15,'Menu',i*.07))}
 function makeWave(type,bank=false,profile){
  const re=new Float32Array(65),im=new Float32Array(65)
- const weight={I3:[1,.92,.96],I5:[1,.92,.87,.9,.83],H4:[1,.82,1,.87],H6:[1,.91,.94],V12:[1,.72,.95,.79],V10:[1,.84],I4:[1,.86,.98,.89],I6:[1,.95,.96],V6:[1,.68],V8:[1,.44,1,.51,.47,1,.48,1],Flat8:[1,.92],Rotary:[1,.99]}[type]
+ const weight={I3:[1,.92,.96],I5:[1,.92,.87,.9,.83],H4:[1,.82,1,.87],H6:[1,.91,.94],W16:[1,.68,.89,.73,.92,.75,.85,.71],V12:[1,.72,.95,.79],V10:[1,.84],I4:[1,.86,.98,.89],I6:[1,.95,.96],V6:[1,.68],V8:[1,.44,1,.51,.47,1,.48,1],Flat8:[1,.92],Rotary:[1,.99]}[type]
  for(let i=1;i<65;i++){
   const amp=Math.exp(-i/(bank?11*profile.brightness:type==='Rotary'?31:21))*(type==='Rotary'&&!bank?i/8:1)/Math.sqrt(i)
   firing[type].forEach((phase,j)=>{
@@ -3457,6 +3501,49 @@ function steeringWheel(style=0){
  }
  steeringArt[style]={key:cacheKey,image:g.canvas};return g.canvas
 }
+// Draw behind the pillars, mirror and wheel in windshield coordinates.
+function hoodFire(r){
+ const g=r.g,t=r.elapsed,{glow,box}=pens(g)
+ const blast=Math.max(0,1-t/.64),rise=Math.min(1,t*10),wind=Math.min(1,r.speed/140)
+ const center=384+Math.sin(t*14)*6
+ g.save()
+ // The smoke billows up from the hood seam and spreads across the glass.
+ for(let j=0;j<(save.low?12:26);j++){
+  const age=(t-j*.068)%1.72
+  if(age<0)continue
+  const u=age/1.72,side=j%2?1:-1
+  const x=center+side*(18+28*Math.cos(j*7)+u*(62+wind*108))+Math.sin(j*23+age*4)*17
+  const y=225-230*u-30*Math.sin(u*3),radius=14+u*89
+  g.globalAlpha=Math.min(1,age*7)*(1-u)*.87
+  g.fillStyle=['#22212a','#514849','#393543','#171823'][j%4]
+  g.beginPath();g.arc(x,y,radius,0,Math.PI*2);g.fill()
+ }
+ g.globalAlpha=1
+ glow(center,212,135+blast*149,'#ff4813cb')
+ // Staggered flame fronts with a bright core and short outward spark trails.
+ for(let layer=0;layer<3;layer++){
+  for(let j=-5;j<=5;j++){
+   const s=Math.sin(j*15+t*22),x=center+j*(12+blast*6),y=235-Math.abs(j)
+   const width=(18+blast*14)*(1-layer*.24)
+   const h=(41+blast*(55+rise*92))*(1-.077*Math.abs(j))*(1+.27*s+.1*Math.cos(32*t+j))*(1-layer*.28)
+   const drift=(j*.067+Math.sin(t*8+j)*.16)*h
+   roadPolygon(g,['#e7370c','#ff971c','#fff3ae'][layer],x-width,y,x-width*.82,y-h*.43,x+drift*.7-width*.42,y-h*.61,x+drift,y-h,x+width*.49+drift*.57,y-h*.56,x+width,y)
+  }
+ }
+ for(let i=0;i<(save.low?14:42);i++){
+  const age=t-i*.006
+  if(age<0||age>1.05)continue
+  const vx=Math.sin(44*i)*358,vy=180+Math.abs(Math.cos(17*i))*380
+  const x=center+vx*age,y=227-vy*age+335*age*age
+  if(y>235)continue
+  g.globalAlpha=1-age/1.05
+  for(let k=0;k<5;k++)box(x-k*vx*.005,y+k*(vy-670*age)*.005,3,3,k<2?'#fffaaf':'#ff6c16')
+ }
+ g.globalAlpha=.2+blast*.47
+ box(249,235,272,4,'#ff9624')
+ g.restore()
+}
+
 function cockpitPaint(r,v=vehicle()){
  const g=r.g,{box:b,grad,glow}=pens(g),paint=driverPaint()
  throughGlass(r,0,0,768,275,false)
@@ -3465,6 +3552,7 @@ function cockpitPaint(r,v=vehicle()){
  panel(shade(paint,.62),65,263,175,238,280,230,510,230,635,242,740,264)
  panel(paint,175,240,282,229,509,229,612,240,509,235,264,235)
  b(268,231,241,2,shade(paint,1.5))
+ if(r.failure==='engine')hoodFire(r)
  for(const side of [-1,1]){
   g.save()
   if(side===1){g.translate(768,0);g.scale(-1,1)}
@@ -3592,6 +3680,108 @@ function road(g,id,dist){
 }
 let noHesi=false
 const swimGoal=40000, comboWindow=12, swimID=-3, swimTop=12
+const redGoal=150000,redTop=13,redIDs=[-6,-7]
+finishes.RC='#31323e';finishes.RP='#e4ebf2'
+for(const [id,make,model,hp,weight,motorType,hue,ax,u,a,f,y] of [
+ [-6,'Bugatti','Bolide',1578,3197,'W16','RC',[42,166],81,108,151,17],
+ [-7,'Koenigsegg','Jesko Absolut',1600,3064,'Flat8','RP',[48,166],76,106,146,16]
+]){
+ cars[id]={make,model,name:make+' '+model,hp,weight,motorType,region:'EU',gen:'Redline Certified',price:0,
+ design:{ax,radius:16,cBase:id===-6?42:23,cTop:u,aTop:a,aBase:f,roof:y,belt:37,type:'F',nose:'s',tail:'l',hue,rim:id===-6?9:14,inset:4,flags:['carbon'],lamp:45,tailY:39,seatX:96}}
+}
+byId.redshift={id:'redshift',cat:'livery',style:true,reward:true,name:'Redshift',label:'Redline Certified',tier:18,hp:0,price:0}
+function redCar(id){const v=fresh(id);v.equipped.livery='redshift';return v}
+function redTrim(g,v,color){
+ const {box:b,poly:p,line:l}=pens(g),hot='#ff183f',hi=shade(color,1.6)
+ if(v.id===-6){
+  if(!v.equipped.spoiler){
+   p(ink,15,36,20,13,25,13,23,35,40,33,41,16,44,16,45,36)
+   p(ink,3,9,47,10,44,15,4,15);b(3,8,12,11,ink);b(3,9,43,2,hot)
+   p('#191a28',34,31,77,13,101,14,110,18,79,19,67,34);l(40,29,78,13,hot)
+  }
+  p(ink,51,37,79,30,64,57,57,53);l(64,57,80,30,hot)
+  p(ink,5,35,22,36,20,54,4,53);l(6,37,20,49,hot);l(6,49,20,37,hot)
+  p(ink,177,38,203,46,203,61,184,64,185,52)
+  l(181,41,201,53,snow);l(184,53,199,44,snow);l(187,62,205,59,hot)
+  for(let i=0;i<4;i++)l(150+i*5,37,154+i*5,33,ink)
+ }else{
+  if(!v.equipped.spoiler){
+   p(color,9,36,28,20,53,32,67,34);p(ink,17,34,29,23,45,32)
+   l(12,34,28,20,hi);l(28,20,54,32,hi)
+  }
+  p(ink,59,40,92,32,73,43,62,59);l(62,60,75,43,hot)
+  p(ink,5,36,26,36,28,42,6,44);b(6,38,19,2,hot)
+  p(ink,176,37,201,43,203,50,185,46);l(181,40,199,45,snow);l(187,43,200,46,snow)
+  p(ink,185,54,203,51,204,62,183,64,193,59);l(186,62,204,60,hot)
+ }
+ b(66,63,81,3,ink);b(68,64,78,1,hot)
+}
+function redUnlock(s){
+ const key=gearKey(0,redTop)
+ if(!s.driver.owned.includes(key))s.driver.owned.push(key)
+ if(!s.owned.includes('redshift'))s.owned.push('redshift')
+ s.partCounts.redshift=1
+}
+function earnRed(r){
+ if(r.points<redGoal||save.redCertified)return
+ if(!save.certified)certify(r)
+ save.redCertified=true;save.swimBest=Math.max(save.swimBest,r.points)
+ redUnlock(save);r.redNew=true;r.celebrate=r.time+5;persist();purchaseSound()
+}
+function redPending(){return save.redCertified&&!save.redChoice}
+function redMark(){
+ return '<i class="swimmerMark" role="img" aria-label="Redline Certified" title="Redline Certified"><svg viewBox="0 0 64 72"><path fill="#350815" stroke="#ff3454" stroke-width="4" d="M32 3 60 13 56 48 32 68 8 48 4 13Z"/><path fill="#f51b42" d="M11 17 32 9 53 17 50 44 32 59 14 44Z"/><path fill="white" d="M13 41 27 21H36L22 41ZM25 41 39 21H49L35 41Z"/><path fill="#380510" d="M22 45H44L32 54Z"/></svg></i>'
+}
+function chooseRed(id){
+ if(!redPending()||!redIDs.includes(id))return false
+ save.redChoice=id;save.active=save.cars.push(redCar(id))-1
+ persist();purchaseSound();return true
+}
+let redScene=false,redTimer,redStep=0,redPick=0,redNext=''
+function showRed(next=''){
+ if(!redPending()||redScene)return
+ redNext=next;redScene=true;redPick=0
+ for(const el of main.children)el.inert=el.id!=='redFilm'
+ $('redFilm').hidden=false;redFrame(0)
+}
+function redFrame(step){
+ clearTimeout(redTimer);redStep=step
+ const film=$('redFilm'),pic=id=>'<canvas id="'+id+'" width="240" height="90"></canvas>'
+ const slides=[
+  [redMark(),'Redline Certified','150,000 PTS  /  NOHESI'],
+  [pic('redWrap'),'Redshift','CUSTOM LIVERY  /  ADDED TO INVENTORY'],
+  ['<canvas id="redTee" width="40" height="36"></canvas>','Apex tee','CUSTOM SHIRT  /  ADDED TO WARDROBE']
+ ]
+ if(step<3){
+  const [art,title,note]=slides[step]
+  film.innerHTML='<div class="redShot"><small>NOHESI &nbsp; // &nbsp; 0'+(step+1)+' &nbsp; / &nbsp; 04</small><div class="redHero">'+art+'</div><strong>'+title+'</strong><p>'+note+'</p></div>'+btn('redNext','Continue ›')
+  if(step===1)drawPreview('redWrap',redCar(-6))
+  if(step===2){
+   const d=driverData(null);d.look[0]=redTop
+   $('redTee').getContext('2d').drawImage(driverPortrait(d),12,36,40,36,0,0,40,36)
+  }
+  hit([330,494,660][step],.32,.16,'Effects')
+  redTimer=setTimeout(()=>redFrame(step+1),2600)
+ }else{
+  film.innerHTML='<small>REDLINE CERTIFIED &nbsp; // &nbsp; 04 / 04</small><strong>Choose your car</strong><p>Pick one to keep. Your choice is permanent.</p><div class="redPair">'+redIDs.map(id=>{
+   const c=cars[id]
+   return btn('redPick'+id,'<small>'+c.make+'</small>'+pic('rc'+id)+'<b>'+c.model+'</b><span>'+c.hp.toLocaleString()+' HP &nbsp; / &nbsp; '+c.weight.toLocaleString()+' LB</span>',redPick===id?'selected':'')
+  }).join('')+'</div>'+btn('redClaim',redPick?'Claim '+cars[redPick].model:'Select a car','primary',!redPick)
+  for(const id of redIDs)drawPreview('rc'+id,redCar(id))
+ }
+ film.querySelector(redPick?'[data-do="redClaim"]':'button')?.focus({preventScroll:true})
+}
+function redAction(k){
+ if(k==='redNext'&&redStep<3)redFrame(redStep+1)
+ if(redStep!==3)return
+ if(['redPick-6','redPick-7'].includes(k)){redPick=+k.slice(7);redFrame(3)}
+ if(k==='redClaim'&&chooseRed(redPick)){
+  redScene=false;$('redFilm').hidden=true;setIntro(false)
+  if(redNext)action(redNext);else render()
+  notify(cars[redPick].name+' added to your garage')
+ }
+}
+
 const swimIndex={id:swimID,brand:'Lamborghini',region:'EU',keywords:'lamborghinihuracanstoriptidev10nohesicertifiedswimmer'}
 cars[swimID]={...cars[221],name:'Lamborghini Huracán • Riptide',model:'Huracán Riptide',gen:'STO • NoHesi',price:0,hp:820,design:{...cars[221].design,hue:'B',rim:9}}
 function swimmerCar(){return fresh(swimID)}
@@ -3649,30 +3839,35 @@ function cutStep(r,dt){
   if(n.scored)continue
   n.scored=true;r.cuts++;r.combo++;if(r.combo===1)r.chains.push(0);r.chains[r.chains.length-1]++;r.lastCut=r.time
   r.longest=Math.max(r.longest,r.combo)
-  const amount=100+10*Math.min(10,r.combo-1)
+  const band=speedBand(r.speed),amount=100+10*Math.min(10,r.combo-1)+5*band
+  r.speedBands[band]++;r.speedBonus+=5*band
   r.points+=amount;r.lastGain=amount
  }
 }
+function speedBand(mph){return Math.max(0,Math.min(4,Math.floor((Math.round(mph)-60)/30)))}
 function noHesiStep(r,dt){
- const before=r.points
+ const before=r.points,oldBonus=r.speedBonus
  for(const n of r.traffic)n.speed=60+3*Math.cos(r.time*.32+n.lane*2)
  cutStep(r,dt)
  if(r.crashed){
   r.gas=false;highwayPaint(r);burst(1200,.42,.68,75);hit(74,.35,.5,'Effects');endCruise();return
  }
  if(r.points>before){
-  highwayNotice(r,'CUT  +'+(r.points-before)+'  /  '+r.combo+'× COMBO',1)
+  highwayNotice(r,'CUT  +'+(r.points-before)+'  /  '+r.combo+'× COMBO'+(r.speedBonus>oldBonus?'  /  SPEED +'+(r.speedBonus-oldBonus):''),1)
   hit(520+Math.min(12,r.combo)*46,.09,.12,'Effects')
   if(r.points>=swimGoal&&!save.certified)certify(r)
+  earnRed(r)
  }
 }
 function scoreHUD(r){
  $('heat').textContent=r.combo+'× COMBO'
  $('timer').textContent=r.points.toLocaleString()+' PTS'
  $('passCount').textContent=r.cuts+' CUT'+(r.cuts===1?'':'S')
- $('swimFill').style.width=Math.min(100,100*r.points/swimGoal)+'%'
+ if(speedBand(r.speed))$('passCount').textContent+='  /  SPEED +'+5*speedBand(r.speed)
+ $('swimFill').style.width=Math.min(100,100*r.points/(save.certified?redGoal:swimGoal))+'%'
+ $('swimFill').style.background=save.certified?'#ff284b':''
  $('chainFill').style.width=(r.combo?Math.max(0,100*(1-(r.time-r.lastCut)/comboWindow)):0)+'%'
- const tip=r.time<r.celebrate?'★  CERTIFIED SWIMMER  •  CAR + TEE UNLOCKED':r.time<r.until?r.notice:r.flash>0?r.message:r.time<3?'A / D   •   CUT THROUGH TRAFFIC':''
+ const tip=r.redNew&&r.time<r.celebrate?'REDLINE CERTIFIED  /  REWARDS UNLOCKED':r.time<r.celebrate?'★  CERTIFIED SWIMMER  •  CAR + TEE UNLOCKED':r.time<r.until?r.notice:r.flash>0?r.message:r.time<3?'A / D   •   CUT THROUGH TRAFFIC':''
  showWarning(r,tip)
 }
 // REDLINE ONLINE — paste your public Supabase connection details here.
@@ -3700,6 +3895,7 @@ async function worldPost(path,body,token){
    const code=String(data?.code||data?.error_code||'')
    const tag='HTTP '+res.status+(/^[a-z0-9_]{3,40}$/i.test(code)?' / '+code:'')
    const auth=path.startsWith('/auth')
+   if(path.endsWith('/redline_speed_finish')&&(code==='PGRST202'||res.status===404))throw Error('SPEED_RPC_MISSING')
    if(path.endsWith('/redline_swap')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run Multiplayer-Car-Switch.sql in Supabase SQL Editor.')
    if(path.endsWith('/redline_mp')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run multiplayer.sql in Supabase SQL Editor. ('+tag+')')
    const hint=res.status===429?'Too many attempts. Try again later.':
@@ -3742,11 +3938,16 @@ const mpTiers=[[0,'Bronze','#e8a576'],[900,'Silver','#c3d9f3'],[1100,'Gold','#ff
 const mpRank=n=>mpTiers.filter(x=>n>=x[0]).pop()||mpTiers[0]
 const mpEsc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const mp={room:null,timer:0,busy:false,stats:worldRead(':ranks'),msg:'',sprites:new Map(),gen:0,ping:0,ws:null,live:false,old:null,errors:0}
+function swimmerMark(){
+ return '<i class="swimmerMark" role="img" aria-label="Certified Swimmer" title="Certified Swimmer">'+swimBadge()+'</i>'
+}
+function mpCertified(p){return p.mine?save.certified===true:p.spec?.certified===true}
+function mpRed(p){return p.mine?!!save.redCertified:p.spec?.redCertified===true}
 function mpSpec(v=vehicle()){
- return {name:save.driver.name,id:v.id===q50ID?27:isEV(v)?103:v.id===horseID?167:v.id,variant:v.id===q50ID?'q50coupe':isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,hp:power(v),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false,v)}
+ return {name:save.driver.name,certified:save.certified===true,redCertified:!!save.redCertified,id:v.id===-6?41:v.id===-7?52:v.id===q50ID?27:isEV(v)?103:v.id===horseID?167:v.id,variant:v.id===-6?'bolide':v.id===-7?'jesko':v.id===q50ID?'q50coupe':isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,hp:power(v),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false,v)}
 }
 function mpCar(s){
- const v=fresh(s.id===27&&s.variant==='q50coupe'?q50ID:s.id===103&&s.variant==='ioniq5n'?evID:s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0)
+ const v=fresh(s.id===41&&s.variant==='bolide'?-6:s.id===52&&s.variant==='jesko'?-7:s.id===27&&s.variant==='q50coupe'?q50ID:s.id===103&&s.variant==='ioniq5n'?evID:s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0)
  for(const k of s.gear.slice(0,80)){
   if(typeof k!=='string'||!Object.hasOwn(byId,k))continue
   const p=byId[k]
@@ -3801,7 +4002,7 @@ function mpLobby(){
   const v=mpCar(p.spec),status=p.gone?'Left':p.ready?'Ready':'Waiting'
   return `<article class="mpCard ${p.mine?'myCard':''}">
   <small>${end?p.place?'#'+p.place:'DNF':'Lane '+p.lane} ${p.host?'· HOST':''} ${p.mine?'· YOU':''}</small>
-  <h3>${mpEsc(p.spec.name)}</h3>
+  <h3 class="mpDriver"><em>${mpEsc(p.spec.name)}</em>${mpRed(p)?redMark():mpCertified(p)?swimmerMark():""}</h3>
   <canvas id="mpCar${p.lane}" width="240" height="90"></canvas>
   <small>${end?'Next · ':''}${mpEsc(cars[v.id].name)}</small>
   <div>${Number(p.spec.hp)} HP · ${s.manual||!p.spec.auto?'Manual':'Auto'}</div>
@@ -4067,14 +4268,15 @@ function mpLaunch(room){
  const s=room.settings
  route=s.map;street=route!==0;tournament=false;trial=null;launchCruise=false
  mp.sprites.clear()
- for(const p of room.players){
+ for(const p of room.players.slice().sort((a,b)=>a.lane-b.lane)){
   const v=p.mine?vehicle():mpCar(p.spec)
-  mp.sprites.set(p.lane,{mine:p.mine,vCar:v,name:String(p.spec.name).slice(0,16),sprite:carSprite(v),d:0,v:s.roll,display:0,fire:0,quick:-999,at:performance.now()})
+  mp.sprites.set(p.lane,{mine:p.mine,red:mpRed(p),certified:mpCertified(p),vCar:v,name:String(p.spec.name).slice(0,16),sprite:carSprite(v),d:0,v:s.roll,display:0,fire:0,quick:-999,at:performance.now()})
  }
  mp.green=room.localGreen;mp.lastSend=0
  page='driving';render();mpSocket(room)
 }
 function mpStage(r){
+ $('raceScene').classList.add('mpTrack')
  const cfg=mp.room.settings
  r.online=true;r.clock=(performance.now()-mp.green)/1000;r.auto=!cfg.manual&&r.auto
  r.speed=cfg.roll
@@ -4116,20 +4318,60 @@ function mpTick(r,t){
  if(r.d>=mp.room.settings.feet){paintRace(0,r);mpEnd(r);return true}
  return false
 }
+// Use the active grid, including a slot for anyone who disconnects mid-heat.
+function mpRoad(n){
+ const step=n===4?35:n===3?43:55
+ return {top:206-n*step,step,w:n===4?64:n===3?85:116}
+}
+function raceSwimmer(g,x,y){
+ const {box:b,poly:p}=pens(g)
+ g.save();g.translate(Math.round(x),Math.round(y))
+ b(-42,0,84,9,'#061826');b(-42,0,2,9,'#54f6de')
+ p('#49e5d3',-38,1,-30,1,-31,6,-34,9,-37,6)
+ b(-37,2,6,4,'#123752');b(-35,2,2,2,'#ffcf62')
+ b(-37,5,2,1,snow);b(-35,4,2,1,snow);b(-33,5,2,1,snow)
+ g.font='bold 7px Arial';g.textAlign='left';g.fillStyle='#83fff0'
+ g.fillText('CERTIFIED SWIMMER',-28,7,68)
+ g.restore()
+}
 function mpDraw(r,g){
  const now=performance.now(),s=mp.room.settings,all=[...mp.sprites.values()]
- const {box:b,poly:p}=pens(g),n=all.length,step=104/n,w=[0,105,132,102,88][n]||88
+ const {box:b,poly:p}=pens(g),n=all.length,{top,step,w}=mpRoad(n)
  let pos=1
- b(0,98,512,110,'#282e40')
- b(0,98,512,2,'#98a1b9')
+ const offset=Math.round(r.d*1.9)
+ b(0,top-2,512,210-top,'#121927')
+ b(0,top-2,512,2,'#a9b7c9')
+ b(0,206,512,2,'#ffbf4e')
  for(let i=0;i<n;i++){
-  const y=100+(i+1)*step
-  for(let x=(-r.d*3)%80;x<512;x+=80)b(x,y-2,39,1,i===n-1?'#ffc758':'#81899e')
+  const y=top+i*step
+  b(0,y,512,step,i%2?'#32394a':'#293143')
+  b(0,y+3,512,step-6,i%2?'#2d3344':'#252c3b')
+  for(const line of [.31,.62]){
+   b(0,y+step*line,512,2,'#161c2c55')
+   for(let x=-(offset%113);x<512;x+=113)b(x,y+step*line,25,1,'#151a2955')
+  }
+  if(i){
+   b(0,y-1,512,2,'#1a202e')
+   for(let x=-(offset%60);x<512;x+=60)b(x,y-1,34,2,'#d4d9e0')
+  }
  }
+
+
+
+
+
  const cam=(512-w)/2, pixelsPerFoot=1.9
  for(const mark of [0,s.feet]){
   const x=cam+w+(mark-r.d)*pixelsPerFoot
-  if(x>=0&&x<512)for(let i=0;i<26;i++){b(x,100+i*4,8,4,ink);b(x+i%2*4,100+i*4,4,4,snow)}
+  if(x>-8&&x<512)for(let y=top;y<206;y+=4){
+   const h=Math.min(4,206-y)
+   b(x,y,8,h,ink);b(x+((y-top)/4%2)*4,y,4,h,snow)
+  }
+ }
+ for(let i=0;i<n;i++){
+  const y=top+step*(i+.5)-7,accent=all[i].mine?'#6affed':'#bbcade'
+  b(3,y,17,14,'#0c1321');b(3,y,2,14,accent)
+  g.fillStyle=accent;g.font='bold 10px monospace';g.textAlign='center';g.fillText(String(i+1),12,y+11)
  }
  all.forEach((o,i)=>{
   const age=Math.max(0,now-o.at)/1000
@@ -4143,8 +4385,8 @@ function mpDraw(r,g){
   if(!o.mine&&o.display>r.d+.5)pos++
   const x=cam+(o.display-r.d)*pixelsPerFoot
   if(x+w<=0||x>=512)return
-  const y=100+step*(i+1)-w*.38-2
-  if(o.mine)b(x,y+w*.38-1,w,2,'#6affed')
+  const bottom=top+step*(i+1),y=bottom-11-w*77/208
+  if(o.mine)b(x,bottom-12,w,1,'#6affed')
   o.sprite(g,x,y,w,o.mine?r.turn:o.display/7,!save.low,o.mine?r.rearSlip:0)
   if(o.mine&&(r.jet||r.pop>0)){
    g.save();g.translate(x,y);g.scale(w/158,w/158);tailFire(g,r,0,0);g.restore()
@@ -4153,6 +4395,14 @@ function mpDraw(r,g){
    if(o.fire===3)isrFire(g,x+3,z,.4+r.time%1.5)
    else{p(o.fire===1?'#65cfff':'#ff822d',x+3,z-2,x-18-Math.random()*10,z,x+3,z+2);p('#fffbd8',x,z-1,x-13,z,x,z+1)}
   }
+  if(o.red){
+   g.save();g.translate(Math.round(x+w/2),bottom-10)
+   const {box,poly}=pens(g)
+   box(-42,0,84,9,'#300514');box(-42,0,2,9,'#ff2140')
+   poly('#ff2140',-38,1,-30,1,-31,6,-34,9,-37,6)
+   g.fillStyle='#ffd8df';g.font='bold 7px Arial';g.textAlign='left';g.fillText('REDLINE CERTIFIED',-28,7,68);g.restore()
+  }else
+  if(o.certified)raceSwimmer(g,x+w/2,bottom-10)
   g.font='bold 8px Arial';g.fillStyle=o.mine?'#7cfff1':'#fff';g.textAlign='left'
   const tx=x>300?x-74:x+w+4,ty=y+w*.38-8
   b(tx-2,ty-8,73,10,'#080e1de6');g.fillStyle=o.mine?'#7cfff1':'#fff';g.fillText(o.mine?'YOU':o.name,tx,ty,69)
@@ -4165,6 +4415,7 @@ function mpDraw(r,g){
 
 function worldStart(r){
  r.chains=[]
+ r.speedBands=[0,0,0,0,0];r.speedBonus=0
  if(!worldJoined)return
  r.worldTicket=worldSerial(()=>worldRPC('start')).catch(e=>{
   r.worldIssue=e.message
@@ -4178,18 +4429,30 @@ function worldFinish(r){
  status.textContent='Submitting…'
  const d=save.driver,body={nickname:d.name,avatar:[...features.map(([,key])=>d[key]),...d.look,...d.dye],car:vehicle().id,points:r.points,chains:r.chains.slice(),mph:Math.round(r.top),elapsed_ms:Math.round(r.time*1000)}
  // Leaderboard v3.8 only stores a car number. Use the spare high bit
- // of the 0–3 face style field to distinguish newer models.
+ // of the 0–3 face style field for newer models. Bit 2 carries a previously earned badge.
+ if(save.certified)body.avatar[1]|=4
  if(body.car===q50ID){body.car=27;body.avatar[1]|=8}
  if(body.car===evID){body.car=103;body.avatar[1]|=8}
  if(body.car===horseID){body.car=167;body.avatar[1]|=8}
+ if(body.car===-6||body.car===-7){body.car=body.car===-6?41:52;body.avatar[1]|=8}
+ if(save.redCertified)body.avatar[2]|=4
  worldSerial(async()=>{
   body.token=await r.worldTicket
   if(!body.token)throw Error(r.worldIssue)
-  const improved=await worldRPC('finish',body)
+  let improved,baseOnly=false
+  if(r.speedBonus){
+   try{improved=await worldRPC('speed_finish',{...body,bands:r.speedBands.slice()})}
+   catch(e){
+    if(e.message!=='SPEED_RPC_MISSING')throw e
+    improved=await worldRPC('finish',{...body,points:body.points-r.speedBonus})
+    baseOnly=true
+   }
+  }else improved=await worldRPC('finish',body)
   status.textContent=improved?'New global entry':'Best score kept'
   const board=await worldRPC('board')
   const me=board.rows.find(x=>x.mine)
   if(me)status.textContent='World #'+me.place+'  •  '+me.points.toLocaleString()+' pts'
+  if(baseOnly)status.textContent+=' · Base points only'
  }).catch(e=>{worldError=e.message;if(status.textContent==='Submitting…')status.textContent='Local only • See board'})
 }
 function worldAvatar(canvas,a){
@@ -4200,16 +4463,26 @@ function worldAvatar(canvas,a){
  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false
  ctx.drawImage(driverPortrait(driverData(d)),5,0,54,54,0,0,54,54)
 }
+function worldCertified(x){
+ return x.points>=swimGoal||!!(x.avatar?.[1]&4)||!!(x.mine&&save.certified)
+}
+function worldRed(x){return x.points>=redGoal||!!(x.avatar?.[2]&4)||!!(x.mine&&save.redCertified)}
 function worldRow(x){
  const row=document.createElement('div')
  row.className='worldLine'+(x.mine?' myLine':'')
  const tag=document.createElement('strong');tag.textContent='#'+x.place;row.append(tag)
  if(x.place<=3)row.style.setProperty('--medal',['#ffd064','#c6d9ef','#f69862'][x.place-1])
  const pic=document.createElement('canvas');pic.width=pic.height=54;const avatar=x.avatar.slice()
- const variant=(avatar[1]&8)?({27:q50ID,167:horseID,103:evID})[x.car]:undefined
- if(variant!==undefined)avatar[1]&=7
+ const variant=(avatar[1]&8)?({41:-6,52:-7,27:q50ID,167:horseID,103:evID})[x.car]:undefined
+ const certified=worldCertified(x)
+ avatar[1]&=3
+ avatar[2]&=3
  worldAvatar(pic,avatar);row.append(pic)
- for(const val of [x.nickname,cars[variant??x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',x.points.toLocaleString()]){
+ const driver=document.createElement('span'),name=document.createElement('em')
+ driver.className='worldDriver';name.textContent=x.nickname;name.title=x.nickname;driver.append(name)
+ if(worldRed(x))driver.insertAdjacentHTML('beforeend',redMark());else if(certified)driver.insertAdjacentHTML('beforeend',swimmerMark())
+ row.append(driver)
+ for(const val of [cars[variant??x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',x.points.toLocaleString()]){
   const cell=document.createElement('span');cell.textContent=val;cell.title=val;row.append(cell)
  }
  return row
@@ -4236,6 +4509,7 @@ function worldPage(){
   if(!list.isConnected)return
   const mine=board.rows.find(x=>x.mine)
   if(mine){$('worldPlace').textContent='World #'+mine.place;$('worldScore').textContent=mine.points.toLocaleString()+' pts • '+board.total.toLocaleString()+' drivers'}
+  if(mine&&worldRed(mine))$('worldPlace').insertAdjacentHTML('beforeend',redMark());else if(mine&&worldCertified(mine))$('worldPlace').insertAdjacentHTML('beforeend',swimmerMark())
   if(!board.rows.length){blank('No ranked runs yet. Set the first score.');return}
   list.className='';list.replaceChildren(...board.rows.filter(x=>x.place<=100).map(worldRow))
  }).catch(e=>blank(e.message))
@@ -4258,14 +4532,15 @@ function worldAction(k){
 
 function swimFinish(r,reason){
  const record=r.points>save.swimBest
+ earnRed(r)
  save.swimBest=Math.max(save.swimBest,r.points)
  persist()
  $('results').innerHTML=`<div class="panel ${r.crashed||reason?'loss':''}"><small class="kicker">NoHesi • ${highways[highway]}</small>
  <h1>${reason||(r.crashed?'Collision':'Run complete')}</h1><h2>${r.points.toLocaleString()} PTS</h2>
- <p>${r.cuts} cuts　•　${r.longest}× best combo　•　${Math.floor(r.time/60)}m ${Math.floor(r.time%60)}s　•　${Math.round(r.top)} MPH</p>
+ <p>${r.cuts} cuts　•　${r.longest}× best combo　•　${Math.floor(r.time/60)}m ${Math.floor(r.time%60)}s　•　${Math.round(r.top)} MPH${r.speedBonus?' · Speed +'+r.speedBonus.toLocaleString():''}</p>
  <small>${record?'NEW ':''}BEST　${save.swimBest.toLocaleString()}</small><span id="worldStatus" aria-live="polite"></span>
  <div class="row">${btn('garage','Garage')}${btn('worldOpen','Board')}${btn('cruise','NoHesi')}${btn('freeway','Retry →','primary')}</div></div>
- <div class="swimResult">${r.newBadge?'★ Certified Swimmer • Riptide & tee unlocked':save.certified?'★ Certified Swimmer':(swimGoal-r.points).toLocaleString()+' points short of Certified Swimmer'}</div>`
+ <div class="swimResult" style="${save.redCertified?'color:#ff768a;border-color:#ff284b':''}">${r.redNew?'Redline Certified · Close results to choose your car':save.redCertified?'Redline Certified':r.newBadge?'★ Certified Swimmer • Riptide & tee unlocked':save.certified?'★ Certified Swimmer':(swimGoal-r.points).toLocaleString()+' points short of Certified Swimmer'}</div>`
  scoreSponsors(r)
  worldFinish(r)
 }
@@ -4279,10 +4554,11 @@ function swimMenu(){
  <div class="row">${btn('mapPrev','‹')}<h2 style="flex:1;text-align:center">${highways[highway]}</h2>${btn('mapNext','›')}</div>
  <div class="prizeStrip">${swimBadge()}<div class="push"><strong>Certified Swimmer</strong><small>${save.certified?'Earned • Car and tee unlocked':'40,000 points in one run'}</small></div>
  <canvas id="swimCar" width="240" height="90" aria-label="Riptide Lamborghini"></canvas><canvas id="swimShirt" width="40" height="36" aria-label="Certified Swimmer tee"></canvas></div></div>
- <div class="panel swimInfo"><small class="kicker">Light traffic　 /　 No police</small>
+ <div class="panel swimInfo"><small class="kicker">45 MPH start  /  No police</small>
  <div class="row"><h2>NoHesi</h2><small>Best　${save.swimBest.toLocaleString()} pts</small></div>
  <p>Change lanes just before passing a car or merge close ahead after passing. One cut per car. A collision ends your run.</p>
- <p>Start at <b>100 pts</b>. Each cut within 12 seconds adds 10 more, up to 200 per cut.</p>
+  <p>Cuts pay <b>100–200 pts</b>. Cut again within 12s for +10. Speed adds <b>+5 at 90 MPH</b>, +10 at 120, +15 at 150 and +20 at 180+.</p>
+  <div class="redGoal">${redMark()} Redline Certified · ${save.redCertified?'Earned':'150,000 pts in one run'}</div>
  <small>W / S　Gas & brake　 •　 A / D　Steer</small>
  ${shiftOption(true)}${btn('freeway','Start NoHesi →','primary bottom')}</div></div></div>`
  const g=$('highway').getContext('2d');g.imageSmoothingEnabled=false
@@ -4304,7 +4580,7 @@ function cruiseMenu(){
  <div class="split"><div class="panel" style="flex:1.55"><canvas id="highway" width="768" height="312"></canvas>
  <div class="row bottom">${btn('mapPrev','❮')}<h2 style="flex:1;text-align:center">${highways[highway]}</h2>${btn('mapNext','❯')}</div>
  <small>V • Switch view　 /　 4 lanes　 /　 No finish line</small></div>
- <div class="panel"><small class="kicker">Endless drive</small><h2 class="vehicleTitle">${cars[vehicle().id].name}</h2>
+ <div class="panel"><small class="kicker">Endless drive · 45 MPH start</small><h2 class="vehicleTitle">${cars[vehicle().id].name}</h2>
  <p>W / S　 Gas and brake<br>A / D or ← / →　 Change lane<br>Hold Shift or Space　 Nitrous　 •　 P　 Pause</p>
  ${btn('patrols',patrols?'Patrols on　 ★★★★★':'Patrols off',patrols?'on':'')}
  <p>${patrols?'Above 65 MPH, patrols give chase. Five seconds on your bumper ends the run.':'Cruise through traffic without police.'}</p>
@@ -4346,6 +4622,11 @@ function beginHighway(r){
  const ids=Array.from({length:8},(_,i)=>pool[(offset+i*3)%pool.length])
  const sprites=ids.map(id=>carSprite(fresh(id)))
  r.steer=0;r.cruise=true;r.clock=0;r.lane=2;r.target=2;r.request=2;r.passes=0;r.top=0;r.notice='';r.until=0
+ // Begin in a gear with headroom for acceleration, including custom ratios.
+ r.speed=r.top=45;r.gear=1
+ while(r.gear<r.box.ratios.length&&r.speed>gearMax(r.gear)*.80)r.gear++
+ const rpm=7600*r.speed/gearMax(r.gear)
+ r.rpm=isEV()?Math.round(rpm):Math.min(7800,Math.max(900,rpm))
  r.wanted=0;r.peak=0;r.chaseTime=0;r.contact=0;r.nextPatrol=470;r.cop=null
  if(!r.noHesi)r.patrolSprite=carSprite({...fresh(185),equipped:{paint:'paint3',wheels:'wheels1'}})
  r.traffic=[]
@@ -4500,7 +4781,7 @@ function sideHighway(r){
  if(r.brake)pens(g).glow(px+6,py+25,13,'#ff1d25b9')
 }
 function highwayPaint(r){
- if(r.inside&&!r.failure){drawDash(r);cockpitPaint(r)}
+ if(r.inside&&(!r.failure||r.failure==='engine')){drawDash(r);cockpitPaint(r);if(r.failure)return}
  else{
   if(r.inside&&r.failure)configureCamera(r,false)
   sideHighway(r)
@@ -4605,8 +4886,8 @@ function breakCar(r,reason){
  const place=r.cruise?highways[highway]:trial?'Test drive':r.cup?'Eliminated • Round '+(r.heat+1):routes[route]
  const tip=r.nosFailure?'NOS overload at +'+r.nosHP+' HP. Try shorter bursts or a smaller shot.':engine?'Release the gas or shift before the redline timer expires.':'Shift back up within one second of an overrev.'
  $('results').hidden=false
- if(r.noHesi){swimFinish(r,title);return true}
- $('results').innerHTML=`<div class="panel loss"><small class="kicker">${place} • DNF</small>
+ if(r.noHesi)swimFinish(r,title)
+ else $('results').innerHTML=`<div class="panel loss"><small class="kicker">${place} • DNF</small>
  <h1>${title}</h1><h2>${Math.round(r.speed)} MPH • ${r.cruise?(r.d/5280).toFixed(2)+' MI':r.time.toFixed(2)+' s'}</h2>
  <p>${tip}</p><div class="row">${trial?btn('dealer','Showroom'):btn('garage','Garage')+btn(r.cruise?'cruise':'race',r.cruise?'Maps':'Events')}${btn(r.cruise?'freeway':'start',r.cup?'New tournament':'Retry ↵','primary')}</div></div>`
  // Animate a separate copy, leaving the result and saved car untouched.
@@ -4619,6 +4900,7 @@ function breakCar(r,reason){
   last=t;scene.elapsed+=dt;scene.clock+=dt
   scene.impact=Math.max(0,.55-scene.elapsed)
   scene.speed=Math.max(0,scene.speed-dt*48)
+  if(scene.failure==='engine')scene.rpm=Math.max(0,scene.rpm-dt*9600)
   scene.d+=scene.speed*dt*1.46667;scene.turn+=advanceWheel(scene.speed,dt)
   scene.ai.d+=scene.ai.v*dt*1.46667;scene.ai.turn+=advanceWheel(scene.ai.v,dt)
   if(scene.cruise){
@@ -5382,12 +5664,13 @@ function paintRace(dt,r=race){
  const fast=Math.min(1,r.speed/155),shake=save.low?0:Math.round(r.impact*8*Math.sin(r.clock*82))
  const camera= Math.round(60+fast*46+(r.done?r.elapsed*13:0)-(r.jet?15:0))
  const anchor=camera+151
+ if(r.online){g.save();g.scale(1,(mpRoad(mp.sprites.size).top-2)/136)}
  g.drawImage(r.layers[0],0,0)
  for(let i=1;i<=3;i++){
   const x=-Math.round((r.d*[0,.18,.91,2.88][i])%512)
   g.drawImage(r.layers[i],x,0);g.drawImage(r.layers[i],x+512,0)
  }
- if(r.online){mpDraw(r,g)}else{
+ if(r.online){g.restore();mpDraw(r,g)}else{
  b(0,161,512,3,'#39394a');b(0,198,512,2,'#ffc264')
  for(let x=(anchor-r.d*3.92)%114-114;x<512;x+=114)b(x,161,55,2,snow)
  speedLines(g,r,fast)
@@ -5586,6 +5869,7 @@ const showroomIndex=cars.map((c,i)=>({
 function matches(){
  const f=dealerFilter,words=f.query.trim().split(/\s+/).map(clean)
  const catalog=showroomIndex.concat(f.owned&&save.evClaimed?[evIndex]:[],f.owned&&save.bonus?[specialIndex]:[],f.owned&&save.fast?[fastIndex]:[],f.owned&&save.certified?[swimIndex]:[],f.owned&&save.horseClaimed?[horseIndex]:[])
+ if(f.owned&&save.redChoice){const c=cars[save.redChoice];catalog.push({id:save.redChoice,brand:c.make,region:'EU',keywords:(c.name+'redlinecertified').toLowerCase().replaceAll(' ','')})}
  const ids=catalog.filter(o=>(f.region==='ALL'||f.region===o.region)&&(!f.brand||o.brand===f.brand)&&words.every(w=>o.keywords.includes(w))&&(!f.owned||save.cars.some(v=>v.id===o.id))).map(o=>o.id)
  if(f.sort==='price')ids.sort((a,b)=>cars[a].price-cars[b].price)
  if(f.sort==='power')ids.sort((a,b)=>cars[b].hp-cars[a].hp)
@@ -5597,6 +5881,7 @@ function resetDealer(owned=false){
 function browse(){
  const f=dealerFilter
  const brands=[...new Set(showroomIndex.map(o=>o.brand))].sort()
+ if(f.owned&&save.redChoice&&!brands.includes(cars[save.redChoice].make))brands.push(cars[save.redChoice].make)
  const select=(k,title,entries)=>`<select id="${k}" aria-label="${title}">${entries.map(([key,name])=>`<option value="${key}" ${f[k]===key?'selected':''}>${name}</option>`).join('')}</select>`
  screenEl.innerHTML=`<div class="page market"><div class="row">
  <h2 class="push">Car finder</h2><input id="find" class="field" type="search" placeholder="Model or generation" aria-label="Model or generation">
@@ -5636,6 +5921,11 @@ function browseAction(k){
  else if(k==='clearFilters')resetDealer()
  else if(k==='less'||k==='more')f.offset=Math.max(0,f.offset+(k==='less'?-8:8))
  else if(k.startsWith('model-')){
+  if(redIDs.includes(+k.slice(6))){
+   const i=save.cars.findIndex(v=>v.id===+k.slice(6))
+   if(i>=0){save.active=i;persist();page='garage';resetDealer();render()}
+   return true
+  }
   if(+k.slice(6)===evID){
    const i=save.cars.findIndex(v=>v.id===evID)
    if(i>=0&&save.evClaimed){save.active=i;persist();page='garage';resetDealer();render()}
@@ -6197,7 +6487,7 @@ const features=[
  ['Facial hair','beard',['None','Stubble','Goatee','Mustache','Full beard']]
 ]
 const garments=[
- ['Tops','Crew tee|Racing stripe|Pit hoodie|Varsity|Track jacket|Checkered|Team jersey|Moto suit|Bomber|Night vest|Box tee|Speed zip|Swimmer tee',450],
+ ['Tops','Crew tee|Racing stripe|Pit hoodie|Varsity|Track jacket|Checkered|Team jersey|Moto suit|Bomber|Night vest|Box tee|Speed zip|Swimmer tee|Apex tee',450],
  ['Bottoms','Denim|Cargos|Track pants|Racing suit|Chinos|Tech joggers|Check pants|Pit shorts',350],
  ['Shoes','Low tops|High tops|Pit boots|Track lows|Court shoes|Slip-ons|Retro runners|Rally boots',300],
  ['Headwear','None|Team cap|Backwards|Beanie|Bucket hat|Headband|Full helmet|Visor cap|Pom beanie|Rally lid',500],
@@ -6272,6 +6562,12 @@ function driverPortrait(d){
  const x=18-build,w=64-2*x
  panel(x,42,w,24,shirt);b(x+3,41,w-6,2,shirt);b(x+2,64,w-4,2,ink)
  if(top===12){b(x,48,w,14,'#102955');p('#2af6e1',x,56,28,49,36,53,x+w,48,39,56,35,57,28,54);p(snow,x,61,28,56,36,59,x+w,55,38,62,28,59);b(36,49,3,3,gold)}
+ if(top===redTop){
+  panel(x,42,w,24,'#1c1420');b(x,46,w,15,'#bb092d')
+  p('#ff1c41',x,59,x+w,45,x+w,54,x,63)
+  for(let a of [24,31])p(snow,a,57,a+6,49,a+10,49,a+4,57)
+  b(x+2,62,w-4,2,'#f62946')
+ }
  if(top===1||top===10){b(x,49,w,top===1?5:9,trim);b(x,55,w,2,dark(shirt))}
  if(top===2){panel(23,56,18,6,shirt);b(27,43,1,9,snow);b(36,43,1,8,snow)}
  if([3,4,7,8,9,11].includes(top)){b(31,43,2,22,ink);b(32,44,1,18,steel);b(32,48,1,3,snow)}
@@ -6425,14 +6721,14 @@ function characterPage(){
  const controls=features.map(([name,key,options,colors])=>`<div class="faceChoice"><small>${name}</small><div class="row">${btn('face-'+key+'-0','‹')}<b>${colors?'<i style="background:'+colors[d[key]]+'"></i>':''}${options[d[key]]}</b>${btn('face-'+key+'-1','›')}</div></div>`).join('')
  const rail=garments.map(({name},i)=>btn('slot'+i,name,i===slot?'on':'')).join('')
  const choices=group.items.map((name,i)=>{
-  if(slot===0&&i===swimTop&&closetMode!==2)return ''
+  if(slot===0&&(i===swimTop||i===redTop)&&closetMode!==2)return ''
   const have=d.owned.includes(gearKey(slot,i))
   if(closetMode===2&&!have)return ''
   return btn('item'+i,'<canvas width="88" height="55" data-garment="'+i+'"></canvas><b>'+name+'</b><small>'+(i===d.look[slot]?'Equipped':have?'Owned':money(garmentPrice(slot,i)))+'</small>',i===tryItem?'on':'')
  }).join('')
  const palette=dyes.map((color,i)=>'<button aria-label="'+dyeNames[i]+'" title="'+dyeNames[i]+'" data-do="dye'+i+'" class="'+(i===tryDye?'chosen':'')+'" style="background:'+color+'"></button>').join('')
  screenEl.innerHTML=`<div class="page driverPage">
- <div class="row"><h1>Character</h1>${save.certified?'<span class="swimPin">'+swimBadge()+' Certified Swimmer</span>':''}${pages}</div>
+ <div class="row"><h1>Character</h1>${save.redCertified?'<span class="swimPin" style="color:#ff5770">'+redMark()+' Redline Certified</span>':''}${save.certified?'<span class="swimPin">'+swimBadge()+' Certified Swimmer</span>':''}${pages}</div>
  <div class="driverLayout"><div class="driverPreview">
  <canvas width="144" height="108" id="driverModel" aria-label="Outfit preview"></canvas>
  <div class="driverTag"><input maxlength="16" id="driverName" class="field" aria-label="Driver name" placeholder="Driver name">${btn('nameSave','Save name')}</div>
@@ -6485,6 +6781,7 @@ function driverAction(k){
  }else if(k==='wearItem'&&closetMode){
   const id=gearKey(slot,tryItem),price=garmentPrice(slot,tryItem)
   if(id===gearKey(0,swimTop)&&!save.certified)return true
+  if(id===gearKey(0,redTop)&&!save.redCertified)return true
   if(!d.owned.includes(id)){
    if(closetMode===2||save.cash<price)return true
    save.cash-=price;d.owned.push(id);purchaseSound()
@@ -6515,10 +6812,11 @@ function addPartCopy(id){
  if(!total)save.owned.push(id)
  save.partCounts[id]=total+1
 }
-function purchasablePart(p){return !p.special&&!p.limited&&availablePart(p)&&Number.isSafeInteger(p.price)&&p.price>=0}
+function purchasablePart(p){return !p.reward&&!p.special&&!p.limited&&availablePart(p)&&Number.isSafeInteger(p.price)&&p.price>=0}
 function handlePart(p,spare){
  const v=vehicle()
  if(!p||p.special&&!save.bonus||p.limited&&(!save.fast||v.id!==fastID||!save.owned.includes(p.id)))return
+ if(p.reward&&!save.redCertified)return
  if(!fitsCar(p,v)||p.evOnly&&!save.evClaimed)return
  if(p.cat==='cam'&&engine(v)==='Rotary'&&!spare){notify('Rotaries have no camshafts');return}
  const fitted=v.equipped[p.cat]===p.id
@@ -6549,6 +6847,9 @@ function migrate(raw){
  const s={cash:2500,wins:0,owned:[],equipped:{},active:0,records:{},...raw}
  if(!s.migrated)for(let k of s.upgrades||[])if(byId[k+'0']){s.owned.push(k+'0');s.equipped[k]=k+'0'}
  s.certified=s.certified===true;s.swimBest=safeCount(s.swimBest)
+ s.redCertified=s.swimBest>=redGoal
+ if(s.redCertified)s.certified=true
+ if(!s.redCertified||!redIDs.includes(s.redChoice))s.redChoice=null
  s.fast=s.fast===true
  s.evClaimed=s.evClaimed===true
  s.horseClaimed=s.horseClaimed===true
@@ -6556,9 +6857,10 @@ function migrate(raw){
  s.migrated=true
  s.cars??=[{...fresh(0),equipped:s.equipped}]
  if(!Number.isInteger(s.active)||!s.cars[s.active]||![s.cash,s.wins].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error()
- s.owned=[...new Set(s.owned.filter(k=>typeof k==='string'&&byId[k]?.id===k&&(!byId[k].evOnly||s.evClaimed)&&(!byId[k].special||s.bonus)&&(!byId[k].limited||s.fast)))]
+ s.owned=[...new Set(s.owned.filter(k=>typeof k==='string'&&byId[k]?.id===k&&(s.redCertified||k!=="redshift")&&(!byId[k].evOnly||s.evClaimed)&&(!byId[k].special||s.bonus)&&(!byId[k].limited||s.fast)))]
  for(let v of s.cars){
   if(!Number.isInteger(v.id)||!cars[v.id]||isEV(v)&&!s.evClaimed||v.id===horseID&&!s.horseClaimed||v.id===specialID&&!s.bonus||v.id===swimID&&!s.certified||v.id===fastID&&!s.fast)throw Error()
+  if(redIDs.includes(v.id)&&v.id!==s.redChoice)throw Error()
   v.equipped=Object.fromEntries(Object.entries(v.equipped||{}).filter(([k,id])=>byId[id]?.cat===k&&fitsCar(byId[id],v)&&s.owned.includes(id)&&(!byId[id].limited||v.id===fastID)))
   if(engine(v)==='Rotary')delete v.equipped.cam
   if(!Object.hasOwn(mapsByTune,v.liftTune))v.liftTune='factory'
@@ -6574,6 +6876,13 @@ function migrate(raw){
  s.driver=driverData(s.driver)
  const tee=gearKey(0,swimTop)
  if(s.certified){if(!s.cars.some(v=>v.id===swimID))s.cars.push(swimmerCar());if(!s.driver.owned.includes(tee))s.driver.owned.push(tee)}else{s.driver.owned=s.driver.owned.filter(id=>id!==tee);if(s.driver.look[0]===swimTop)s.driver.look[0]=0}
+ if(s.redCertified){
+  redUnlock(s)
+  if(s.redChoice&&!s.cars.some(v=>v.id===s.redChoice))s.cars.push(redCar(s.redChoice))
+ }else{
+  s.driver.owned=s.driver.owned.filter(k=>k!==gearKey(0,redTop))
+  if(s.driver.look[0]===redTop)s.driver.look[0]=0
+ }
  s.medals=[...new Set((Array.isArray(s.medals)?s.medals:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<classes.length*5))]
  s.records=Object.fromEntries(Object.entries(s.records||{}).filter(([k,val])=>Number.isFinite(val)&&val>0))
  s.levels=Object.fromEntries(mixer.map(k=>[k,Number.isInteger(s.levels?.[k])?Math.max(0,Math.min(100,s.levels[k])):k==='Music'?32:55]))
@@ -6824,6 +7133,8 @@ function render(){
 }
 function action(k){
  unlock();hit()
+ if(redScene)return redAction(k)
+ if(page==='driving'&&race?.done&&race.noHesi&&redPending()&&['garage','worldOpen','cruise','freeway'].includes(k))return showRed(k)
  if(mpAction(k))return
  if(overlayAction(k)||sponsorAction(k)||driverAction(k))return
  if(worldAction(k))return
@@ -6918,7 +7229,7 @@ $('restore').onchange=async e=>{
   const data=JSON.parse(await e.target.files[0].text())
   if(!Number.isSafeInteger(data.cash)||!Array.isArray(data.owned))throw Error()
   const restored=migrate(data)
-  if(confirm('Replace current progress with this save?')){save=restored;level=classBank=0;resetDealer();blocked=false;mix();persist();page='garage';render()}
+  if(confirm('Replace current progress with this save?')){save=restored;level=classBank=0;resetDealer();blocked=false;mix();persist();page='garage';render();if(redPending())showRed()}
  }catch{notify('Invalid Redline save')}
  e.target.value=''
 }
@@ -6939,6 +7250,7 @@ document.addEventListener('click',e=>{
  if(!e.detail)Array.from(document.querySelectorAll('[data-do]')).find(x=>x.dataset.do===k&&x.offsetWidth)?.focus()
 })
 document.addEventListener('keydown',e=>{
+ if(redScene){if(e.code==='Escape'&&redStep<3)redFrame(redStep+1);return}
  if(!$('intro').hidden){
   if(!$('news').hidden&&['Escape','Enter'].includes(e.code)){e.preventDefault();closeUpdates()}
   return
@@ -6986,6 +7298,7 @@ function openUpdates(){
 function closeUpdates(){
  setIntro(false);unlock();hit();musicState()
  $('newsButton').focus({preventScroll:true})
+ if(redPending()&&page!=='driving')showRed()
 }
 $('closeNews').onclick=$('continueNews').onclick=closeUpdates
 $('newsButton').onclick=openUpdates
