@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 4.0.11</title>
+<title>Project Redline • 4.0.12</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -573,9 +573,9 @@ nav button:last-child{flex:1.13}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 4.0.11 · Cockpit</small>
+  <small class="kicker">Version 4.0.12 · Cockpit</small>
   <h2>Side gauges</h2>
-  <p>Open Garage → Customize → Side Gauges to add boost pressure, nitrous level or both to the dashboard. Choose a free layout for each car.</p>
+  <p>Boost and NOS gauges now sit above the steering wheel. Choose one or both in Garage → Customize → Side Gauges.</p>
   <p>Amber Rally now has larger digital readings, separate needle sweeps and a centered NOS meter. Press V in Cruise or NoHesi to see your gauges.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
@@ -6280,21 +6280,21 @@ function auxiliaryPods(r,v){
   const enabled=!isEV(v)&&(!boost||turbo>0)
   const value=boost?psi:pct,ratio=enabled?value/(boost?6+3*turbo:100):0
   const color=!enabled?'#8494a9':boost?accent:pct<=15?'#ff6243':r.jet?'#c9ffff':'#5cdfff'
-  g.save();g.translate(x,270);g.textAlign='center';g.textBaseline='alphabetic'
-  b(-23,21,46,11,ink);b(-24,30,48,2,'#54617a')
-  dialCase(g,0,0,31,'#54627a','#090e19')
-  dialSweep(g,0,0,24,1,'#303d50',4)
-  dialSweep(g,0,0,24,ratio,color,4)
+  g.save();g.translate(x,220);g.textAlign='center';g.textBaseline='alphabetic'
+  b(-19,17,38,9,ink);b(-20,24,40,2,'#54617a')
+  dialCase(g,0,0,25,'#54627a','#090e19')
+  dialSweep(g,0,0,20,1,'#303d50',3)
+  dialSweep(g,0,0,20,ratio,color,3)
   for(let i=0;i<=10;i++){
-   g.save();g.rotate(Math.PI*(1+i/10));b(21,-1,6,1,ink);g.restore()
+   g.save();g.rotate(Math.PI*(1+i/10));b(18,-1,4,1,ink);g.restore()
   }
-  label(boost?'BOOST':'NOS',0,-7,9,color)
-  label(enabled?value:'—',0,10,18,enabled?snow:steel)
-  label(enabled?(boost?'PSI':'%'):'OFF',0,21,9,color)
+  label(boost?'BOOST':'NOS',0,-6,9,color)
+  label(enabled?value:'—',0,8,15,enabled?snow:steel)
+  label(enabled?(boost?'PSI':'%'):'OFF',0,18,9,color)
   g.restore()
  }
- if(v.pods&1)pod(v.pods===3?46:88,true)
- if(v.pods&2)pod(v.pods===3?111:88,false)
+ if(v.pods&1)pod(v.pods===3?356:384,true)
+ if(v.pods&2)pod(v.pods===3?412:384,false)
 }
 
 function customCluster(r,style){
