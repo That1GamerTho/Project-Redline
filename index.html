@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 5.5</title>
+<title>Project Redline • 5.5.2</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -687,6 +687,21 @@ header #wallet small{margin-right:8px}
 .palIntro{margin:54px 18px;max-width:510px}
 .palIntro h2{margin:12px 0}
 .palIntro button{margin-top:20px}
+#palTabs{display:flex;gap:10px;flex:0 0 360px;margin:0 auto}
+.friendPanel>.row{margin:0;height:92px}
+.friendPanel>.row h1{margin:0;line-height:1}
+.friendPanel>.row #palCount{font-size:13px;letter-spacing:0;margin:0}
+#palRequests{background:#17374a;border-color:#488aa7;color:#b8ecff}
+#palTabs #palRequests.unread{background:#65ffda;color:#061e22;border-color:#a0ffe6}
+.friendPanel .palIntro{margin:30px 18px}
+.friendPanel #palList{overflow-y:auto}
+.friendPanel .palRow>button{flex:none}
+#palTabs button{flex:1}
+#palTabs button[aria-pressed=true]{border-color:#5cebcf;background:#133844;color:#7affdf}
+#palTabs button.unread,.friendPanel button.palYes{color:#061e22;background:#65ffda;border-color:#a0ffe6}
+.friendFeed{min-width:0}
+#palList{min-height:0}
+.friendBody{grid-template-rows:minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -700,7 +715,7 @@ header #wallet small{margin-right:8px}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 5.5 · Multiplayer</small>
+  <small class="kicker">Version 5.5.2 · Multiplayer</small>
   <h2>NoHesi crews</h2>
   <p>Bring 2–4 drivers to the same highway. Share a rank in Competitive or drive together without points in Convoy.</p>
   <p>Earn Swim Team at 100,000 crew points and Unstoppable at one million. Your solo badges stay with you.</p>
@@ -5058,16 +5073,16 @@ function friendRoom(){
 }
 function friendsClose(){
  if(!pals.open)return
- pals.open=false;pals.confirm='';$('social').hidden=true
+ pals.open=false;pals.next=null;pals.confirm='';$('social').hidden=true
  for(const el of main.children)if(el!==$('social'))el.inert=false
  $('friendsBtn').focus({preventScroll:true})
 }
 function friendsOpen(){
  if(page==='driving'||cc.watch||cc.crash||redScene)return
- pals.open=true;pals.msg=''
+ pals.open=true;pals.msg='';pals.tab='auto'
  for(const el of main.children)if(el!==$('social'))el.inert=true
  const box=$('social');box.inert=false;box.hidden=false
- box.innerHTML=`<div class="friendPanel"><div class="row"><h1>Friends</h1><small id="palCount" class="push"></small>${btn('palClose','Close / Esc')}</div>
+ box.innerHTML=`<div class="friendPanel"><div class="row"><div><h1>Friends</h1><small>v5.5.2</small></div><div id="palTabs"><button data-do="palFriends" id="palFriends">My friends</button><button data-do="palRequests" id="palRequests">Requests (0)</button></div><small id="palCount" class="push"></small>${btn('palClose','Close / Esc')}</div>
  <div class="friendBody"><div class="friendTools"><small>YOUR FRIEND CODE</small><b id="palTag"></b>
  ${btn('palCopy','Copy code')}<small>ADD A DRIVER</small>
  <input class="field" id="palCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FRIEND CODE" aria-label="Friend code" maxlength="12">
@@ -5095,7 +5110,7 @@ function friendRow(p,room){
    }else if(online&&room&&pals.visible)controls=b('invite',room.mode==='crew'?'Invite to crew':'Invite to race','swimSelected')
    controls+=b('ask','Remove')
   }
- }else controls=(p.state==='in'?b('accept','Accept','swimSelected'):'')+b('remove',p.state==='in'?'Decline':'Cancel')
+ }else controls=(p.state==='in'?b('accept','Accept friend','palYes'):'')+b('remove',p.state==='in'?'Decline':'Cancel')
  return '<div class="palRow '+(online?'palLive':'')+'"><div><small>'+status+'</small><strong>'+mpEsc(p.name)+'</strong><span>'+mpEsc(car?.name||p.tag)+'</span></div>'+controls+'</div>'
 }
 function friendsPaint(){
@@ -5108,14 +5123,24 @@ function friendsPaint(){
  $('palStatus').textContent=pals.visible?'Appear offline':'Go online'
  $('palHint').textContent=!pals.enabled?'Uses your current browser profile.':!pals.visible?'Your online status and car are hidden.':room?'Invite an online friend to your lobby. Invites expire after two minutes.':'Create a race or crew lobby to invite friends.'
  for(const k of ['palAdd','palCopy','palStatus','palSync','palCode'])$(k).disabled=!pals.enabled||(k==='palCopy'&&!pals.tag)
- const list=$('palList'),scroll=list.scrollTop
+ const list=$('palList'),incoming=pals.rows.filter(p=>p.state==='in'),sent=pals.rows.filter(p=>p.state==='sent')
+ const requests=pals.tab==='requests'||(pals.tab==='auto'&&incoming.length>0&&!pals.rows.some(p=>p.invite))
+ $('palSync').disabled=!pals.enabled
+ $('palRequests').textContent='Requests ('+incoming.length+')'
+ $('palRequests').classList.toggle('unread',incoming.length>0)
+ $('palRequests').setAttribute('aria-pressed',String(requests))
+ $('palFriends').setAttribute('aria-pressed',String(!requests))
+ const scroll=pals.lastTab===requests?list.scrollTop:0
+ pals.lastTab=requests
  if(!pals.enabled){
-  list.innerHTML='<div class="palIntro"><small>PROJECT REDLINE</small><h2>Drive together</h2><p>Share your friend code with your buddies. Accepted friends can see when you’re online and which car you’re driving. Choose Appear offline to hide both.</p><p>Friends are linked to this browser’s sign-in. Clearing site data can disconnect your list.</p>'+btn('palEnable','Enable Friends','primary')+'</div>'
+  list.innerHTML='<div class="palIntro"><small>PROJECT REDLINE</small><h2>'+(requests?'Enable Friends to see requests':'Drive together')+'</h2><p>Share your friend code with your buddies. Accepted friends can see when you’re online and which car you’re driving. Choose Appear offline to hide both.</p><p>Friends are linked to this browser’s sign-in. Clearing site data can disconnect your list.</p>'+btn('palEnable','Enable Friends','primary')+'</div>'
   return
  }
- const sections=[['Invitations',pals.rows.filter(p=>p.invite)],['Requests',pals.rows.filter(p=>p.state!=='friend')],['Online',online.filter(p=>!p.invite)],['Offline',link.filter(p=>p.car==null)]]
+ const sections=requests?[['Incoming requests',incoming],['Sent requests',sent]]:[['Incoming requests',incoming],['Invitations',pals.rows.filter(p=>p.invite)],['Online',online.filter(p=>!p.invite)],['Offline',link.filter(p=>p.car==null)]]
  const out=sections.filter(([,rows])=>rows.length).map(([title,rows])=>'<h3>'+title+'</h3>'+rows.map(p=>friendRow(p,room)).join('')).join('')
- list.innerHTML=out||'<div class="palIntro"><h2>'+(pals.tag?'Build your friends list':'Connect to Friends')+'</h2><p>Enter a friend’s 10-character code or send them yours. Requests and invites will appear here.</p></div>'
+ const markup=out||(requests?'<div class="palIntro"><h2>No pending requests</h2><p>Check that your friend used the code shown on the left. Press Refresh to check again.</p></div>':'<div class="palIntro"><h2>'+(pals.tag?'Build your friends list':'Connect to Friends')+'</h2><p>Enter a friend’s 10-character code or send them yours. Requests and invites will appear here.</p></div>'
+ )
+ if(list.palMarkup!==markup||!list.children.length){list.innerHTML=markup;list.palMarkup=markup}
  list.scrollTop=scroll
 }
 function friendsUpdate(data){
@@ -5148,7 +5173,7 @@ function friendPoll(){
 }
 async function friendsCall(op,tag){
  if(pals.busy)return
- pals.busy=true;clearTimeout(pals.timer)
+ pals.busy=true;pals.syncing=op==='sync';clearTimeout(pals.timer)
  const enabling=op==='enable',visibility=op==='toggle'?!pals.visible:pals.visible
  if(op!=='sync')pals.msg=''
  if(pals.open)$('palMsg').textContent='Connecting…'
@@ -5161,6 +5186,8 @@ async function friendsCall(op,tag){
    pals.enabled=true;pals.visible=visibility
    localStorage.setItem(worldStore+':friends','true');localStorage.setItem(worldStore+':hide',JSON.stringify(!visibility))
    if(op==='add'&&pals.open)$('palCode').value=''
+   if(op==='add'&&data.rows.some(p=>p.tag===tag&&p.state!=='friend'))pals.tab='requests'
+   if(op==='accept'&&data.rows.some(p=>p.tag===tag&&p.state==='friend')&&!data.rows.some(p=>p.state==='in'))pals.tab='friends'
    pals.msg=data.msg||''
   }
   friendsUpdate(data)
@@ -5168,13 +5195,27 @@ async function friendsCall(op,tag){
  }catch(e){
   pals.msg=e.message||'Friends unavailable. Check your connection.'
   if(op==='sync'){pals.rows=pals.rows.map(p=>({...p,car:null,invite:null}))}
- }finally{pals.busy=false;friendsPaint();friendPoll()}
+  }finally{
+  pals.busy=false;pals.syncing=false
+  const next=pals.next;pals.next=null
+  friendsPaint();friendPoll()
+  if(next&&pals.open&&pals.rows.some(p=>p.tag===next.tag&&p.state==='in'))friendsCall(next.act,next.tag)
+ }
 }
 function friendAction(k){
  if(k==='friendsOpen'){friendsOpen();return true}
  if(!pals.open)return false
  if(k==='palClose'){friendsClose();return true}
- if(pals.busy)return true
+ if(k==='palRequests'||k==='palFriends'){
+  pals.tab=k==='palRequests'?'requests':'friends';pals.confirm='';friendsPaint()
+  if(pals.enabled&&!pals.busy)friendsCall('sync')
+  return true
+ }
+ if(pals.busy){
+  const m=/^pal-(accept|remove)-([A-F0-9]{10})$/.exec(k)
+  if(pals.syncing&&m&&pals.rows.some(p=>p.tag===m[2]&&p.state==='in'))pals.next={act:m[1],tag:m[2]}
+  return true
+ }
  if(k==='palEnable')friendsCall('enable')
  else if(k==='palSync')friendsCall('sync')
  else if(k==='palStatus')friendsCall('toggle')
