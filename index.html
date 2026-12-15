@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 5.3.1</title>
+<title>Project Redline • 5.5</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -653,6 +653,40 @@ main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section
 #stepKey svg{width:17px;height:17px;fill:#ffe099}
 .controls .stepShift button#stepKey.held{background:#ec1326;border-color:#ffccaa;box-shadow:0 0 21px #ff1228,inset 0 0 7px #600}
 .controls .stepShift button#stepKey.peak{background:#ff3725;border-color:#fff4d3;box-shadow:0 0 24px #ff2507,inset 0 0 14px #ab0018}
+#friendsBtn{font:bold 16px Arial;padding:9px 14px;color:#80ffdf;border-color:#317b7b;background:#122e37;white-space:nowrap}
+#friendsBtn.palAlert{color:#0a1a25;background:#68fdd7}
+header #wallet{gap:10px;font-size:20px}
+header #wallet small{margin-right:8px}
+#social{position:absolute;inset:0;display:grid;place-items:center;background:#030714e6;z-index:50}
+.friendPanel{width:990px;border:2px solid #354861;background:#0f1929;box-shadow:0 22px 60px #01040e;border-radius:12px;overflow:hidden}
+.friendPanel>.row{height:80px;padding:0 28px;border-bottom:1px solid #43526c;background:linear-gradient(115deg,#203454,#131b30)}
+.friendPanel h1{font:italic 1000 34px Arial;text-transform:uppercase}
+.friendPanel button{font:bold 16px Arial;padding:10px 14px;white-space:nowrap}
+.friendPanel small,.friendPanel h3{font:700 14px monospace;letter-spacing:1px;color:#9cb2cf;text-transform:uppercase}
+.friendBody{display:grid;grid-template-columns:290px 1fr;height:496px}
+.friendTools,.friendFeed{display:flex;flex-direction:column;gap:12px;padding:24px}
+.friendTools{border-right:1px solid #30415d;background:#142137}
+.friendTools small:nth-of-type(2){margin-top:14px}
+#palTag{font:bold 28px monospace;letter-spacing:4px;color:#67ffe0;user-select:all}
+#palCode{font:bold 20px monospace;letter-spacing:2px;text-transform:uppercase;width:100%;cursor:text}
+.friendFoot{margin-top:auto}
+.friendFoot button{width:100%}
+.friendPanel p{color:#b8c7da;font:17px/1.45 Arial;margin:12px 0}
+.friendFoot p{font-size:15px;min-height:48px;margin-bottom:0}
+.friendFeed{min-height:0;padding:18px 24px}
+.friendFeed>.row{min-height:50px}
+#palList{flex:1;overflow:auto;padding-right:7px}
+#palList h3{margin:12px 0}
+.palRow{display:flex;align-items:center;gap:10px;padding:12px 15px;border:1px solid #293850;border-left:4px solid #596783;border-radius:5px;margin-bottom:9px;background:#182438}
+.palRow>div{display:grid;gap:3px;flex:1;min-width:0}
+.palRow strong,.palRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 20px Arial}
+.palRow span{font:16px Arial;color:#c0cfdf}
+.palLive{border-left-color:#68fdd7}
+.palLive small,#palCount{color:#68fdd7}
+#palMsg{font:16px/1.3 Arial;color:#ffcd77}
+.palIntro{margin:54px 18px;max-width:510px}
+.palIntro h2{margin:12px 0}
+.palIntro button{margin-top:20px}
 </style>
 </head>
 <body>
@@ -666,7 +700,7 @@ main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 5.3.1 · Multiplayer</small>
+  <small class="kicker">Version 5.5 · Multiplayer</small>
   <h2>NoHesi crews</h2>
   <p>Bring 2–4 drivers to the same highway. Share a rank in Competitive or drive together without points in Convoy.</p>
   <p>Earn Swim Team at 100,000 crew points and Unstoppable at one million. Your solo badges stay with you.</p>
@@ -678,14 +712,14 @@ main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section
 <header>
 <button id="logo" data-do="garage" aria-label="Return to garage"><i></i><span>PROJECT</span>REDLINE</button>
 <button id="newsButton" type="button">Updates</button>
-<div id="wallet"></div>
+<button id="friendsBtn" data-do="friendsOpen">Friends</button><div id="wallet"></div>
 <button class="square" data-do="help" aria-label="How to play" title="How to play (H)"></button>
 <button class="square" data-do="settings" title="Settings" aria-label="Settings"></button>
 <button class="square" data-do="full" title="Fullscreen" aria-label="Fullscreen"></button>
 </header>
 <section id="screen"></section>
 <nav></nav>
-<div id="overlay" hidden></div>
+<div id="social" role="dialog" aria-modal="true" aria-label="Friends" hidden></div><div id="overlay" hidden></div>
 <aside id="toast" role="status"></aside>
 </main>
 <input type="file" id="restore" accept=".json" hidden>
@@ -797,10 +831,42 @@ function camArt(tier){
 
 parts.push({id:'ecu5n',label:'ECU upgrades',cat:'ecu',name:'5N Overclock',price:20000,hp:59,tier:8,evOnly:true})
 parts.push({id:'twoStep',cat:'twoStep',label:'Turbo electronics',name:'Two Step',price:30000,tier:7,hp:0})
+// Brake kit tiers, prices and bonuses are game balance values.
+groups.push(['Brakes','brakes'])
+const brakeKits=[
+ ['PowerStop Street',950,6,'#62c7fa'],
+ ['EBC Sport',1850,11,'#92df58'],
+ ['Hawk Performance',3200,16,'#f88634'],
+ ['StopTech Track',5400,22,'#4087ff'],
+ ['Wilwood Competition',8500,28,'#bd82ff'],
+ ['Alcon Race',12500,35,'#38ebcb'],
+ ['AP Racing Pro',17900,42,'#ffcb2e'],
+ ['Brembo GT',25000,50,'#ff263d']
+]
+brakeKits.forEach(([name,price,bonus,caliper],i)=>parts.push({
+ id:'brakes'+i,cat:'brakes',name,label:'Brakes',tier:i+1,hp:0,price,bonus,caliper
+}))
+function brakeRate(v=vehicle()){
+ return 54*(1+(byId[v.equipped.brakes]?.bonus||0)/100)
+}
+function brakeIcon(p){
+ let slots=''
+ for(let i=0;i<12;i++){
+  slots+='<g transform="rotate('+i*30+' 61 50)"><path d="M58 15l8 11" stroke="#465061" stroke-width="2"/><circle cx="54" cy="22" r="1.6" fill="#263144"/></g>'
+ }
+ return '<svg width="128" height="100" viewBox="0 0 128 100" aria-hidden="true">'+
+ '<circle cx="61" cy="52" r="43" fill="#070e1b"/><circle cx="61" cy="50" r="40" fill="#8996a6" stroke="#dae4ec" stroke-width="2"/>'+
+ '<circle cx="61" cy="50" r="32" fill="none" stroke="#b7c3cf" stroke-width="10"/>'+slots+
+ '<circle cx="61" cy="50" r="20" fill="#303d54" stroke="#5d7089" stroke-width="3"/><circle cx="61" cy="50" r="9" fill="#0a111e" stroke="#8e9fb5" stroke-width="2"/>'+
+ '<path d="M86 20L102 24L111 39V61L102 76L86 80L79 69L85 58V42L79 31Z" fill="'+p.caliper+'" stroke="#121a28" stroke-width="3"/>'+
+ '<path d="M88 24L100 27L106 38M106 62L99 73L88 76" fill="none" stroke="#ffffff99" stroke-width="2"/>'+
+ '<text transform="translate(99 50) rotate(-90)" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="10" fill="#101528">T'+p.tier+'</text></svg>'
+}
 const byId=Object.fromEntries(parts.map(p=>[p.id,p]));
 // Nitrous power is transient and is excluded from the garage's base HP.
 const shots=[50,75,100,125,150,175,200,250,300]
 function effect(p){
+ if(p.cat==='brakes')return '+'+p.bonus+'% braking force'
  if(p.cat==='twoStep')return 'Hold R to lock speed and RPM while building boost.'
  if(p.cat==='cam')return p.desc+' • +'+p.hp+' HP'
  if(p.voice)return p.layout+' crate • '+p.crateHP+' base HP'
@@ -816,6 +882,7 @@ function effect(p){
  return p.cat==='transmission'?p.ratios.length+'-speed • '+boxLabel(p)+' • '+Math.round(100-p.factor*100)+'% shorter shifts':p.hp?'+'+p.hp+' HP':p.cat==='nos'?'+'+shots[p.tier]+' HP while spraying • +'+(p.tier*20)+'% duration':p.cat==='tires'?'+'+(p.tier*9)+'% launch grip':'Appearance upgrade'}
 
 function icon(p){
+ if(p.cat==='brakes')return brakeIcon(p)
  if(p.cat==='twoStep')return '<svg width="128" height="100" viewBox="0 0 128 100" role="img" aria-label="Two Step module"><path stroke="#728599" stroke-width="4" fill="#1c2638" d="M14 25h100v55H14z"/><path stroke="#0a121e" stroke-width="6" d="M25 78v12m12-12v12m54-12v12m12-12v12"/><path fill="#0a111a" d="M21 32h86v40H21z"/><path fill="none" stroke="#69f4dd" stroke-width="3" d="M26 46h20V36h12v10h12V36h12v10h19"/><text x="64" y="65" text-anchor="middle" fill="#fff" font-family="monospace" font-size="15" font-weight="bold">TWO STEP</text></svg>'
  if(p.cat==='cam')return camArt(p.tier)
  if(p.voice)return icon({...p,voice:null,tier:p.layout==='V8'?2:p.layout==='V6'?4:3})
@@ -2298,13 +2365,19 @@ function advanceWheel(speed,dt){
  const roll=Math.abs(speed)*.206
  return dt*roll/(1+roll/3.4)
 }
-function wheel(t,angle,tire,black,white,finish){
+function wheel(t,angle,tire,black,white,finish,brake){
  const g=surface(36,36),{disc:d,line:l,box:b}=pens(g)
  const r=t?13:11
  d(18,18,17,'#090b12');d(18,18,16,'#202331');d(18,18,15,'#10121b')
 
  d(18,18,r,'#83929f');d(18,18,r-1,'#d1d4d6');d(18,18,r-2,'#111929')
- d(18,18,r-4,'#485064');d(18,18,r-5,'#252836');b(9,15,3,6,ember)
+ d(18,18,r-4,'#485064');d(18,18,r-5,'#252836')
+ if(brake){
+  d(18,18,r-3,'#6a7485');d(18,18,r-4,'#50596b')
+  for(let j=0;j<12;j++)b(18+Math.cos(angle+j*Math.PI/6)*(r-5),18+Math.sin(angle+j*Math.PI/6)*(r-5),1,1,ink)
+  const bx=21-r
+  b(bx,14,4,9,ink);b(bx,15,4,7,brake.caliper);b(bx+1,14,3,9,brake.caliper);b(bx+1,15,1,4,'#ffffffaa')
+ }else b(9,15,3,6,ember)
  const n=[8,4,5,6,16,8,10,7,9,5,12,3,20,6,5,10,12][t],metal=metals[finish-1]||['#a6afbf','#ffbd52',snow,'#8092aa','#ffce76','#e4ecf7','#899eb1','#14dcb3','#ff9245','#bec7ce','#939ba9','#f3eddb','#dfb97c','#878f9d','#faf9ed','#9da9b9','#d99d52'][t]
  if(t===6)d(18,18,10,metal)
  for(let i=0;i<n;i++){
@@ -2360,7 +2433,7 @@ function carSprite(v){
  const black=!v.equipped.wheels&&[evID,horseID,trackID,durangoID,austinID,13,65,167,180,187].includes(v.id)
  const white=!!m?.flags.includes('whitewall')&&!v.equipped.wheels
  const finish=byId[v.equipped.rimfinish]?.tier||(!v.equipped.wheels&&m?.series?(m.aero>=2?2:1):0),lens=lampColors[(byId[v.equipped.lampkit]?.tier||0)-1]||'#c6eeff'
- const key=[style,!!v.equipped.tires,black,white,finish].join('-')
+ const key=[style,!!v.equipped.tires,black,white,finish,v.equipped.brakes].join('-')
  if(!wheelFrames.has(key))wheelFrames.set(key,[])
  const frames=wheelFrames.get(key)
  return (g,x,y,w,turn=0,lights=true,rearSlip=0)=>{
@@ -2378,7 +2451,7 @@ function carSprite(v){
   for(const ax of design.ax){
    const angle=ax===design.ax[0]?turn+rearSlip:turn
    const i=(Math.round(angle*wheelSteps)%wheelSteps+wheelSteps)%wheelSteps
-   frames[i]??=wheel(style,i*2*Math.PI/wheelSteps,v.equipped.tires,black&&!finish,white,finish)
+   frames[i]??=wheel(style,i*2*Math.PI/wheelSteps,v.equipped.tires,black&&!finish,white,finish,byId[v.equipped.brakes])
    const z=2*radius+2
    g.drawImage(frames[i],ax-radius-1,76-2*radius,z,z)
 
@@ -4263,7 +4336,7 @@ function crewPage(){
   const lobby=room.phase==='lobby',end=room.phase==='results',ranked=room.ranked
   const total=crewTotal(room),ready=room.players.length>=2&&room.players.every(p=>p.ready)
   const headline=end?'Final results':lobby?'Crew lobby':'Crew driving'
-  html=crewHeader(headline,btn('cCopy','Code · '+room.code,'swimSelected')+btn('cLeave','Leave'))+
+  html=crewHeader(headline,(lobby?btn('friendsOpen','Invite friends'):'')+btn('cCopy','Code · '+room.code,'swimSelected')+btn('cLeave','Leave'))+
    `<div class="crewRoom"><div class="panel"><div class="row"><h2>${mpEsc(room.title)}</h2><small>${ranked?'RANKED':'CONVOY'} · ${highways[room.map]}</small></div>
     <div class="crewList">${room.players.map(p=>{
      const s=p.spec
@@ -4938,6 +5011,7 @@ async function worldPost(path,body,token){
    const code=String(data?.code||data?.error_code||'')
    const tag='HTTP '+res.status+(/^[a-z0-9_]{3,40}$/i.test(code)?' / '+code:'')
    const auth=path.startsWith('/auth')
+   if(path.endsWith('/redline_friends')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run Friends.sql in the Supabase SQL Editor first.')
    if(path.endsWith('/redline_speed_finish')&&(code==='PGRST202'||res.status===404))throw Error('SPEED_RPC_MISSING')
    if(path.endsWith('/redline_swap')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run Multiplayer-Car-Switch.sql in Supabase SQL Editor.')
    if(path.endsWith('/redline_mp')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run multiplayer.sql in Supabase SQL Editor. ('+tag+')')
@@ -4976,6 +5050,150 @@ async function worldRPC(name,body={},auth=true){
  return worldPost('/rest/v1/rpc/redline_'+name,body,auth?await worldSession():null)
 }
 // Multiplayer • room snapshots are authoritative. Broadcasts only animate opponents.
+const pals={enabled:worldRead(':friends')===true,visible:worldRead(':hide')!==true,tag:'',rows:[],busy:false,open:false,news:new Set(),msg:'',confirm:'',timer:0}
+function friendRoom(){
+ if(cc.room?.phase==='lobby')return {mode:'crew',room:cc.room.code}
+ if(mp.room?.phase==='lobby')return {mode:'race',room:mp.room.code}
+ return null
+}
+function friendsClose(){
+ if(!pals.open)return
+ pals.open=false;pals.confirm='';$('social').hidden=true
+ for(const el of main.children)if(el!==$('social'))el.inert=false
+ $('friendsBtn').focus({preventScroll:true})
+}
+function friendsOpen(){
+ if(page==='driving'||cc.watch||cc.crash||redScene)return
+ pals.open=true;pals.msg=''
+ for(const el of main.children)if(el!==$('social'))el.inert=true
+ const box=$('social');box.inert=false;box.hidden=false
+ box.innerHTML=`<div class="friendPanel"><div class="row"><h1>Friends</h1><small id="palCount" class="push"></small>${btn('palClose','Close / Esc')}</div>
+ <div class="friendBody"><div class="friendTools"><small>YOUR FRIEND CODE</small><b id="palTag"></b>
+ ${btn('palCopy','Copy code')}<small>ADD A DRIVER</small>
+ <input class="field" id="palCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FRIEND CODE" aria-label="Friend code" maxlength="12">
+ ${btn('palAdd','Send request','primary')}
+ <div class="friendFoot">${btn('palStatus','Appear offline')}<p id="palHint"></p></div></div>
+ <div class="friendFeed"><div id="palList"></div><div class="row"><span id="palMsg" role="status" class="push"></span>${btn('palSync','Refresh')}</div></div></div></div>`
+ $('palCode').oninput=e=>{const el=e.target,i=el.selectionStart;el.value=el.value.toUpperCase();el.setSelectionRange(i,i)}
+ friendsPaint()
+ if(pals.enabled)friendsCall('sync')
+ $('social').querySelector('button').focus()
+}
+function friendRow(p,room){
+ const online=p.car!=null,car=online&&Number.isInteger(p.car)?cars[p.car]:null
+ const key=act=>'pal-'+act+'-'+p.tag
+ const b=(act,text,style='')=>btn(key(act),text,style)
+ let status=p.state==='in'?'Wants to be friends':p.state==='sent'?'Request pending':online?'Online':'Offline'
+ let controls=''
+ if(p.state==='friend'){
+  if(pals.confirm===p.tag)controls=b('remove','Remove friend','primary')+b('cancel','Keep')
+  else{
+   if(p.invite){
+    status=p.invite==='race'?'Drag race invite':'NoHesi crew invite'
+    controls=mp.room||cc.room?'<small>Leave your room to join</small>':b('join','Join','primary')
+    controls+=b('decline','Decline')
+   }else if(online&&room&&pals.visible)controls=b('invite',room.mode==='crew'?'Invite to crew':'Invite to race','swimSelected')
+   controls+=b('ask','Remove')
+  }
+ }else controls=(p.state==='in'?b('accept','Accept','swimSelected'):'')+b('remove',p.state==='in'?'Decline':'Cancel')
+ return '<div class="palRow '+(online?'palLive':'')+'"><div><small>'+status+'</small><strong>'+mpEsc(p.name)+'</strong><span>'+mpEsc(car?.name||p.tag)+'</span></div>'+controls+'</div>'
+}
+function friendsPaint(){
+ if(!pals.open)return
+ const room=friendRoom()
+ const link=pals.rows.filter(p=>p.state==='friend'),online=link.filter(p=>p.car!=null)
+ $('palCount').textContent=pals.enabled?online.length+' online / '+link.length+' friends':''
+ $('palTag').textContent=pals.tag||'—'
+ $('palMsg').textContent=pals.busy?'Connecting…':pals.msg
+ $('palStatus').textContent=pals.visible?'Appear offline':'Go online'
+ $('palHint').textContent=!pals.enabled?'Uses your current browser profile.':!pals.visible?'Your online status and car are hidden.':room?'Invite an online friend to your lobby. Invites expire after two minutes.':'Create a race or crew lobby to invite friends.'
+ for(const k of ['palAdd','palCopy','palStatus','palSync','palCode'])$(k).disabled=!pals.enabled||(k==='palCopy'&&!pals.tag)
+ const list=$('palList'),scroll=list.scrollTop
+ if(!pals.enabled){
+  list.innerHTML='<div class="palIntro"><small>PROJECT REDLINE</small><h2>Drive together</h2><p>Share your friend code with your buddies. Accepted friends can see when you’re online and which car you’re driving. Choose Appear offline to hide both.</p><p>Friends are linked to this browser’s sign-in. Clearing site data can disconnect your list.</p>'+btn('palEnable','Enable Friends','primary')+'</div>'
+  return
+ }
+ const sections=[['Invitations',pals.rows.filter(p=>p.invite)],['Requests',pals.rows.filter(p=>p.state!=='friend')],['Online',online.filter(p=>!p.invite)],['Offline',link.filter(p=>p.car==null)]]
+ const out=sections.filter(([,rows])=>rows.length).map(([title,rows])=>'<h3>'+title+'</h3>'+rows.map(p=>friendRow(p,room)).join('')).join('')
+ list.innerHTML=out||'<div class="palIntro"><h2>'+(pals.tag?'Build your friends list':'Connect to Friends')+'</h2><p>Enter a friend’s 10-character code or send them yours. Requests and invites will appear here.</p></div>'
+ list.scrollTop=scroll
+}
+function friendsUpdate(data){
+ if(data.error){pals.msg=data.error;return}
+ pals.tag=data.tag;pals.rows=data.rows
+ const alerts=pals.rows.filter(p=>p.invite||p.state==='in')
+ const ids=new Set(alerts.map(p=>p.tag+(p.invite||'request')))
+ const fresh=alerts.find(p=>!pals.news.has(p.tag+(p.invite||'request')))
+ pals.news=ids
+ $('friendsBtn').textContent='Friends'+(alerts.length?' ('+alerts.length+')':'')
+ $('friendsBtn').classList.toggle('palAlert',alerts.length>0)
+ if(fresh&&!pals.open&&page!=='driving'&&!cc.watch&&!cc.crash)notify(fresh.name+(fresh.invite?' invited you to a '+fresh.invite:' sent a friend request'))
+}
+async function friendJoin(dest){
+ if(!pals.open||mp.busy||cc.busy||mp.room||cc.room||page==='driving'||!dest||!/^[A-F0-9]{6}$/.test(dest.code)){
+  pals.msg='Finish your current activity before joining.';return
+ }
+ friendsClose()
+ if(dest.mode==='crew'){
+  cc.msg='';cc.view='home';cc.pending=save.active;page='crew';render()
+  await crewRequest('join',{code:dest.code,spec:crewSpec()})
+ }else{
+  page='multiplayer';render()
+  await mpRequest('join',{code:dest.code,spec:mpSpec()})
+ }
+}
+function friendPoll(){
+ clearTimeout(pals.timer)
+ if(pals.enabled)pals.timer=setTimeout(()=>{if(document.hidden)friendPoll();else friendsCall('sync')},pals.open?6000:14000)
+}
+async function friendsCall(op,tag){
+ if(pals.busy)return
+ pals.busy=true;clearTimeout(pals.timer)
+ const enabling=op==='enable',visibility=op==='toggle'?!pals.visible:pals.visible
+ if(op!=='sync')pals.msg=''
+ if(pals.open)$('palMsg').textContent='Connecting…'
+ try{
+  if(op==='join'&&(mp.room||cc.room||mp.busy||cc.busy)){pals.msg='Leave your current lobby or wait for it to finish connecting.';return}
+  const payload={tag,visible:visibility,name:save.driver.name,car:vehicle().id,...(op==='invite'?friendRoom():{})}
+  if(!(worldRead(':session')?.expires>Date.now()+90000))await worldSerial(()=>worldSession(!worldRead(':session')?.refresh))
+  const data=await worldRPC('friends',{op:enabling||op==='toggle'?'sync':op,payload})
+  if(!data.error){
+   pals.enabled=true;pals.visible=visibility
+   localStorage.setItem(worldStore+':friends','true');localStorage.setItem(worldStore+':hide',JSON.stringify(!visibility))
+   if(op==='add'&&pals.open)$('palCode').value=''
+   pals.msg=data.msg||''
+  }
+  friendsUpdate(data)
+  if(data.dest)await friendJoin(data.dest)
+ }catch(e){
+  pals.msg=e.message||'Friends unavailable. Check your connection.'
+  if(op==='sync'){pals.rows=pals.rows.map(p=>({...p,car:null,invite:null}))}
+ }finally{pals.busy=false;friendsPaint();friendPoll()}
+}
+function friendAction(k){
+ if(k==='friendsOpen'){friendsOpen();return true}
+ if(!pals.open)return false
+ if(k==='palClose'){friendsClose();return true}
+ if(pals.busy)return true
+ if(k==='palEnable')friendsCall('enable')
+ else if(k==='palSync')friendsCall('sync')
+ else if(k==='palStatus')friendsCall('toggle')
+ else if(k==='palAdd'){
+  const tag=$('palCode').value.toUpperCase().replace(/[\s-]/g,'')
+  if(/^[0-9A-F]{10}$/.test(tag))friendsCall('add',tag)
+  else $('palMsg').textContent='Enter a 10-character friend code.'
+ }else if(k==='palCopy'){
+  if(navigator.clipboard)navigator.clipboard.writeText(pals.tag).then(()=>{$('palMsg').textContent='Code copied.'}).catch(()=>{$('palMsg').textContent=pals.tag})
+  else $('palMsg').textContent=pals.tag
+ }else if(/^pal-[a-z]+-[A-F0-9]{10}$/.test(k)){
+  const [,act,tag]=k.split('-')
+  pals.confirm=act==='ask'?tag:''
+  if(act==='ask'||act==='cancel')friendsPaint()
+  else friendsCall(act,tag)
+ }
+ return true
+}
+
 const mpLengths={660:'⅛ mile',1320:'¼ mile',2640:'½ mile',5280:'1 mile'}
 const mpTiers=[[0,'Bronze','#e8a576'],[900,'Silver','#c3d9f3'],[1100,'Gold','#ffcd58'],[1300,'Platinum','#5df4db'],[1500,'Diamond','#73baff'],[1750,'Elite','#ee92fd']]
 const mpRank=n=>mpTiers.filter(x=>n>=x[0]).pop()||mpTiers[0]
@@ -5055,7 +5273,7 @@ function mpLobby(){
  }).join('')
  screenEl.innerHTML=`<div class="page mpPage"><div class="row"><h1>${end?'Results':'Race lobby'}</h1>
  <span id="mpAlert" role="status"></span><small>${s.ranked?'Ranked':'Casual'} · ${routes[s.map]} · ${mpLengths[s.feet]}</small>
- ${btn('mpCopy',room.code,'mpCodeTag')}</div>
+ ${room.phase==='lobby'?btn('friendsOpen','Invite friends'):''}${btn('mpCopy',room.code,'mpCodeTag')}</div>
  <div class="mpRules">${s.roll?s.roll+' MPH roll':'Standing start'}  /  ${s.nos?'NOS allowed':'No NOS'}  /  ${s.cap?s.cap+' HP limit':'Unlimited HP'}  /  ${s.manual?'Manual only':'Open transmission'}  /  ${active.length} of ${s.slots} players</div>
  <div class="mpCards">${cards}${end?'':'<article class="mpCard mpOpen">Open lane</article>'.repeat(Math.max(0,s.slots-order.length))}</div>
  <div class="row mpActions">${btn('mpLeave','Leave')}${btn('mpCars','Change car','mpChange')}<small class="push">${end&&me.place===1?'Victory · 2,500 credits':all?'All drivers ready':end?'Ready up for a rematch':'Share the room code with friends'}</small>
@@ -6767,7 +6985,7 @@ function simulate(dt){
  const accel=Math.min(17.7*grip*(1+r.nosHP/1000),16.8*strength*torque*Math.sqrt(52/max))*punch*launchGrip
  const before=r.speed
  if(r.stepHold)r.speed=r.stepHold.speed
- else if(r.brake||r.slip)r.speed=Math.max(0,r.speed-dt*54)
+ else if(r.brake||r.slip)r.speed=Math.max(0,r.speed-dt*brakeRate())
  else if(isEV()&&throttle){
   const rate=60/evTime(vehicle())
   const above=Math.max(0,before-60)
@@ -8327,8 +8545,8 @@ function shop(inventory){
  <div class="panel preview partView"><small>${cars[vehicle().id].name} / ${actualGlow?'Current car':on?'Stock preview':'Fit preview'}</small>
  <canvas id="preview" width="240" height="90"></canvas>
  ${p.cat==='seat'?'<canvas id="cabin" width="34" height="24" aria-label="Cabin close-up"></canvas>':''}
- <h2>${p.name}</h2><p>${(p.cat==='cam'&&engine()==='Rotary'?'Incompatible':effect(p))}${p.cat==='cam'&&engine()==='Rotary'?'':p.cat==='light'?' • '+carMass(vehicle())+' → '+carMass(preview)+' lb':styleCats.has(p.cat)||['transmission','nos','seat','fly','diff','pulse','twoStep'].includes(p.cat)?'':' • '+power()+' → '+power(preview)+' HP'}</p>
- <small>${p.cat==='twoStep'?'Turbo required. Release R within 10 seconds at peak or the engine blows.':p.evOnly?'Ioniq 5N only • 700 HP • 2.7s to 60 • 250 MPH':p.cat==='cam'||p.cat==='engine'?engineLabel(preview)+(engine(preview)==='Rotary'?' • No cams':p.cat==='engine'&&on?' • Stock preview':p.cat==='cam'&&on?' • Stock idle':p.cat==='cam'?' • Fades by 1,800 RPM':p.crateHP?' • Replaces base engine':' • Swap') :p.bull?'Replaces base engine • Keeps bolt-ons':p.twin?'Rear bumper delete included':p.limited?'Limited • 2FAST':p.style?'Custom series':p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
+ <h2>${p.name}</h2><p>${(p.cat==='cam'&&engine()==='Rotary'?'Incompatible':effect(p))}${p.cat==='cam'&&engine()==='Rotary'?'':p.cat==='light'?' • '+carMass(vehicle())+' → '+carMass(preview)+' lb':styleCats.has(p.cat)||['transmission','nos','seat','fly','diff','pulse','twoStep','brakes'].includes(p.cat)?'':' • '+power()+' → '+power(preview)+' HP'}</p>
+ <small>${p.cat==='brakes'?'100 to 0 MPH  /  '+(100/brakeRate()).toFixed(2)+'s → '+(100/brakeRate(preview)).toFixed(2)+'s':p.cat==='twoStep'?'Turbo required. Release R within 10 seconds at peak or the engine blows.':p.evOnly?'Ioniq 5N only • 700 HP • 2.7s to 60 • 250 MPH':p.cat==='cam'||p.cat==='engine'?engineLabel(preview)+(engine(preview)==='Rotary'?' • No cams':p.cat==='engine'&&on?' • Stock preview':p.cat==='cam'&&on?' • Stock idle':p.cat==='cam'?' • Fades by 1,800 RPM':p.crateHP?' • Replaces base engine':' • Swap') :p.bull?'Replaces base engine • Keeps bolt-ons':p.twin?'Rear bumper delete included':p.limited?'Limited • 2FAST':p.style?'Custom series':p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
   ${['engine','cam'].includes(p.cat)?'<small id="engineStatus">Press Test to hear this build</small>':''}
  <div class="stockBar"><span>Owned <b>${total}</b></span><span>Installed <b>${used}</b></span><span>Free <b>${free}</b></span></div> ${partControls(p,on,free)}</div></div></div>`
  bindSearch();drawPreview('preview',preview)
@@ -8438,6 +8656,7 @@ function settings(){
  <h2>Controls</h2><p>1–5 • Main menus　 Esc • Garage　 F • Fullscreen<br>W / ↑ • Gas　 S / ↓ • Brake　 W + S • Burnout<br>E • Shift up　 Q • Downshift　 Hold Shift / Space • NOS<br>L • Launch control　 P • Pause　 Enter • Stage / retry</p><p>Lift within 3 seconds at redline. Shift back up within 1 second after an overrev.</p><small class="bottom">Project Redline / v3.0</small></div></div></div>`
 }
 function render(){
+ if(pals.open&&(page==='driving'||cc.crash||cc.watch))friendsClose()
  cancelAnimationFrame(frame);silence();musicState();main.classList.toggle('low',!!save.low)
  main.classList.toggle('racing',page==='driving')
  $('wallet').innerHTML=sym('wins')+save.wins+' <small>Wins</small>'+rep()+' <small>REP</small>'+sym('cash')+'<span class="accent">'+money(save.cash)+'</span>'
@@ -8461,6 +8680,7 @@ function render(){
 }
 function action(k){
  unlock();hit()
+ if(friendAction(k))return
  if(k!=='fit'&&k!=='spare')removedGlow=null
  if(redScene)return redAction(k)
  if(crewAction(k))return
@@ -8588,6 +8808,11 @@ document.addEventListener('click',e=>{
  if(!e.detail)Array.from(document.querySelectorAll('[data-do]')).find(x=>x.dataset.do===k&&x.offsetWidth)?.focus()
 })
 document.addEventListener('keydown',e=>{
+ if(pals.open){
+  if(e.code==='Escape'){e.preventDefault();friendsClose()}
+  else if(e.code==='Enter'&&e.target.id==='palCode'){e.preventDefault();if(!e.repeat)action('palAdd')}
+  return
+ }
  if(redScene){if(e.code==='Escape'&&redStep<3)redFrame(redStep+1);return}
  if(!$('intro').hidden){
   if(!$('news').hidden&&['Escape','Enter'].includes(e.code)){e.preventDefault();closeUpdates()}
@@ -8640,13 +8865,16 @@ function openUpdates(){
  $('continueNews').focus({preventScroll:true})
 }
 function closeUpdates(){
- setIntro(false);unlock();hit();musicState()
+ setIntro(false);if(pals.enabled&&!pals.timer&&!pals.busy)friendsCall('sync');unlock();hit();musicState()
  $('newsButton').focus({preventScroll:true})
  if(redPending()&&page!=='driving')showRed()
 }
 $('closeNews').onclick=$('continueNews').onclick=closeUpdates
 $('newsButton').onclick=openUpdates
 $('overlay').onclick=e=>{if(e.target===$('overlay'))action('dismiss')}
+document.addEventListener('visibilitychange',()=>{
+ if(pals.enabled&&!document.hidden&&$('intro').hidden&&!pals.busy)friendsCall('sync')
+})
 setIntro(true)
 const splashContext=$('splashScene').getContext('2d')
 splashContext.imageSmoothingEnabled=false
