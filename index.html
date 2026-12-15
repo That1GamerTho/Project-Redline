@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 4.0.12</title>
+<title>Project Redline • 4.0.14</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -140,6 +140,15 @@ kbd{color:white;font-size:14px;background:#0f1421;border:1px solid #778191;paddi
 #results .panel.loss{border-color:var(--red)}
 #results .panel.loss h1{color:#ff7652}
 #results .panel.trial h2{font-size:21px}
+.sprintSlip{padding:13px 16px;background:#080f1d;border:1px solid #34435d;border-radius:6px}
+.sprintSlip>small{text-transform:uppercase;letter-spacing:2px;color:#829bb5;font-size:13px}
+.sprintSlip>div{display:grid;grid-template-columns:repeat(3,1fr);margin-top:9px;color:#bdcddd;font-size:15px}
+.sprintSlip b{display:block;color:#f4f7ff;font:700 22px Consolas,monospace;margin-top:3px}
+.sprintSlip span:first-child b{color:#72f2db}
+.panel.sprintPane{gap:10px}
+.sprintPane p{font:18px/1.3 Arial;margin:0 0 4px}
+.sprintPane h2{font-size:29px}
+#splitTime.timed{border-color:#69ffcf;color:#69ffcf}
 #results .panel.trial h1{font-size:38px}
 #results .panel .row button:focus-visible{outline:2px solid white}
 
@@ -453,7 +462,7 @@ nav button:last-child{flex:1.13}
 
 .worldGrid{display:grid;grid-template-columns:1fr 284px;gap:18px;height:438px}
 .worldTable{background:#0c1423;border:2px solid #32435d;border-radius:8px;overflow:hidden}
-.worldLine{display:grid;grid-template-columns:66px 58px 184px minmax(0,1fr) 83px 100px 108px;align-items:center;height:62px;padding:0 14px;border-bottom:1px solid #25344b;font:700 16px Arial;background:linear-gradient(95deg,color-mix(in srgb,var(--medal,#34435e) 12%,transparent),transparent 55%)}
+.worldLine{display:grid;grid-template-columns:56px 54px 166px minmax(0,1fr) 72px 88px 84px 104px;align-items:center;height:62px;padding:0 14px;border-bottom:1px solid #25344b;font:700 16px Arial;background:linear-gradient(95deg,color-mix(in srgb,var(--medal,#34435e) 12%,transparent),transparent 55%)}
 .worldLine .worldDriver,.mpCard .mpDriver{display:flex;align-items:center;gap:5px;min-width:0}
 .worldDriver em,.mpDriver em{min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis}
 .swimmerMark{display:inline-flex;flex:none;color:#64f4e3;vertical-align:middle;align-items:center}
@@ -470,6 +479,7 @@ nav button:last-child{flex:1.13}
 .worldLine span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-right:8px}
 .worldLine span:last-child{text-align:right;color:#75f6e9;font:italic 1000 21px Arial}
 .worldLine span:nth-child(4){color:#b2bfd5;font-size:15px}
+.worldLine:not(.worldHead) span:nth-child(7){font:700 15px Consolas,monospace;color:#e1ebff}
 .worldLine.myLine{background:#113444;box-shadow:inset 4px 0 #4fe9d5}
 .worldHead{background:#202f45;height:43px;text-transform:uppercase;letter-spacing:1px}
 .worldHead span,.worldHead span:last-child,.worldHead span:nth-child(4){font:900 13px monospace;color:#b5c9dc}
@@ -573,10 +583,10 @@ nav button:last-child{flex:1.13}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 4.0.12 · Cockpit</small>
-  <h2>Side gauges</h2>
-  <p>Boost and NOS gauges now sit above the steering wheel. Choose one or both in Garage → Customize → Side Gauges.</p>
-  <p>Amber Rally now has larger digital readings, separate needle sweeps and a centered NOS meter. Press V in Cruise or NoHesi to see your gauges.</p>
+  <small class="kicker">Version 4.0.14 · NoHesi &amp; Workshop</small>
+  <h2>Solo acceleration tests</h2>
+  <p>Open Workshop → 0–60 Test to time your current build on an empty drag strip. Get your 0–60 time, quarter-mile time and finish speed.</p>
+  <p>In first-person NoHesi, an amber triangle in a side mirror warns you when a lane change could cause a collision.</p>
   <div class="newsMore"><div><small>Career • 75 medals</small><p>Open Race → Career for route challenges, bonus cash and REP.</p></div>
   <div><small>Hold for nitrous</small><p>Hold Shift or Space. Bigger shots raise the risk of engine failure.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
@@ -2203,7 +2213,7 @@ function carSprite(v){
  const style=byId[v.equipped.wheels]?.tier??factoryWheel(v.id,m)
  const black=!v.equipped.wheels&&[evID,horseID,13,65,167,180,187].includes(v.id)
  const white=!!m?.flags.includes('whitewall')&&!v.equipped.wheels
- const finish=byId[v.equipped.rimfinish]?.tier||(!v.equipped.wheels&&m?.series?(m.aero>=2?2:1):0),neon=neonColors[(byId[v.equipped.neon]?.tier||0)-1],lens=lampColors[(byId[v.equipped.lampkit]?.tier||0)-1]||'#c6eeff'
+ const finish=byId[v.equipped.rimfinish]?.tier||(!v.equipped.wheels&&m?.series?(m.aero>=2?2:1):0),lens=lampColors[(byId[v.equipped.lampkit]?.tier||0)-1]||'#c6eeff'
  const key=[style,!!v.equipped.tires,black,white,finish].join('-')
  if(!wheelFrames.has(key))wheelFrames.set(key,[])
  const frames=wheelFrames.get(key)
@@ -2211,6 +2221,7 @@ function carSprite(v){
   const scale=w/208,shadow=pens(g)
   g.save();g.translate(Math.round(x),Math.round(y));g.scale(scale,scale)
   shadow.box(inset,74,208-2*inset,4,'#05081699');shadow.box(inset+14,75,180-2*inset,3,'#050713')
+   const neon=neonColors[(byId[v.equipped.neon]?.tier||0)-1]
    if(neon){
     const [a,b]=design.ax
     for(let i=0;i<6;i++)shadow.box(a+6+i*3,69+i,b-a-12-i*6,11-i*2,neon+'32')
@@ -3416,6 +3427,128 @@ function throughGlass(r,x,y,w,h,mirror,side=0){
 
 
 // Interior trim and mirrors in the same pixel space as the highway.
+// Keep the carbon surround on the cached wheel. The lights update with the engine.
+function circuitSurround(g){
+ g.save()
+ g.lineCap='round'
+ for(const [radius,width,color] of [[145,26,'#06070b'],[145,23,'#3a414e'],[145,21,'#08090d'],[153,1,'#8a94a0'],[137,1,'#30343c']]){
+  g.beginPath();g.arc(0,0,radius,-Math.PI/2-.61,-Math.PI/2+.61)
+  g.lineWidth=width;g.strokeStyle=color;g.stroke()
+ }
+ const {box:b}=pens(g)
+ b(-19,-155,38,21,'#454d57');b(-18,-154,36,19,'#020409')
+ g.restore()
+}
+function circuitLights(r){
+ if(r.failure)return 0
+ if(r.rpm>=7500)return Math.floor(r.time*5)%2===0?6:0
+ return Math.min(6,Math.max(0,1+Math.floor((r.rpm-3200)/780)))
+}
+function circuitDisplay(r){
+ const g=r.g,{box:b,glow,label}=pens(g),lit=circuitLights(r)
+ g.save()
+ for(const sign of [-1,1])for(let i=0;i<6;i++){
+  g.save();g.rotate(sign*(.55-.077*i))
+  b(-5,-151,10,12,'#030307')
+  const on=i<lit
+  if(on&&!save.low)glow(0,-145,10,'#ff160578')
+  b(-4,-149,8,8,on?'#b00c0a':'#27181d')
+  b(-3,-148,6,6,on?'#ff2915':'#37191b')
+  if(on)b(-2,-147,4,3,'#ff9481')
+  g.restore()
+ }
+ g.textAlign='center';g.textBaseline='alphabetic'
+ label(Math.round(r.rpm),0,-145,10,r.rpm>=7500?'#ff705a':'#ebf8ff')
+ label('RPM',0,-137,7,'#99b6c9')
+ g.restore()
+}
+// Reflect only visible overrun plumes, clipped to the top mirror's glass.
+function mirrorExhaust(r,x,y,w,h){
+ const tone=r.overrunTone
+ if(!(r.pop>0)||!tone?.flame||r.jet||r.failure||isEV())return
+ if(tone.whistle&&tone.hold-r.pop>=2.69)return
+ const g=r.g
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip()
+ for(const side of [-1,1]){
+  g.save()
+  g.translate(x+w/2+side*46,y+h-1)
+  g.scale(side,1);g.rotate(.81);g.scale(.51,.71)
+  tailFire(g,r,0,0,true)
+  g.restore()
+ }
+ g.restore()
+}
+function boardDuration(ms){
+ if(!Number.isFinite(ms)||ms<=0)return '—'
+ const sec=Math.floor(ms/1000),hh=Math.floor(sec/3600),mm=Math.floor(sec/60)%60
+ return (hh?hh+':':'')+String(mm).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
+}
+
+// NoHesi moves seven lanes per second. Share the collision bounds with the warning lights.
+const cutMotion={rate:7,overlap:.55,rear:-20,front:22}
+function unsafeMerge(r,side){
+ if(!side||r.done||r.crashed)return false
+ const {rate,overlap,rear,front}=cutMotion
+ // While steering, keep watching the lane being entered on that side.
+ const dest=side>0?Math.floor(r.lane)+1:Math.ceil(r.lane)-1
+ if(dest<0||dest>3)return false
+ const distance=Math.abs(dest-r.lane)
+ const enter=Math.max(0,distance-overlap)/rate,finish=distance/rate
+ return r.traffic.some(n=>{
+  if(n.lane!==dest)return false
+  const gap=n.d-r.d,closing=((n.pace??n.speed)-r.speed)*1.46667
+  const a=gap+closing*enter,z=gap+closing*finish
+  // A car already queued behind us will match our speed once we enter its lane.
+  if(closing>0&&a<=-24)return false
+  return Math.min(a,z)<front&&Math.max(a,z)>rear
+ })
+}
+function blindLamp(g,x,y,side,on){
+ const {box:b,poly:p,glow}=pens(g)
+ g.save();g.translate(x,y);g.scale(side,1)
+ if(on&&!save.low)glow(0,0,16,'#ff8a00aa')
+ p('#090e18',-11,8,0,-10,11,8)
+ p(on?'#ffb81f':'#555f70',-9,7,0,-8,9,7)
+ b(-1,-3,2,5,ink);b(-1,4,2,2,ink)
+ if(on){b(10,-6,2,5,gold);b(13,-8,2,6,gold)}
+ g.restore()
+}
+
+function sprintPanel(v){
+ const s=v.sprintSlip
+ const valid=s&&[s.quarter,s.mph].every(n=>Number.isFinite(n)&&n>=0)
+ const time=n=>Number.isFinite(n)?n.toFixed(3)+' s':'—'
+ const shift=gearbox(v).mode==='select'&&!isEV(v)?btn('assist',automatic?'Automatic shifts':'Manual shifts · E / Q'):shiftOption(false)
+ return `<small class="kicker">Ignition Strip · Solo · 1,320 ft</small><h2>0–60 MPH test</h2>
+ <p>Stage your car and hold gas for green. Timing starts when you move. Keep going past 60 MPH to finish the quarter mile.</p>
+ <div class="sprintSlip"><small>${valid?'Last run':'No runs yet'}</small><div><span>0–60 MPH<b>${valid?time(s.sixty):'—'}</b></span><span>¼ mile<b>${valid?time(s.quarter):'—'}</b></span><span>Finish<b>${valid?Math.round(s.mph)+' MPH':'—'}</b></span></div></div>
+ ${shift}${btn('sprintRun','Start test','primary bottom')}`
+}
+function sprintStep(r,before,dt){
+ if(r.testStart==null){
+  if(r.speed<=0)return
+  r.testStart=r.time-dt
+ }
+ const end=r.time-r.testStart,delta=r.speed-before
+ const fraction=r.d>=1320?Math.max(0,Math.min(1,1-(r.d-1320)/Math.max(1e-10,(before+r.speed)*.73333*dt))):1
+ if(r.sixty==null&&before<60&&r.speed>=60){
+  const f=(60-before)/delta
+  if(f<=fraction)r.sixty=end-dt*(1-f)
+ }
+ if(r.d>=1320){
+  r.quarter=end-dt*(1-fraction)
+  r.speed=before+fraction*delta;r.d=1320
+ }
+}
+function sprintResults(r){
+ const s={sixty:r.sixty??null,quarter:r.quarter,mph:r.speed}
+ trial.car.sprintSlip=s;persist()
+ $('results').innerHTML=`<div class="panel trial"><small class="kicker">Workshop · Solo test</small>
+ <h1>${s.sixty==null?'Below 60 MPH':s.sixty.toFixed(3)+' s'}</h1><h2>0–60 MPH</h2>
+ <p>¼ mile in ${s.quarter.toFixed(3)} s · ${Math.round(s.mph)} MPH · ${power()} HP</p>
+ <div class="row">${btn('tune','Workshop')}${btn('start','Retry','primary')}</div></div>`
+}
+
 function driverMirror(r,x,y,w,h,side){
  const g=r.g,{box:b}=pens(g)
  const paint=driverPaint()
@@ -3423,11 +3556,12 @@ function driverMirror(r,x,y,w,h,side){
  b(x-2,y-5,w+4,2,side?paint:'#677082')
  b(x+2,y+h+4,w-4,1,'#303647')
  throughGlass(r,x,y,w,h,true,side)
+ if(side===0)mirrorExhaust(r,x,y,w,h)
  if(side){
   const X=side<0?x+w:x
   roadPolygon(g,shade(paint,.72),X,y+9,X-side*10,y+h,X,y+h)
-  // Amber proximity lamp covers the few feet beside the driver.
-  if(r.traffic.some(n=>Math.abs(n.lane-r.lane-side)<.6&&Math.abs(n.d-r.d)<22)){
+  if(r.noHesi)blindLamp(g,X-side*18,y+13,side,unsafeMerge(r,side))
+  else if(r.traffic.some(n=>Math.abs(n.lane-r.lane-side)<.6&&Math.abs(n.d-r.d)<22)){
    b(X-side*14-3,y+5,6,6,gold);b(X-side*14-1,y+6,2,3,ink)
   }
  }
@@ -3462,7 +3596,7 @@ function steeringWheel(style=0){
   }
  }else if(style===3){
   ring(145,21,'#670e28');ring(150,8,'#d5233d');ring(153,2,'#ff835b')
-  for(let j=-4;j<=4;j++)b(j*10-3,-149+j*j*.35,7,7,j===0?snow:gold)
+  circuitSurround(g)
  }
  p('#111928',-35,22,-12,137,12,137,35,22)
  for(const sign of [-1,1]){
@@ -3589,6 +3723,7 @@ function cockpitPaint(r,v=vehicle()){
  if(r.jet)glow(384,293,82,'#3297ff42')
  g.save();g.translate(384,404);g.rotate(r.steer)
  g.drawImage(steeringWheel(v.rim),-182,-182)
+ if(v.rim===3)circuitDisplay(r)
  g.restore()
 }
 
@@ -3808,12 +3943,12 @@ function cutStep(r,dt){
  }
  const delta=r.target-r.lane
  r.steer+=(Math.sign(delta)*.59-r.steer)*Math.min(1,dt*(delta?15:9))
- r.lane+=Math.sign(delta)*Math.min(Math.abs(delta),dt*7)
+ r.lane+=Math.sign(delta)*Math.min(Math.abs(delta),dt*cutMotion.rate)
  const merged=priorLane!==r.lane&&r.lane===r.target
  if(r.time-r.lastCut>comboWindow)r.combo=0
  let scored=[]
  for(const n of r.traffic){
-  const gap=n.d-r.d,near=Math.abs(n.lane-r.lane)<.55
+  const gap=n.d-r.d,near=Math.abs(n.lane-r.lane)<cutMotion.overlap
   let pace=n.speed
   // Traffic behind the player queues instead of hitting a stationary car at spawn.
   if(near&&gap<=-24&&gap>-34)pace=Math.min(pace,r.speed)
@@ -3821,7 +3956,7 @@ function cutStep(r,dt){
   n.d+=pace*h;n.pace=pace;n.turn+=advanceWheel(pace,dt)
   const dist=n.d-r.d
   if(dist>25&&!n.scored)n.passed=false
-  if(near&&dist> -20&&dist<22){
+  if(near&&dist>cutMotion.rear&&dist<cutMotion.front){
    r.crashed=true;return
   }
   if(!n.passed&&dist<=-23&&r.speed>pace){
@@ -4387,7 +4522,7 @@ function mpDraw(r,g){
   const x=cam+(o.display-r.d)*pixelsPerFoot
   if(x+w<=0||x>=512)return
   const bottom=top+step*(i+1),y=bottom-11-w*77/208
-  if(o.mine)b(x,bottom-12,w,1,'#6affed')
+
   o.sprite(g,x,y,w,o.mine?r.turn:o.display/7,!save.low,o.mine?r.rearSlip:0)
   if(o.mine&&(r.jet||r.pop>0)){
    g.save();g.translate(x,y);g.scale(w/158,w/158);tailFire(g,r,0,0);g.restore()
@@ -4483,14 +4618,14 @@ function worldRow(x){
  driver.className='worldDriver';name.textContent=x.nickname;name.title=x.nickname;driver.append(name)
  if(worldRed(x))driver.insertAdjacentHTML('beforeend',redMark());else if(certified)driver.insertAdjacentHTML('beforeend',swimmerMark())
  row.append(driver)
- for(const val of [cars[variant??x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',x.points.toLocaleString()]){
+ for(const val of [cars[variant??x.car]?.name||'Unknown',x.combo+'×',x.mph+' MPH',boardDuration(x.duration_ms),x.points.toLocaleString()]){
   const cell=document.createElement('span');cell.textContent=val;cell.title=val;row.append(cell)
  }
  return row
 }
 function worldPage(){
  screenEl.innerHTML=`<div class="page world"><div class="row"><h1>Global leaderboard</h1>${btn('worldRefresh','Refresh','',!worldReady||worldBusy)}${btn('cruise','‹ NoHesi')}</div>
- <div class="worldGrid"><div class="worldTable"><div class="worldLine worldHead"><span>Rank</span><i></i><span>Driver</span><span>Car</span><span>Combo</span><span>Speed</span><span>Points</span></div>
+ <div class="worldGrid"><div class="worldTable"><div class="worldLine worldHead"><span>Rank</span><i></i><span>Driver</span><span>Car</span><span>Combo</span><span>Speed</span><span>Time</span><span>Points</span></div>
  <div id="worldRows" aria-live="polite"></div></div>
  <div class="panel worldSide"><small class="kicker">NoHesi / Top 100</small><h2 id="worldPlace">Unranked</h2><small id="worldScore"></small>
  <div class="worldLocal">Local best <b>${save.swimBest.toLocaleString()}</b></div>
@@ -4509,7 +4644,7 @@ function worldPage(){
   catch(e){if(!worldRead(':session'))throw e;board=await worldRPC('board',{},false);note.textContent=e.message}
   if(!list.isConnected)return
   const mine=board.rows.find(x=>x.mine)
-  if(mine){$('worldPlace').textContent='World #'+mine.place;$('worldScore').textContent=mine.points.toLocaleString()+' pts • '+board.total.toLocaleString()+' drivers'}
+  if(mine){$('worldPlace').textContent='World #'+mine.place;$('worldScore').textContent=mine.points.toLocaleString()+' pts • '+boardDuration(mine.duration_ms)+' · '+board.total.toLocaleString()+' drivers'}
   if(mine&&worldRed(mine))$('worldPlace').insertAdjacentHTML('beforeend',redMark());else if(mine&&worldCertified(mine))$('worldPlace').insertAdjacentHTML('beforeend',swimmerMark())
   if(!board.rows.length){blank('No ranked runs yet. Set the first score.');return}
   list.className='';list.replaceChildren(...board.rows.filter(x=>x.place<=100).map(worldRow))
@@ -4557,7 +4692,7 @@ function swimMenu(){
  <canvas id="swimCar" width="240" height="90" aria-label="Riptide Lamborghini"></canvas><canvas id="swimShirt" width="40" height="36" aria-label="Certified Swimmer tee"></canvas></div></div>
  <div class="panel swimInfo"><small class="kicker">45 MPH start  /  No police</small>
  <div class="row"><h2>NoHesi</h2><small>Best　${save.swimBest.toLocaleString()} pts</small></div>
- <p>Change lanes just before passing a car or merge close ahead after passing. One cut per car. A collision ends your run.</p>
+  <p>Cut close before or after passing. One cut per car. Amber mirror triangles warn of risky merges. A crash ends the run.</p>
   <p>Cuts pay <b>100–200 pts</b>. Cut again within 12s for +10. Speed adds <b>+5 at 90 MPH</b>, +10 at 120, +15 at 150 and +20 at 180+.</p>
   <div class="redGoal">${redMark()} Redline Certified · ${save.redCertified?'Earned':'150,000 pts in one run'}</div>
  <small>W / S　Gas & brake　 •　 A / D　Steer</small>
@@ -4773,7 +4908,7 @@ function sideHighway(r){
   for(let i=0;i<16;i++)b(768-(r.d*(4.6+i*.1)+i*131)%860,112+i*13,r.speed*.3,1,r.jet?'#53d9ff66':'#e4f4ff33')
  }
  if(!r.failure){
-  b(px+8,py+42,96,2,'#4adeff')
+
   p('#7dfcff',px+49,py-5,px+63,py-5,px+56,py)
  }
  r.player(g,px,py,112,r.turn,true,r.rearSlip)
@@ -4884,13 +5019,13 @@ function breakCar(r,reason){
  document.querySelector('.hud').hidden=true
  failureSound(engine)
  const title=engine?'Engine blown':'Gearbox broken'
- const place=r.cruise?highways[highway]:trial?'Test drive':r.cup?'Eliminated • Round '+(r.heat+1):routes[route]
+ const place=r.cruise?highways[highway]:trial?.sprint?'0–60 test':trial?'Test drive':r.cup?'Eliminated • Round '+(r.heat+1):routes[route]
  const tip=r.nosFailure?'NOS overload at +'+r.nosHP+' HP. Try shorter bursts or a smaller shot.':engine?'Release the gas or shift before the redline timer expires.':'Shift back up within one second of an overrev.'
  $('results').hidden=false
  if(r.noHesi)swimFinish(r,title)
  else $('results').innerHTML=`<div class="panel loss"><small class="kicker">${place} • DNF</small>
  <h1>${title}</h1><h2>${Math.round(r.speed)} MPH • ${r.cruise?(r.d/5280).toFixed(2)+' MI':r.time.toFixed(2)+' s'}</h2>
- <p>${tip}</p><div class="row">${trial?btn('dealer','Showroom'):btn('garage','Garage')+btn(r.cruise?'cruise':'race',r.cruise?'Maps':'Events')}${btn(r.cruise?'freeway':'start',r.cup?'New tournament':'Retry ↵','primary')}</div></div>`
+ <p>${tip}</p><div class="row">${trial?.sprint?btn('tune','Workshop'):trial?btn('dealer','Showroom'):btn('garage','Garage')+btn(r.cruise?'cruise':'race',r.cruise?'Maps':'Events')}${btn(r.cruise?'freeway':'start',r.cup?'New tournament':'Retry ↵','primary')}</div></div>`
  // Animate a separate copy, leaving the result and saved car untouched.
  const scene={...r,ai:{...r.ai},traffic:r.traffic?.map(n=>({...n})),cop:r.cop&&{...r.cop},smoke:[]}
  let last=performance.now()
@@ -5332,12 +5467,13 @@ function stage(){
  race={rival,cup,heat,redTime:0,misshift:0,box:gearbox(),auto:autoEnabled(cruise),clutch:false,armed:0,clock:-9,burnTime:0,nosHP:0,time:0,speed:0,gear:1,rpm:900,d:0,delay:0,gas:false,brake:false,burn:false,launch:false,
   jet:false,pop:0,popTimer:0,popCount:0,impact:0,kick:0,pass:0,lead:0,boost:0,nos:100,nosHeld:new Set(),nosLoad:0,nosLimit:nosLimit(),spray:false,turn:0,rearSlip:0,hot:0,perfect:0,flash:0,message:'',paused:false,done:false,
   ai:{v:0,d:0,gear:1,delay:tuned?.19-.025*heat:.22+Math.random()*.27,shift:tuned?.155-.018*heat:0,strength:strengths[level]*(cup?1+.055*heat:.985+Math.random()*.03),turn:0},
-  smoke:[],layers:cruise?null:courseArt(route),player:carSprite(vehicle()),opponent:carSprite({...fresh((cars.length+vehicle().id+1+Math.floor(Math.random()*(cars.length-1)))%cars.length),equipped:{paint:'paint'+[1,4,0,5,2][rival],spoiler:'spoiler2',wheels:'wheels1'}})}
+  smoke:[],layers:cruise?null:courseArt(route),player:carSprite(vehicle()),opponent:trial?.sprint?null:carSprite({...fresh((cars.length+vehicle().id+1+Math.floor(Math.random()*(cars.length-1)))%cars.length),equipped:{paint:'paint'+[1,4,0,5,2][rival],spoiler:'spoiler2',wheels:'wheels1'}})}
  if(isEV()){race.nos=0;race.rpm=0}
+ if(trial?.sprint)race.sprint=true
  if(cruise)beginHighway(race)
  screenEl.innerHTML=`<canvas id="raceScene" width="${cruise?768:512}" height="${cruise?312:208}"></canvas><div class="hud"><div class="row">
  ${cruise?`${btn('endCruise','End cruise')}${btn('camera',cameraName(),'cameraSwitch')}<h3 class="push">${highways[highway]}</h3><small id="passCount"></small><strong id="heat"></strong><h2 id="timer" class="accent"></h2>${btn('pause','Pause • P')}</div></div><div id="signal" class="cruiseSignal"></div>`:`
- ${btn('race',cup?'‹ Forfeit':'‹ Exit')}<h2 class="push">${trial?'Test drive':routes[route]}</h2><h3>${trial?cars[trial.car.id].name:(cup?classes[level]+' • '+(heat+1)+'/3 • ':'')+'VS '+rivals[rival]}</h3><h2 class="accent" id="timer">0.000</h2>${btn('pause','Pause • P')}</div>
+ ${btn('race',race.sprint?'‹ Workshop':cup?'‹ Forfeit':'‹ Exit')}<h2 class="push">${race.sprint?'0–60 MPH test':trial?'Test drive':routes[route]}</h2><h3>${trial?cars[trial.car.id].name:(cup?classes[level]+' • '+(heat+1)+'/3 • ':'')+'VS '+rivals[rival]}</h3><h2 class="accent" id="timer">0.000</h2>${btn('pause','Pause • P')}</div>
  <div id="track"><i></i><b></b></div></div><div id="signal"></div><div id="staging">
  <div><strong id="phase"></strong><span id="stageTime"></span></div>
  <div id="heatBar"><i></i></div>
@@ -5575,9 +5711,11 @@ function simulate(dt){
  r.rpm=r.clutch?r.rpm+((r.gas?7600:900)-r.rpm)*Math.min(1,dt*6):r.slip?7100:Math.min(7800,Math.max(900,r.speed/max*7600,r.gas&&r.gear===1?3200:0))
  if(isEV())r.rpm=r.slip?4800:Math.round(7600*r.speed/max)
  r.d+=(before+r.speed)*.73333*dt;r.turn+=advanceWheel(r.speed,dt)
+ if(r.sprint)sprintStep(r,before,dt)
  if(checkDamage(r,dt,spraySeconds))return
  if(r.cruise){highwayStep(r,dt);return}
  if(r.online)return
+ if(r.sprint)return
  a.delay-=dt
  if(a.delay<=0){
   a.v+=dt*Math.max(.15,13.9*a.strength/(1+.29*(a.gear-1))-.0003*a.v*a.v)
@@ -5626,6 +5764,7 @@ function finish(){
  frame=requestAnimationFrame(coast)
  if(trial){
   $('results').hidden=false
+  if(r.sprint)return sprintResults(r)
   $('results').innerHTML=`<div class="panel trial"><small class="kicker">Showroom • Stock test</small><h2>${cars[trial.car.id].name}</h2><h1>${r.time.toFixed(3)} s</h1>
   <p>Quarter mile • ${Math.round(r.speed)} MPH • ${power()} HP</p><div class="row">${btn('dealer','Showroom')}${btn('start','Retry','primary')}</div></div>`
   return
@@ -5704,14 +5843,15 @@ function paintRace(dt,r=race){
   const gap=r.ai.d-r.d
   const gapText=r.online?'P'+r.position+' / '+mp.room.players.length:trial?'SOLO':Math.abs(gap)<3?'EVEN':Math.round(Math.abs(gap))+' FT '+(gap>0?'BEHIND':'AHEAD')
   const left=Math.max(0,Math.ceil(limit()-r.d))
-  const value=gapText+'   /   '+left+' FT LEFT'
+  const value=(r.sprint?(r.sixty!=null?'0–60 MPH   '+r.sixty.toFixed(3)+' s':r.testStart==null?'READY':'0–60 MPH'):gapText)+'   /   '+left+' FT LEFT'
   if(split.textContent!==value)split.textContent=value
   split.classList.toggle('closing',left<330)
+  split.classList.toggle('timed',r.sixty!=null)
  }
  $('raceScene').classList.toggle('spraying',r.jet)
  $('signal').classList.toggle('perfect',r.message==='PERFECT SHIFT'&&r.flash>0)
  if(r.shownGas!==r.gas){$('gas').firstChild.textContent=r.gas?'On':'Gas';r.shownGas=r.gas}
- $('timer').textContent=r.time.toFixed(3)+' s'
+ $('timer').textContent=(r.sprint?(r.quarter??(r.testStart==null?0:r.time-r.testStart)):r.time).toFixed(3)+' s'
  $('track').firstElementChild.style.width=Math.min(100,r.d/limit()*100)+'%'
  $('track').lastElementChild.hidden=!!trial
  $('track').lastElementChild.style.left=Math.min(100,r.ai.d/limit()*100)+'%'
@@ -5777,7 +5917,7 @@ function overrun(r,lift){
  r.popCount=lift?tone.pulses:1
  r.popTimer=.008
 }
-function tailFire(g,r,x,y){
+function tailFire(g,r,x,y,reflected=false){
  const {box:b,poly:p,glow}=pens(g),m=cars[vehicle().id].design
  const jet=r.jet
  const height=tier('height')
@@ -5785,12 +5925,12 @@ function tailFire(g,r,x,y){
  const fade=blast?Math.min(1,r.pop*4):hold?Math.min(1,r.pop*5):1
  const length=Math.round((jet?39:28*tone.flame)*(blast||hold?.92+Math.random()*.14:.8+Math.random()*.56)*fade)
  const wobble=Math.round(Math.sin(r.clock*83)*3)
- const a=Math.round(x+((m?.inset||5)+3)*.76)
- const z=Math.round(y+(.76*(height+(m?.flags.includes('bed')?59:64))))
+ const a=reflected?0:Math.round(x+((m?.inset||5)+3)*.76)
+ const z=reflected?0:Math.round(y+(.76*(height+(m?.flags.includes('bed')?59:64))))
  if(tone?.whistle)return isrFire(g,a,z,tone.hold-r.pop)
  if(!save.low){
   glow(a-9,z,jet?32:22,jet?'#357dffac':'#ff4e13b8')
-  b(a-length,Math.round(y+59),length+10,2,jet?'#63c9ff55':'#ff74175a')
+  if(!reflected)b(a-length,Math.round(y+59),length+10,2,jet?'#63c9ff55':'#ff74175a')
  }
  if(blast||hold){
   const size=Math.max(1,Math.round((blast?18:7)*fade)),tip=a-length
@@ -6907,6 +7047,7 @@ function handlePart(p,spare){
   const next=outfitted(p).equipped
   if(p.cat==='transmission')swapBox(v,next.transmission)
   v.equipped=next
+  if(p.cat==='neon')removedGlow=fitted?{v,id:p.id}:null
  }
  persist()
  notify(p.name+(spare?' added to inventory':fitted?' returned to inventory':' installed'))
@@ -7004,6 +7145,7 @@ const btn=(action,text,cls='',disabled=false)=>`<button data-do="${action}" clas
 const money=n=>'¢'+n.toLocaleString('en-US')
 const sections=['garage','dealer','parts','tune','race','character','multiplayer'],titles=['Garage','Dealership','Parts','Workshop','Race','Character','Multiplayer']
 let page='garage',dealerId=1,category='engine',picked='engine0',tab='ratios',color='#ffffff',frame=0
+let removedGlow=null
 const screenEl=$('screen')
 function drawPreview(id,v){
  const g=$(id).getContext('2d');g.clearRect(0,0,240,90);g.imageSmoothingEnabled=false
@@ -7070,12 +7212,12 @@ function shop(inventory){
  }
  if(!pool.length){screenEl.innerHTML='<div class="page"><h1>Inventory</h1><br><p>Your shelves are empty. Buy parts in the store to add them here.</p><br>'+btn('parts','Visit parts store','primary')+'</div>';return}
  if(!list.length){screenEl.innerHTML='<div class="page"><div class="row"><h1>No matching parts</h1><input id="search" class="field" placeholder="Search parts" aria-label="Search parts">'+btn('clearSearch','Clear')+'</div></div>';bindSearch();return}
- const preview=outfitted(p)
+ const actualGlow=p.cat==='neon'&&(on||removedGlow?.v===vehicle()&&removedGlow.id===p.id),preview=actualGlow?vehicle():outfitted(p)
  screenEl.innerHTML=`<div class="page"><div class="row"><h1>${inventory?'Inventory':ev?'5N parts':'Parts store'}</h1>
  <input id="search" class="field" placeholder="Search parts" aria-label="Search parts">${inventory?'':`<select aria-label="Category" id="category">${groups.filter(([,k])=>!ev||evCosmetics.has(k)||k==='ecu').map(([n,k])=>`<option value="${k}" ${k===category?'selected':''}>${n}</option>`).join('')}</select>`}
  ${btn(inventory?'parts':'inventory',inventory?'All parts':'Inventory • '+copies)}</div>
  <div class="split"><div class="grid">${list.map(q=>btn('pick-'+q.id,icon(q)+`<small>${q.ratios?q.ratios.length+'-speed':q.label} • ${q.bull?'Crate':q.twin?'TT':q.limited?'LE':q.style?'Custom':q.special?'X':'T'+q.tier}</small>${q.name}<b>${cardLabel(q)}</b>`,'card '+(q===p?'on':''))).join('')}</div>
- <div class="panel preview partView"><small>${cars[vehicle().id].name} / ${on?'Stock preview':'Fit preview'}</small>
+ <div class="panel preview partView"><small>${cars[vehicle().id].name} / ${actualGlow?'Current car':on?'Stock preview':'Fit preview'}</small>
  <canvas id="preview" width="240" height="90"></canvas>
  ${p.cat==='seat'?'<canvas id="cabin" width="34" height="24" aria-label="Cabin close-up"></canvas>':''}
  <h2>${p.name}</h2><p>${(p.cat==='cam'&&engine()==='Rotary'?'Incompatible':effect(p))}${p.cat==='cam'&&engine()==='Rotary'?'':p.cat==='light'?' • '+carMass(vehicle())+' → '+carMass(preview)+' lb':styleCats.has(p.cat)||['transmission','nos','seat','fly','diff','pulse'].includes(p.cat)?'':' • '+power()+' → '+power(preview)+' HP'}</p>
@@ -7128,12 +7270,12 @@ function exhaustPanel(v){
 }
 function workshopPage(){
  const v=vehicle()
- if(isEV(v))tab='livery'
- screenEl.innerHTML=`<div class="page"><div class="row"><h1>Workshop</h1>${(isEV(v)?['livery']:['ratios','dyno','livery','exhaust']).map(k=>btn(k,k,k===tab?'on':'')).join('')}</div>
+ if(isEV(v)&&tab!=='sprint')tab='livery'
+ screenEl.innerHTML=`<div class="page"><div class="row"><h1>Workshop</h1>${(isEV(v)?['livery']:['ratios','dyno','livery','exhaust']).map(k=>btn(k,k,k===tab?'on':'')).join('')}${btn('sprint','0–60 Test',tab==='sprint'?'on':'primary')}</div>
  <div class="split"><div class="panel"><h2 class="vehicleTitle">${cars[v.id].name} • ${power()} HP</h2>
  <canvas id="art" width="240" height="90"></canvas>
  ${tab==='exhaust'?'<small id="revStatus">Ready • Tap to preview</small><small>'+ (byId[v.equipped.exhaust]?.name||'Stock exhaust')+' • Motor volume '+save.levels.Motor+'%</small>':'<div class="row">'+btn('inventory','Inventory')+btn('parts','Shop parts')+'</div>'}</div>
- <div class="panel">${tab==='ratios'?'<h2>'+gearbox().name+' • '+v.ratios.length+'-speed</h2><div class="gearGrid'+(v.ratios.length>6?' many':'')+'">'+v.ratios.map((n,i)=>range('Gear '+(i+1),i,n,.5,5,.05)).join('')+'</div>'+range('Final drive','final',v.final,2,6,.05)+btn('reset','Factory ratios','bottom'):
+ <div class="panel ${tab==='sprint'?'sprintPane':''}">${tab==='sprint'?sprintPanel(v):tab==='ratios'?'<h2>'+gearbox().name+' • '+v.ratios.length+'-speed</h2><div class="gearGrid'+(v.ratios.length>6?' many':'')+'">'+v.ratios.map((n,i)=>range('Gear '+(i+1),i,n,.5,5,.05)).join('')+'</div>'+range('Final drive','final',v.final,2,6,.05)+btn('reset','Factory ratios','bottom'):
  tab==='exhaust'?exhaustPanel(v):tab==='dyno'?'<h2 id="reading">Estimated power curve</h2><canvas width="540" height="250" id="graph"></canvas>'+btn('pull','Start pull','primary bottom'):
  `<h2>Pixel livery</h2><p>Draw on the center door panel. Right-click to erase a pixel. Artwork saves to this car.</p><div class="row"><label>Brush <input id="color" type="color" value="${color}"></label>${btn('clear','Clear art')}</div>${btn('wraps','Shop liveries','bottom')}`}</div></div></div>`
  if(tab==='exhaust'){
@@ -7211,6 +7353,7 @@ function render(){
 }
 function action(k){
  unlock();hit()
+ if(k!=='fit'&&k!=='spare')removedGlow=null
  if(redScene)return redAction(k)
  if(page==='driving'&&race?.done&&race.noHesi&&redPending()&&['garage','worldOpen','cruise','freeway'].includes(k))return showRed(k)
  if(mpAction(k))return
@@ -7228,6 +7371,13 @@ function action(k){
  if(k==='codes'){page='codes';render();return}
  if(k==='submitCode'){unlockSpecial();return}
  if(decorAction(k))return
+ if(k==='sprintRun'&&page==='tune'&&!trial){
+  trial={sprint:true,car:vehicle(),street,route,automatic,round}
+  street=false;route=0;launchCruise=false;page='driving';render();return
+ }
+ if(trial?.sprint&&['race','garage','tune','dealer'].includes(k)){
+  ;({street,route,automatic,round}=trial);trial=null;page='tune';tab='sprint';render();return
+ }
  if(k==='testDrive'){
   trial={car:fresh(dealerId),street,route,automatic}
   street=false;route=0;automatic=true;page='driving';render();return
@@ -7293,7 +7443,7 @@ function action(k){
 
 
  if(k==='wraps'){category='livery';picked='livery0';page='parts'}
- if(['ratios','dyno','livery','exhaust'].includes(k))tab=k
+ if(['ratios','dyno','sprint','livery','exhaust'].includes(k))tab=k
  if(k==='reset'){Object.assign(v,cleanTune(null,gearbox()));persist()}
  if(k==='clear'){v.art=[];persist()}
  if(sections.includes(k)||['inventory','settings'].includes(k))page=k
