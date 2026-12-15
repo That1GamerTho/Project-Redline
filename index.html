@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 5.2</title>
+<title>Project Redline • 5.3</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -652,7 +652,7 @@ main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 5.2 · Multiplayer</small>
+  <small class="kicker">Version 5.3 · Multiplayer</small>
   <h2>NoHesi crews</h2>
   <p>Bring 2–4 drivers to the same highway. Share a rank in Competitive or drive together without points in Convoy.</p>
   <p>Earn Swim Team at 100,000 crew points and Unstoppable at one million. Your solo badges stay with you.</p>
@@ -782,10 +782,12 @@ function camArt(tier){
 }
 
 parts.push({id:'ecu5n',label:'ECU upgrades',cat:'ecu',name:'5N Overclock',price:20000,hp:59,tier:8,evOnly:true})
+parts.push({id:'twoStep',cat:'twoStep',label:'Turbo electronics',name:'Two Step',price:30000,tier:7,hp:0})
 const byId=Object.fromEntries(parts.map(p=>[p.id,p]));
 // Nitrous power is transient and is excluded from the garage's base HP.
 const shots=[50,75,100,125,150,175,200,250,300]
 function effect(p){
+ if(p.cat==='twoStep')return 'Hold R to lock speed and RPM while building boost.'
  if(p.cat==='cam')return p.desc+' • +'+p.hp+' HP'
  if(p.voice)return p.layout+' crate • '+p.crateHP+' base HP'
  if(p.bull)return p.litres+' L crate • '+p.crateHP+' base HP'
@@ -800,6 +802,7 @@ function effect(p){
  return p.cat==='transmission'?p.ratios.length+'-speed • '+boxLabel(p)+' • '+Math.round(100-p.factor*100)+'% shorter shifts':p.hp?'+'+p.hp+' HP':p.cat==='nos'?'+'+shots[p.tier]+' HP while spraying • +'+(p.tier*20)+'% duration':p.cat==='tires'?'+'+(p.tier*9)+'% launch grip':'Appearance upgrade'}
 
 function icon(p){
+ if(p.cat==='twoStep')return '<svg width="128" height="100" viewBox="0 0 128 100" role="img" aria-label="Two Step module"><path stroke="#728599" stroke-width="4" fill="#1c2638" d="M14 25h100v55H14z"/><path stroke="#0a121e" stroke-width="6" d="M25 78v12m12-12v12m54-12v12m12-12v12"/><path fill="#0a111a" d="M21 32h86v40H21z"/><path fill="none" stroke="#69f4dd" stroke-width="3" d="M26 46h20V36h12v10h12V36h12v10h19"/><text x="64" y="65" text-anchor="middle" fill="#fff" font-family="monospace" font-size="15" font-weight="bold">TWO STEP</text></svg>'
  if(p.cat==='cam')return camArt(p.tier)
  if(p.voice)return icon({...p,voice:null,tier:p.layout==='V8'?2:p.layout==='V6'?4:3})
  if(p.bull)return '<span style="filter:sepia(.8) saturate(2)">'+icon({...p,bull:null,tier:p.bull==='V10'?7:8})+'</span>'
@@ -3365,6 +3368,7 @@ function stepExhaust(r,dt){
  }else r.pop=tone.flame?(.052+tone.flame*.051):0
  if(tone.tune==='blast')r.impact=.32
  r.popTimer=tone.interval*(tone.tune?1:.73+Math.random()*.55)
+ if(!tone.whistle)r.popEvents=(r.popEvents||0)+1
  if(!tone.whistle) exhaustBang(tone,tone.tune?r.popCount/tone.pulses:r.popCount===1?.73:1)
  r.popCount--
 }
@@ -4103,9 +4107,9 @@ const crewTotal=room=>room.players.reduce((n,p)=>n+p.score,0)
 const crewNum=n=>Number(n||0).toLocaleString('en-US')
 const crewTime=ms=>boardDuration(Math.max(1,ms))
 function crewSpec(v=vehicle()){
- const cabin={auto:autoEnabled(true,v)}
+ const cabin={auto:autoEnabled(true,v),lift:v.liftTune||'factory'}
  for(const [,key] of decor.slice(1))cabin[key]=v[key]||0
- for(const key of ['turbo','transmission','paint','height','nos','ecu'])cabin[key]=v.equipped[key]
+ for(const key of ['turbo','transmission','paint','height','nos','ecu','engine','cam','super','exhaust'])cabin[key]=v.equipped[key]
  return {cabin,id:v.id===austinID?27:v.id,variant:v.id===austinID?"g35x":undefined,hp:power(v),name:save.driver.name,solo:save.swimBest,paint:paints[tier('paint',v)-1]||finishes[cars[v.id].design?.hue]||factory[v.id]||'#8595a5'}
 }
 function crewHeader(title,controls=''){
@@ -4117,7 +4121,7 @@ function watchDrivers(){
 }
 function watchEnd(){
  if(!cc.watch)return
- cancelAnimationFrame(cc.watch.frame)
+ silence();cancelAnimationFrame(cc.watch.frame)
  cc.watch=null;mpSocketClose()
 }
 function watchBegin(green){
@@ -4141,11 +4145,12 @@ function watchSelect(step){
    const value=p.spec.cabin?.[key]
    v[key]=Number.isInteger(value)&&value>=0&&value<items.length?value:0
   }
-  for(const key of ['turbo','transmission','paint','height','nos','ecu']){
+  for(const key of ['turbo','transmission','paint','height','nos','ecu','engine','cam','super','exhaust']){
    const part=p.spec.cabin?.[key]
    if(typeof part==='string'&&byId[part]?.cat===key)v.equipped[key]=part
   }
-  w.car=v
+  v.liftTune=typeof p.spec.cabin?.lift==='string'&&Object.hasOwn(mapsByTune,p.spec.cabin.lift)?p.spec.cabin.lift:'factory'
+  silence();w.car=v
   w.scene={spectating:p.seat,inside:true,crew:true,cruise:true,noHesi:true,done:true,auto:p.spec.cabin?.auto!==false,
    g:w.g,dash:surface(468,195),box:gearbox(v),traffic:[],time:0,clock:1,steer:0,gear:1,boost:0,nos:100,nosHP:0,impact:0,until:0,
    wrecks:w.scene?.wrecks||new Map(cc.room.players.filter(q=>q.ms!=null).map(q=>[q.seat,{start:-100}]))}
@@ -4196,7 +4201,7 @@ function watchDraw(t){
  r.overrunTone={flame:n.strength||1,whistle:n.fire===3,hold:.85,tune:n.fire===4?'blast':''}
  crewScene(r)
  viewingCar=w.car
- try{drawDash(r);cockpitPaint(r,w.car)}finally{viewingCar=null}
+ try{watchAudio(r,live,age);drawDash(r);cockpitPaint(r,w.car)}finally{viewingCar=null}
  const ranked=cc.room.ranked
  $('watchMode').textContent=ranked?'CREW  '+crewNum(crewTotal(cc.room))+' PTS':'CONVOY'
  $('watchStats').textContent=crewTime(r.time*1000)+(ranked?'  /  '+crewNum(p.score)+' pts':'')
@@ -4206,7 +4211,8 @@ function watchDraw(t){
 function watchTelemetry(p,prev){
  if(!Number.isFinite(p.rpm))return prev.dash
  const bound=(v,max,min=0)=>Number.isFinite(v)?Math.max(min,Math.min(v,max)):min
- return {at:p.t,rpm:bound(p.rpm,9000),gear:Math.round(bound(p.gear,10,1)),steer:bound(p.steer,1,-1),nos:bound(p.nos,100),boost:bound(p.boost,1),shot:bound(p.shot,5000)}
+ return {gas:p.gas===true,step:p.step===true,shots:bound(p.shots,1e7),pops:bound(p.pops,1e7),long:p.long===true,whistle:bound(p.whistle,p.long===true?6.8:3.4),
+ at:p.t,rpm:bound(p.rpm,9000,500),gear:Math.round(bound(p.gear,10,1)),steer:bound(p.steer,1,-1),nos:bound(p.nos,100),boost:bound(p.boost,1),shot:bound(p.shot,5000)}
 }
 
 function crewPage(){
@@ -4232,7 +4238,7 @@ function crewPage(){
    <p>Everyone starts at 45 MPH. A collision takes out the drivers involved. Survivors keep going.</p>
    ${btn('cCreate','Create lobby','primary bottom')}</div>
    <div class="panel"><small class="kicker">Invite code</small><h2>Join a crew</h2>
-   <div class="row"><input id="crewCode" class="field" maxlength="6" placeholder="Room code" aria-label="Room code">${btn('cJoin','Join','swimSelected')}</div>
+   <div class="row"><input id="crewCode" class="field" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase" maxlength="6" placeholder="Room code" aria-label="Room code">${btn('cJoin','Join','swimSelected')}</div>
    <p>In Competitive, cut through traffic to build your crew score. Every starter earns the same rank.</p>
    <small>YOUR CAR</small><b>${cars[vehicle().id].name}</b>${btn('cShift',autoEnabled(true)?'Automatic shifts':'Manual shifts','bottom',gearbox().mode!=='select')}</div>
    <div class="panel crewMilestones"><small class="kicker">Personal crew best</small><h2>${save.crewBest==null?'Unranked':crewNum(save.crewBest)} ${crewMark(save.crewBest)}</h2>
@@ -4423,7 +4429,8 @@ function crewMotion(r){
    strength=Math.round(100*tone.flame*Math.min(1,r.pop*(tone.hold?5:25)))/100
   }
  }
- return {...mpMotion(r),rpm:Math.round(r.rpm),gear:r.gear,steer:Math.round(r.steer*100)/100,nos:Math.round(r.nos),shot:r.nosHP,boost:Math.round(r.boost*100)/100,fire,strength,brake:!!r.brake,dir:Math.sign(r.target-r.lane)}
+ return {...mpMotion(r),gas:!!(r.stepHold||r.gas&&!r.delay&&!r.brake),step:!!r.stepHold,
+ shots:r.stepShots||0,pops:r.popEvents||0,whistle:tone?.whistle?r.pop:0,long:!!tone?.austin,rpm:Math.round(r.rpm),gear:r.gear,steer:Math.round(r.steer*100)/100,nos:Math.round(r.nos),shot:r.nosHP,boost:Math.round(r.boost*100)/100,fire,strength,brake:!!r.brake,dir:Math.sign(r.target-r.lane)}
 }
 function crewLights(g,n,x,y,w,h,t){
  if(w<5||!(n.fire||n.brake||n.signal))return
@@ -4638,7 +4645,7 @@ function crewTick(r,t){
   }
   if(run.path.length>260){crewStop('retire');return}
   if(mp.live&&t>=run.next){run.next=t+83;mp.send({...crewMotion(r),seat:crewMe().seat,t:run.tick/125,lane:r.lane})}
-  crewScene(r);motor(r.rpm,r.gas&&!r.delay&&!r.brake?1:0,r.speed,false,r.boost,r.jet,exhaustTone(),true)
+  crewScene(r);motor(r.rpm,r.stepHold||r.gas&&!r.delay&&!r.brake?1:0,r.speed,false,r.boost,r.jet,exhaustTone(),true)
   highwayPaint(r)
  }
  frame=requestAnimationFrame(tick)
@@ -5868,7 +5875,7 @@ function checkDamage(r,dt,spraySeconds=dt){
   r.misshift-=dt
   if(r.misshift<=1e-8)return breakCar(r,'transmission')
  }else{
-  r.redTime=r.gas&&!r.brake&&!r.slip&&!r.delay&&r.rpm>=7500?r.redTime+dt:0
+  r.redTime=!r.stepHold&&r.gas&&!r.brake&&!r.slip&&!r.delay&&r.rpm>=7500?r.redTime+dt:0
   if(r.redTime>=redLimit-1e-8)return breakCar(r,'engine')
  }
  if(r.nosHP>0){
@@ -5886,6 +5893,7 @@ function showWarning(r,text){
  const up=r.box.mode==='clutch'&&!r.armed?'CTRL THEN E':'E'
  if(bad)text='OVERREV • SHIFT UP '+up+' • '+(Math.ceil(r.misshift*10-1e-8)/10).toFixed(1)+' s'
  else if(hot)text='REDLINE • LIFT OR SHIFT • '+(Math.ceil((redLimit-r.redTime)*10-1e-8)/10).toFixed(1)+' s'
+ if(r.stepHold){text=stepMessage(r);el.classList.toggle('danger',r.stepHold.peak>=7)}
  if(el.textContent!==text)el.textContent=text
 }
 function failureSound(engine){
@@ -5920,7 +5928,7 @@ function breakCar(r,reason){
  failureSound(engine)
  const title=engine?'Engine blown':'Gearbox broken'
  const place=r.cruise?highways[highway]:trial?.sprint?'0–60 test':trial?'Test drive':r.cup?'Eliminated • Round '+(r.heat+1):routes[route]
- const tip=r.nosFailure?'NOS overload at +'+r.nosHP+' HP. Try shorter bursts or a smaller shot.':engine?'Release the gas or shift before the redline timer expires.':'Shift back up within one second of an overrev.'
+ const tip=r.stepFailure?'Two Step overheated. Release R within 10 seconds of reaching peak boost.':r.nosFailure?'NOS overload at +'+r.nosHP+' HP. Try shorter bursts or a smaller shot.':engine?'Release the gas or shift before the redline timer expires.':'Shift back up within one second of an overrev.'
  $('results').hidden=false
  if(r.noHesi)swimFinish(r,title)
  else $('results').innerHTML=`<div class="panel loss"><small class="kicker">${place} • DNF</small>
@@ -6434,6 +6442,7 @@ function stage(){
 }
 function pauseRace(){
  const r=race
+ setTwoStep(r,false)
  if(r.online||r.crew){r.gas=r.brake=r.spray=r.clutch=false;r.nosHeld.clear();return}
  if(r.done)return
  r.paused=!r.paused
@@ -6446,6 +6455,9 @@ window.addEventListener('blur',()=>{
  else if(race.done){cancelAnimationFrame(frame);silence()}
 })
 function raceKey(e,down){
+ if(e.code==='KeyR'&&(!down||!e.ctrlKey&&!e.metaKey&&!e.altKey)){
+  e.preventDefault();if(!e.repeat)setTwoStep(race,down);return
+ }
  if(race.crew&&['KeyV','KeyP','Enter'].includes(e.code))return
  if(race.cruise&&e.code==='KeyV'){
   e.preventDefault()
@@ -6470,6 +6482,10 @@ function gearMax(gear){return isEV()?evLimit():52*3.5*4.1/(vehicle().ratios[gear
 function drive(k,down,source=k){
  const r=race
  if(r.done||r.paused)return
+ if(r.stepHold){
+  if(k==='gas'||k==='brake'){r[k]=down;return}
+  if(down||!['nos','clutch'].includes(k))return
+ }
  if(isEV()&&['up','down','nos','clutch'].includes(k))return
  if(r.online&&((k==='nos'&&!mp.room.settings.nos)||(mp.room.settings.roll&&k==='launch')))return
  if(k==='clutch'&&r.box.mode==='clutch'){
@@ -6545,12 +6561,86 @@ function paintStage(r){
  $('phase').textContent=warm?'01  /  BURNOUT':'02  /  LAUNCH CONTROL'
  $('stageTime').textContent=(Math.ceil((-r.clock-(warm?4:0))*10-1e-8)/10).toFixed(1)+' s'
  $('stageHint').textContent=warm?(tooHot?'OVERHEATED • RELEASE S':peak?r.slip?'RELEASE S NOW':'TIRES READY':'HOLD W + S • STOP IN GREEN'):r.launch?(r.gas?'ARMED • HOLD GAS':'ARMED • PRESS GAS'):'HOLD W • TAP L TO ARM'
+ if(r.stepHold)$('stageHint').textContent=stepMessage(r)
  $('gripRead').textContent=gripText(r)
  $('gripRead').style.color=tooHot?ember:peak?'#69ffd0':gold
  el.querySelector('i').style.left=(r.burnTime*20)+'%'
  if(r.online&&mp.room.settings.roll){$('phase').textContent='ROLL · '+mp.room.settings.roll+' MPH';$('stageTime').textContent=(-r.clock).toFixed(1)+' s';$('stageHint').textContent='HOLD GAS FOR GREEN';$('gripRead').textContent='';document.querySelector('[data-do=launch]').disabled=true}
 }
 function curve(rpm){return Math.max(.08,Math.sin(Math.min(7000,rpm)/7000*Math.PI/2)**1.28-Math.max(0,rpm-7000)/6000)}
+function setTwoStep(r,down){
+ if(!down){
+  if(r.stepHold){
+   r.stepHold=null;r.pop=0;r.popCount=0
+   r.redTime=0
+  }
+  return
+ }
+ if(r.stepHold||r.done||r.paused||r.misshift>0||isEV())return
+ if(!vehicle().equipped.turbo||!vehicle().equipped.twoStep){
+  flash('TWO STEP / FIT A TURBO + TWO STEP');return
+ }
+ isrWhistle()
+ r.jet=false;r.pop=r.popCount=r.nosHP=r.redTime=0
+ r.stepHold={speed:r.speed,rpm:r.rpm,peak:0,next:0}
+}
+function stepBang(){
+ burst(3800,.105,.85,520,'Motor')
+ burst(800,.15,.52,110,'Motor')
+ hit(130,.15,.45,'Motor');hit(78,.18,.28,'Motor')
+}
+function stepBoost(r,dt){
+ const h=r.stepHold
+ // Count only the fraction of this physics tick actually spent at peak.
+ const spool=Math.min(dt,Math.max(0,(1-r.boost)*1.8))
+ r.boost=Math.min(1,r.boost+spool/1.8)
+ if(r.boost<1-1e-8)return false
+ r.boost=1
+ h.peak+=dt-spool
+ if(h.peak>10+1e-8){
+  r.stepFailure=true;setTwoStep(r,false);return breakCar(r,'engine')
+ }
+ if(h.peak+1e-8>=h.next){
+  h.next+=.20
+  r.overrunTone={tune:'twoStep',flame:1.36}
+  r.pop=.095;r.stepShots=(r.stepShots||0)+1
+  stepBang()
+ }
+ return false
+}
+function stepMessage(r){
+ return r.boost<1?'TWO STEP  /  SPOOLING  '+Math.floor(r.boost*100)+'%':
+  'MAX BOOST  /  RELEASE R  '+Math.max(0,10-r.stepHold.peak).toFixed(1)+'s'
+}
+function uppercaseCrewCode(el){
+ const a=el.selectionStart,b=el.selectionEnd
+ el.value=el.value.toUpperCase().slice(0,6)
+ if(a!=null)el.setSelectionRange(a,b)
+}
+function watchAudio(r,live,age){
+ if(!audio)return
+ if(age>1||document.hidden){
+  if(!r.watchQuiet)silence()
+  r.watchQuiet=true;return
+ }
+ r.watchQuiet=false
+ const load=live?+live.gas:+(r.speed>=(r.prevSpeed??r.speed)&&!r.brake)
+ r.prevSpeed=r.speed
+ motor(r.rpm,load,r.speed,false,r.boost,r.jet,exhaustTone(),true)
+ if(r.lastGear&&r.gear!==r.lastGear)hit(145,.095,.19,'Effects')
+ r.lastGear=r.gear
+ if(live?.whistle>0)isrWhistle(live.whistle,live.long)
+ else if(isrPlaying)isrWhistle()
+ if(live&&live.shots!==r.lastShots){
+  if(live.shots&&live.step&&(r.lastShots!=null||r.pop))stepBang()
+  r.lastShots=live.shots
+ }
+ if(live&&live.pops!==r.lastPops){
+  if(live.pops&&(r.lastPops!=null||r.pop)&&!live.whistle&&!live.step)exhaustBang(liftTone(),.9)
+  r.lastPops=live.pops
+ }
+}
+
 function simulate(dt){
  const r=race,a=r.ai
  if(r.done)return
@@ -6560,7 +6650,7 @@ function simulate(dt){
  r.impact=Math.max(0,r.impact-dt);r.kick=Math.max(0,r.kick-dt)
  stepExhaust(r,dt)
  if(!r.clutch)r.armed=Math.max(0,r.armed-dt)
- r.slip=!r.clutch&&r.gas&&r.brake&&r.speed<6&&(prev< -4||prev>=0)
+ r.slip=!r.stepHold&&!r.clutch&&r.gas&&r.brake&&r.speed<6&&(prev< -4||prev>=0)
  if(r.slip){
   r.rearSlip=(r.rearSlip+dt*3.2)%1
   if(prev< -4){
@@ -6571,10 +6661,11 @@ function simulate(dt){
  if(prev< -4&&r.clock>=-4){r.slip=false;hit(740,.14,.18,'Effects')}
  const throttle=r.gas&&!r.delay&&!r.clutch
  const turbo=tier('turbo')
- r.boost+=((throttle&&turbo?Math.min(1,r.rpm/5200):0)-r.boost)*dt*(throttle?2.9:6)
+ if(r.stepHold){if(stepBoost(r,dt))return}
+ else r.boost+=((throttle&&turbo?Math.min(1,r.rpm/5200):0)-r.boost)*dt*(throttle?2.9:6)
  if(prev<0){
   if(prev>=-4&&Math.ceil(-prev)!==Math.ceil(-r.clock))hit(r.clock>=0?990:520,.19,.2,'Effects')
-  r.rpm+=((r.gas?r.launch?4400:r.slip?7250:6100:900)-r.rpm)*dt*8
+  if(!r.stepHold)r.rpm+=((r.gas?r.launch?4400:r.slip?7250:6100:900)-r.rpm)*dt*8
   if(isEV())r.rpm=r.slip?4800:Math.round(7600*r.speed/evLimit())
   if(r.clock>=0){r.launch=false;r.impact=.28;r.jump=r.rpm>=3600&&r.rpm<=5100;if(r.jump)flash('CLEAN LAUNCH')}
   return
@@ -6585,7 +6676,7 @@ function simulate(dt){
  if(!r.misshift&&r.auto&&r.gas&&r.rpm>=7100&&!r.slip&&r.speed>max*.9)drive('up',true)
  max=gearMax(r.gear)
  if(r.gas&&!r.delay&&r.popCount&&r.popTimer>0.02)r.popCount=0
- const spray=!isEV()&&r.spray&&throttle&&!r.brake&&!r.delay&&!r.slip
+ const spray=!r.stepHold&&!isEV()&&r.spray&&throttle&&!r.brake&&!r.delay&&!r.slip
  r.nosHP=spray?shotPower():0
  if(spray&&!r.usedSpray){r.usedSpray=true;r.firstSpray=r.speed}
  if(spray&&!r.jet){
@@ -6604,7 +6695,8 @@ function simulate(dt){
  const punch=1+(r.kick>0?.19:0)
  const accel=Math.min(17.7*grip*(1+r.nosHP/1000),16.8*strength*torque*Math.sqrt(52/max))*punch*launchGrip
  const before=r.speed
- if(r.brake||r.slip)r.speed=Math.max(0,r.speed-dt*54)
+ if(r.stepHold)r.speed=r.stepHold.speed
+ else if(r.brake||r.slip)r.speed=Math.max(0,r.speed-dt*54)
  else if(isEV()&&throttle){
   const rate=60/evTime(vehicle())
   const above=Math.max(0,before-60)
@@ -6617,7 +6709,7 @@ function simulate(dt){
  }
  else if(throttle&&r.delay<=0)r.speed=r.speed>max?Math.max(max,r.speed-dt*3):Math.min(max,r.speed+dt*(accel-.00028*r.speed*r.speed))
  else r.speed=Math.max(0,r.speed-dt*3.6)
- r.rpm=r.clutch?r.rpm+((r.gas?7600:900)-r.rpm)*Math.min(1,dt*6):r.slip?7100:Math.min(7800,Math.max(900,r.speed/max*7600,r.gas&&r.gear===1?3200:0))
+ r.rpm=r.stepHold?r.stepHold.rpm:r.clutch?r.rpm+((r.gas?7600:900)-r.rpm)*Math.min(1,dt*6):r.slip?7100:Math.min(7800,Math.max(900,r.speed/max*7600,r.gas&&r.gear===1?3200:0))
  if(isEV())r.rpm=r.slip?4800:Math.round(7600*r.speed/max)
  r.d+=(before+r.speed)*.73333*dt;r.turn+=advanceWheel(r.speed,dt)
  if(r.sprint)sprintStep(r,before,dt)
@@ -6660,7 +6752,7 @@ function tick(t){
   if(r.online){if(mpTick(r,t))return;continue}
   if(!r.cruise&&(trial?r.d:Math.max(r.d,r.ai.d))>=limit()){paintRace(dt);finish();return}
  }
- motor(r.rpm,r.gas&&!r.delay&&!r.brake?1:0,r.speed,r.slip,r.boost,r.jet,exhaustTone(),!!r.inside)
+ motor(r.rpm,r.stepHold||r.gas&&!r.delay&&!r.brake?1:0,r.speed,r.slip,r.boost,r.jet,exhaustTone(),!!r.inside)
  paintRace(dt);frame=requestAnimationFrame(tick)
 }
 function finish(){
@@ -6819,7 +6911,7 @@ function drawDash(r){
 // Naturally loud powertrains and cars fitted with a performance exhaust or ECU.
 function overrun(r,lift){
  if(isEV())return
- if(r.popCount||r.pop>0)return
+ if(r.stepHold||r.popCount||r.pop>0)return
  const tone=liftTone()
  if(!lift&&tone.tune)return
  if(!tone.pulses||r.rpm<tone.min||(!lift&&!tone.flame))return
@@ -7562,7 +7654,7 @@ const manual=[
  ['Reliability',[
   ['3 sec','Redline','Staying at redline can blow the engine. Lift off the gas or shift up before the countdown expires.'],
   ['1 sec','Overrev','If a downshift puts you over the limiter, shift back up within one second to save the gearbox.'],
-  ['NOS','Engine overload','Bigger shots raise failure risk each second you spray. Compare risk in Parts and use shorter bursts.'],
+  ['NOS','Engine overload','Use short NOS bursts. With a turbo and Two Step fitted, hold R to spool. Release R within 10 seconds at peak.'],
   ['Retry','After a failure','A breakdown ends the race or cruise and resets a tournament streak. Retry for free. Your parts and credits stay safe.']
  ]]
 ]
@@ -7969,6 +8061,7 @@ function addPartCopy(id){
 }
 function purchasablePart(p){return !p.reward&&!p.special&&!p.limited&&availablePart(p)&&Number.isSafeInteger(p.price)&&p.price>=0}
 function handlePart(p,spare){
+ if(p?.cat==='twoStep'&&!vehicle().equipped.turbo){notify('Install a turbo first');return}
  const v=vehicle()
  if(!p||p.special&&!save.bonus||p.limited&&(!save.fast||v.id!==fastID||!save.owned.includes(p.id)))return
  if(p.reward&&(p.crewGoal?!(save.crewBest>=p.crewGoal):!save.redCertified))return
@@ -7990,6 +8083,7 @@ function handlePart(p,spare){
  notify(p.name+(spare?' added to inventory':fitted?' returned to inventory':' installed'))
 }
 function partControls(p,on,free){
+ if(p.cat==='twoStep'&&!vehicle().equipped.turbo)return '<div class="bottom">Install a turbo first</div>'
  if(p.evOnly&&!isEV())return '<div class="bottom">Select the Ioniq 5N to install</div>'
  if(p.cat==='cam'&&engine()==='Rotary')return '<div class="bottom">Rotaries have no camshafts</div>'
  const listen=['engine','cam'].includes(p.cat)?btn('listen','▶ Test'):p.cat==='exhaust'?btn('listen','▶ Listen'):''
@@ -8021,6 +8115,7 @@ function migrate(raw){
   if(crewCars.includes(v.id)&&(s.crewCar!==v.id||!(s.crewBest>=1000000)))throw Error()
   v.equipped=Object.fromEntries(Object.entries(v.equipped||{}).filter(([k,id])=>byId[id]?.cat===k&&fitsCar(byId[id],v)&&s.owned.includes(id)&&(!byId[id].limited||v.id===fastID)))
   if(engine(v)==='Rotary')delete v.equipped.cam
+  if(!v.equipped.turbo)delete v.equipped.twoStep
   if(!Object.hasOwn(mapsByTune,v.liftTune))v.liftTune='factory'
   Object.assign(v,cleanTune(v,byId[v.equipped.transmission]||stockBox))
   v.tunes=Object.fromEntries(Object.entries(v.tunes||{}).filter(([id])=>id==='stock'||byId[id]?.cat==='transmission')
@@ -8134,6 +8229,7 @@ function outfitted(p){
   if(p.cat==='super')delete v.equipped.turbo
   v.equipped[p.cat]=p.id
  }
+ if(!v.equipped.turbo)delete v.equipped.twoStep
  if(engine(v)==='Rotary')delete v.equipped.cam
  return v
 }
@@ -8141,7 +8237,7 @@ function shop(inventory){
  const ev=isEV(),shown=p=>p.evOnly?save.evClaimed:fitsCar(p,vehicle())
  if(ev&&!evCosmetics.has(category)&&category!=='ecu')category='body'
  const pool=(inventory?save.owned.map(k=>byId[k]).filter(p=>!p.limited||vehicle().id===fastID).sort((a,b)=>Number(!!b.special)-Number(!!a.special)):parts).filter(p=>shown(p)&&(!inventory||fitsCar(p,vehicle())))
- const list=search?pool.filter(p=>(p.name+' '+p.label).toLowerCase().includes(search.toLowerCase())):inventory?pool:pool.filter(p=>p.cat===category)
+ const list=search?pool.filter(p=>(p.name+' '+p.label).toLowerCase().includes(search.toLowerCase())):inventory?pool:pool.filter(p=>p.cat===category||category==='turbo'&&p.cat==='twoStep')
  if(!list.some(p=>p.id===picked))picked=list[0]?.id
  const p=byId[picked],on=p&&vehicle().equipped[p.cat]===p.id
  const fitted=countInstalled(save.cars),used=fitted.get(picked)||0,total=partTotal(picked),free=total-used
@@ -8160,8 +8256,8 @@ function shop(inventory){
  <div class="panel preview partView"><small>${cars[vehicle().id].name} / ${actualGlow?'Current car':on?'Stock preview':'Fit preview'}</small>
  <canvas id="preview" width="240" height="90"></canvas>
  ${p.cat==='seat'?'<canvas id="cabin" width="34" height="24" aria-label="Cabin close-up"></canvas>':''}
- <h2>${p.name}</h2><p>${(p.cat==='cam'&&engine()==='Rotary'?'Incompatible':effect(p))}${p.cat==='cam'&&engine()==='Rotary'?'':p.cat==='light'?' • '+carMass(vehicle())+' → '+carMass(preview)+' lb':styleCats.has(p.cat)||['transmission','nos','seat','fly','diff','pulse'].includes(p.cat)?'':' • '+power()+' → '+power(preview)+' HP'}</p>
- <small>${p.evOnly?'Ioniq 5N only • 700 HP • 2.7s to 60 • 250 MPH':p.cat==='cam'||p.cat==='engine'?engineLabel(preview)+(engine(preview)==='Rotary'?' • No cams':p.cat==='engine'&&on?' • Stock preview':p.cat==='cam'&&on?' • Stock idle':p.cat==='cam'?' • Fades by 1,800 RPM':p.crateHP?' • Replaces base engine':' • Swap') :p.bull?'Replaces base engine • Keeps bolt-ons':p.twin?'Rear bumper delete included':p.limited?'Limited • 2FAST':p.style?'Custom series':p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
+ <h2>${p.name}</h2><p>${(p.cat==='cam'&&engine()==='Rotary'?'Incompatible':effect(p))}${p.cat==='cam'&&engine()==='Rotary'?'':p.cat==='light'?' • '+carMass(vehicle())+' → '+carMass(preview)+' lb':styleCats.has(p.cat)||['transmission','nos','seat','fly','diff','pulse','twoStep'].includes(p.cat)?'':' • '+power()+' → '+power(preview)+' HP'}</p>
+ <small>${p.cat==='twoStep'?'Turbo required. Release R within 10 seconds at peak or the engine blows.':p.evOnly?'Ioniq 5N only • 700 HP • 2.7s to 60 • 250 MPH':p.cat==='cam'||p.cat==='engine'?engineLabel(preview)+(engine(preview)==='Rotary'?' • No cams':p.cat==='engine'&&on?' • Stock preview':p.cat==='cam'&&on?' • Stock idle':p.cat==='cam'?' • Fades by 1,800 RPM':p.crateHP?' • Replaces base engine':' • Swap') :p.bull?'Replaces base engine • Keeps bolt-ons':p.twin?'Rear bumper delete included':p.limited?'Limited • 2FAST':p.style?'Custom series':p.special?'Admin • Limited series':['nos','pulse'].includes(p.cat)?nosPreview(preview):p.cat==='transmission'?(p.mode==='clutch'?'Tap Ctrl, then E / Q • C also works':p.mode==='manual'?'E up • Q down • Auto disabled':'Choose shifts before driving'):p.cat==='exhaust'?exhausts[p.tier].label:['super','turbo'].includes(p.cat)?'Replaces current induction':rarity(p)+' • Tier '+p.tier}</small>
   ${['engine','cam'].includes(p.cat)?'<small id="engineStatus">Press Test to hear this build</small>':''}
  <div class="stockBar"><span>Owned <b>${total}</b></span><span>Installed <b>${used}</b></span><span>Free <b>${free}</b></span></div> ${partControls(p,on,free)}</div></div></div>`
  bindSearch();drawPreview('preview',preview)
@@ -8404,6 +8500,7 @@ $('restore').onchange=async e=>{
  e.target.value=''
 }
 document.addEventListener('input',e=>{
+ if(e.target.id==='crewCode'){uppercaseCrewCode(e.target);return}
  const k=e.target.dataset.key
  if(k===undefined)return
  const n=+e.target.value
