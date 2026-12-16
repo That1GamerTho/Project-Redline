@@ -9638,6 +9638,16 @@ function bonusPanel(){
 async function unlockSpecial(){
  const field=$('secretEntry')
  if(!field||field.disabled||!field.value)return
+ if(field.value.trim().toUpperCase()==='MATTANT'){
+  field.value=''
+  if(save.cars.some(v=>v.id===-15)){
+   $('entryStatus').textContent='Matt Ant’s Durango is already in your garage.'
+   field.focus();return
+  }
+  save.active=save.cars.push(fresh(-15))-1
+  persist();page='garage';render();purchaseSound();notify('Matt Ant’s Durango unlocked')
+  return
+ }
  if(field.value.trim().toUpperCase()==='G35'){claimG35();return}
  if(field.value.trim().toUpperCase()==='ETHAN'){claimEV();return}
  if(field.value.trim().toUpperCase()==='SEAN'){claimHorse();return}
