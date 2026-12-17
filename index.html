@@ -533,7 +533,7 @@ nav button:last-child{flex:1.13}
 .mpHost .row button{flex:1}
 .mpHost .row .primary{flex:1.5}
 .mpFields{display:grid;grid-template-columns:1fr 1fr;gap:11px 20px}
-.mpFields label{display:flex;flex-direction:column;gap:5px;color:#9eb6d3;text-transform:uppercase;font:900 14px monospace;letter-spacing:1px}
+.mpFields label,.mpFields .mpChoice{display:flex;flex-direction:column;gap:5px;color:#9eb6d3;text-transform:uppercase;font:900 14px monospace;letter-spacing:1px}
 .mpPage input,.mpPage select{width:100%;height:43px;border:2px solid #3c5069;border-radius:5px;background:#0d1727;color:#f4f8ff;padding:6px 12px;font:800 18px Arial}
 .mpPage select:focus,.mpPage input:focus{outline:2px solid #65eade}
 .mpRight{display:grid;grid-template-rows:1fr 1.1fr;gap:14px}
@@ -767,6 +767,28 @@ header{padding:0 18px;gap:9px}
 header #wallet{font-size:17px;gap:6px}
 header #wallet small{margin-right:2px}
 header #newsButton{font-size:14px;padding:9px}
+.partsCategory{position:relative;flex:0 0 295px;z-index:30}
+.partsCategory button{width:100%;height:48px;padding:0 15px;justify-content:space-between;font-size:17px;gap:6px;white-space:nowrap}
+.partsCategory button:after{content:"";width:9px;height:9px;flex:none;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.partsCategory .gameTrigger[aria-expanded=true]:after{transform:rotate(225deg) translate(-1px,-1px)}
+.gameChoices{position:absolute;top:calc(100% + 6px);left:0;width:100%;max-height:416px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;background:#080d17;border-radius:5px;box-shadow:0 9px 22px #030812c9}
+.gameChoices::-webkit-scrollbar{display:none}
+.gameChoices button+button{margin-top:4px}
+.gameChoices button:after{visibility:hidden}
+.gameChoices button[aria-checked=true]{border-color:var(--red)}
+.gameChoices button[aria-checked=true]:after{visibility:visible;color:var(--red);height:15px;width:8px}
+.partsCategory:has(.gameTrigger[aria-expanded=true]):after{content:"";position:absolute;right:-6px;top:calc(100% + 6px + var(--scrollY,0px));width:3px;height:var(--thumb,0px);background:var(--muted);border-radius:3px;pointer-events:none}
+
+
+.partsCategory:has(.gameTrigger[aria-expanded=true]){z-index:55}
+.partsCategory.above .gameChoices{top:auto;bottom:calc(100% + 6px)}
+.partsCategory.above:after{top:calc(-6px - var(--menuH) + var(--scrollY,0px))!important}
+.market .partsCategory{flex:0 0 155px}
+.market .partsCategory:has(#brand){flex-basis:235px}
+.market .row .partsCategory button{height:46px;font-size:15px;padding:0 11px;gap:4px}
+.mpFields .partsCategory,.crewPage .partsCategory{flex:0 0 43px;width:100%;min-width:0}
+.mpFields .partsCategory button,.crewPage .partsCategory button{height:43px;font:900 16px Arial;color:#eef5ff;letter-spacing:normal}
+.gameChoices[hidden]{display:none}
 </style>
 <style>
 #dragCoach{position:absolute;z-index:5;left:18px;top:101px;width:305px;padding:14px 16px;background:#091425f5;color:#ecf4ff;border:1px solid #446182;border-top:4px solid #67efce;border-radius:8px;box-shadow:0 7px 21px #01061188;font:16px/1.28 Arial;box-sizing:border-box}
@@ -5228,8 +5250,8 @@ function crewPage(){
   html=crewHeader('NoHesi',btn('cBoard','Crew leaderboard','swimSelected')+btn('cBack','Drag racing'))+
   `<div class="crewGrid"><div class="panel"><small class="kicker">First person · 2–4 drivers</small><h2>Create a crew</h2>
    <input class="field" id="crewName" maxlength="24" placeholder="Crew name" aria-label="Crew name" value="${mpEsc(save.driver.name).replaceAll('"','&quot;')} Racing">
-   <select id="crewMode" aria-label="Mode"><option value="ranked">Competitive · Ranked co-op</option><option value="convoy">Convoy · No scoring</option></select>
-   <select id="crewMap" aria-label="Highway">${highways.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')}</select>
+   ${gamePicker('crewMode','Mode',[['ranked','Competitive · Ranked co-op'],['convoy','Convoy · No scoring']],'ranked')}
+   ${gamePicker('crewMap','Highway',highways.map((name,i)=>[i,name]),0)}
    <p>Everyone starts at 45 MPH. A collision takes out the drivers involved. Survivors keep going.</p>
    ${btn('cCreate','Create lobby','primary bottom')}</div>
    <div class="panel"><small class="kicker">Invite code</small><h2>Join a crew</h2>
@@ -5258,6 +5280,7 @@ function crewPage(){
     ${end&&save.crewBest>=1000000&&!save.crewCar?btn('cPrize','Choose your car','primary bottom'):''}</div></div>`
  }
  screenEl.innerHTML='<div class="page crewPage">'+html+'</div>'
+ if($('crewMode')){bindCategoryPicker('crewMode');bindCategoryPicker('crewMap')}
  if(cc.view==='prize')for(const id of crewCars){const v=fresh(id);v.equipped.livery='eclipseCrew';drawPreview('pr'+id,v)}
  else if(room?.phase==='lobby')drawPreview('crewPreview',vehicle())
 }
@@ -6348,7 +6371,7 @@ function mpLabel(n){
  return `<b style="color:${c}">${name} · ${n}</b>`
 }
 function mpSelect(id,title,items,value){
- return `<label>${title}<select id="mp-${id}">${items.map(([v,t])=>`<option value="${v}" ${v==value?'selected':''}>${t}</option>`).join('')}</select></label>`
+ return `<div class="mpChoice">${title}${gamePicker('mp-'+id,title,items,value)}</div>`
 }
 function mpMessage(msg){
  mp.msg=msg
@@ -6377,6 +6400,7 @@ function mpHome(){
  <div class="panel mpJoin"><h2>Join race</h2><div class="row"><input id="mpCode" maxlength="6" placeholder="ROOM CODE" aria-label="Room code" autocomplete="off">${btn('mpJoin','Join','swimSelected')}</div>
  <p>Share your nickname, car and race stats with the room. Your anonymous rank stays in this browser.</p></div></div></div></div>`
  mpMessage(mp.msg)
+ for(const key of ['ranked','slots','map','feet','roll','nos','manual'])bindCategoryPicker('mp-'+key)
  $('mpCode').onkeydown=e=>{if(e.key==='Enter')action('mpJoin')}
 }
 function mpLobby(){
@@ -7457,7 +7481,7 @@ const safeCount=x=>Number.isSafeInteger(x)&&x>=0?x:0
 function sponsorPlan(b,d){
  const rank=Math.min(7,d.completed)
  // Base is the per-objective payout. Renewals stop raising it at tier eight.
- const perGoal=b.base+10*rank,bonus=perGoal/2
+ const perGoal=2*Math.round((b.base+10*rank)*11/20),bonus=perGoal/2
  const tasks=[0,1,2].map((_,i)=>{
   const key=b.keys[(i+d.completed%4)%4], [text,min]=objectives[key]
   return {key,text,goal:Math.ceil(min*1.6**rank)*(key==='miles'?5280:1)}
@@ -7565,53 +7589,110 @@ function badge(i){
 }
 // Hand-set micro lettering avoids smearing text at one-pixel stroke widths.
 const miniType={A:'25755',B:'65656',C:'34443',D:'65556',E:'74747',H:'55755',I:'72227',K:'55655',L:'44447',M:'57755',N:'57775',O:'75557',P:'75644',R:'65655',S:'74316',T:'72222',Y:'55222'}
-function stickerMark(g,id,x,y,w,h){
+const vinylCache=new Map()
+function vinylLogo(id,w,h){
+ const key=id+'-'+w+'-'+h
+ if(vinylCache.has(key))return vinylCache.get(key)
+ const g=surface(w,h),{box:b,poly:p,line:l,disc:d}=pens(g)
+ const dark='#081123',white='#fffefa',yellow='#ffdd26',red='#ed2437'
+ const X=n=>Math.round(n*(w-1)),Y=n=>Math.round(n*(h-1))
+ const cut=(col,x,y,W,H)=>{
+  const k=Math.min(Math.floor(H*.28),Math.floor(W*.15))
+  for(let j=0;j<H;j++){
+   const dx=Math.round(k*(1-j/Math.max(1,H-1)))
+   b(x+dx,y+j,W-k,1,col)
+  }
+ }
  if(id===0){
-  g.fillStyle='#090e09';g.fillRect(x,y,w,h)
-  g.fillStyle='#a1ef2d'
-  for(let j=-1;j<=1;j++)for(let a=1;a<h;a++){
-   const offset=Math.round(w/2+j*w/4-a*.25)
-   g.fillRect(x+offset,y+a,a>h*.65?1:Math.max(2,Math.round(w*.13)),1)
-   if(a===1)g.fillRect(x+offset-1,y+1,2,1)
+  // Three independently tapered claw strokes.
+  const step=Math.max(2,Math.min(w/4,h*.49)),width=Math.max(1,Math.floor(step*.52))
+  for(let pass of [1,0])for(let i=-1;i<=1;i++)for(let j=1;j<h-1;j++){
+   const t=j/h,x=Math.round(w/2+(i+.17-t*.42)*step-width/2)+(j===1?-1:0)
+   const k=Math.max(1,Math.ceil(width*(1-t*.84)))
+   if(i!==0&&j===h-2&&h>7)continue
+   b(x-pass,j-pass,k+pass*2,1+pass*2,pass?'#101709':t>.68?'#70cd12':'#adff28')
+   if(!pass&&k>2)b(x,j,1,1,'#e4ff87')
   }
-  return
- }
- if(id===1){g.drawImage(badge(id),x,y,w,h);return}
- const word=['','','TOYO','HKS','BREMBO','SPARCO','MICHELIN','PIRELLI'][id]
- const advance=[...word].map(c=>c==='I'?2:4),length=advance.reduce((a,b)=>a+b,0)-1
- const sw=Math.floor(w/length),sh=Math.max(1,Math.floor((h-1)/5))
- if(sw<1){
-  g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
-  g.drawImage(badge(id),x,y,w,h);g.restore();return
- }
- g.fillStyle=['','','#0757ad','#151825','#d52832','#074eb8','#124598','#ffe02b'][id];g.fillRect(x,y,w,h)
- g.fillStyle=id===7?'#cb1927':'white'
- let x0=x+Math.round((w-length*sw)/2)
- const y0=y+Math.floor((h-5*sh)/2)
- for(let j=0;j<word.length;j++){
-  if(word[j]==='I')g.fillRect(x0,y0,sw,5*sh)
-  else for(let row=0;row<5;row++)for(let col=0;col<3;col++){
-   if(Number(miniType[word[j]][row])&(4>>col))g.fillRect(x0+col*sw,y0+row*sh,sw,sh)
+ }else if(id===1){
+  const r=Math.max(1,Math.floor((h-2)/2)),cx=w>>1,cy=h>>1
+  d(cx,cy,r+1,dark);d(cx,cy,r,yellow)
+  for(const side of [-1,1]){
+   const u=t=>X(.5+side*t)
+   for(let j of [-1,1,0]){
+    const col=j?dark:red
+    p(col,u(.02),Y(.62)+j,u(.14),Y(.26)+j,u(.26),Y(.24)+j,u(.39),Y(.41)+j,u(.48),Y(.25)+j,u(.42),Y(.52)+j,u(.47),Y(.78)+j,u(.33),Y(.58)+j,u(.21),Y(.57)+j,u(.14),Y(.73)+j)
+   }
+   l(u(.24),Y(.29),u(.34),Y(.38),'#ff7671')
+   l(u(.1),Y(.44),u(.03),Y(.34),white)
+   l(u(.19),Y(.57),u(.26),Y(.8),red)
   }
-  x0+=advance[j]*sw
+ }else{
+  const main=['','','#0357b3','#131223','#d81830','#0650b9','#113d96',yellow][id]
+  cut(dark,0,0,w,h)
+  cut(main,1,1,w-2,h-2)
+  const full=['','','TOYO','HKS','BREMBO','SPARCO','MICHELIN','PIRELLI'][id]
+  const size=t=>[...t].reduce((n,c)=>n+(c==='I'?2:4),-1)
+  const avail=w-2-Math.floor(h*.24)
+  const word=[full,['','','TY','HKS','BRM','SPC','MICH','PIR'][id],['','','TY','HKS','BR','SP','MI','PI'][id],full[0]].find(t=>size(t)<=avail)||full[0]
+  const accent=Math.max(1,Math.round(h*.1))
+  if(id===3){
+   b(1,h-accent,w>>1,accent,'#ff3ca0');b(w>>1,h-accent,(w>>1)-1,accent,'#36f3ce')
+  }
+  if(id===6)b(1,h-accent,w-3,accent,yellow)
+  if(id===7&&h>=9)b(X(.2),1,Math.round(w*.7),accent,red)
+  if(h<5||w<6){b(1,h>>1,w-2,1,id===7?red:white)}
+  else{
+   const sw=Math.max(1,Math.min(Math.floor(avail/size(word)),Math.round(h/6)))
+   const H=Math.max(5,Math.min(6*sw,h-(h>=9?4:2))),top=Math.round((h-H)/2)+(id===7&&h>=9?1:0)
+   let x=Math.floor((w-size(word)*sw)/2)
+   for(const c of word){
+    for(let j=0;j<H;j++){
+     const dx=Math.round((.5-j/(H-1))*Math.min(h*.19,avail-size(word)*sw))
+     const mask=miniType[c][Math.floor(j*5/H)]
+     for(let k=0;k<(c==='I'?1:3);k++)if(c==='I'||(+mask&(4>>k)))b(x+k*sw+dx,top+j,sw,1,id===7?'#cf1324':white)
+    }
+    x+=sw*(c==='I'?2:4)
+   }
+  }
  }
- if(id===3){g.fillStyle='#e44c91';g.fillRect(x,y+h-1,w>>1,1);g.fillStyle='#45dabe';g.fillRect(x+(w>>1),y+h-1,w>>1,1)}
+ if(vinylCache.size>=256)vinylCache.clear()
+ vinylCache.set(key,g.canvas)
+ return g.canvas
 }
 function sponsorStickers(g,v,m,radius,brands,scale){
- const [rear,front]=m.ax,cols=Math.min(4,brands.length)
- const w=Math.min(brands.length<=2?26:19,Math.floor((front-rear-2*radius-9)/cols)-1),h=Math.round(w*5/12)
- const cx=(rear+front)/2,y=(brands.length<=4?47:41)+tier('height',v)
+ const bike=v.id===bikeID,drop=bike?0:tier('height',v)
+ const [rear,front]=m.ax,left=rear+radius+5,right=front-radius-5
+ const split=!bike&&(tier('decal',v)||m.flags?.includes('mountain'))
+ const center=cars[v.id].bull?114:105
+ const count=brands.length,cols=Math.min(4,Math.ceil(count/(count>4?2:1)))
+ const base=Math.min(61,Math.max(57,(m.belt??35)+22))+drop
  g.save();g.scale(1/scale,1/scale);g.imageSmoothingEnabled=false
- brands.forEach((b,i)=>{
-  const row=Math.floor(i/4),n=Math.min(4,brands.length-row*4)
-  const x=Math.round(cx+(i%4-n/2)*(w+1)),top=y+row*(h+1)
-  const X=Math.round(x*scale),T=Math.round(top*scale),W=Math.round(w*scale),H=Math.round(h*scale)
-  g.fillStyle='#070c17';g.fillRect(X-1,T-1,W+2,H+2)
-  stickerMark(g,b.id,X,T,W,H)
+ const place=(id,cx,cy,w,h)=>{
+  const W=Math.max(3,Math.round(w*scale)),H=Math.max(3,Math.round(h*scale))
+  g.drawImage(vinylLogo(id,W,H),Math.round(cx*scale-W/2),Math.round(cy*scale-H/2))
+ }
+ brands.forEach(({id},i)=>{
+  const ratio=[1.65,2.55,2.8,2.25,3.6,3.6,4,3.65][id]
+  if(bike){
+   const n=Math.min(2,count-2*Math.floor(i/2)),span=n===1?19:10
+   place(id,113+((i%2)-(n-1)/2)*11-Math.floor(i/2),38+6*Math.floor(i/2),Math.min(span,ratio*5),5)
+   return
+  }
+  if(split){
+   const side=i%2,lo=side?center+11:left,hi=side?right:center-11
+   const qty=Math.ceil((count-side)/2),col=qty>2?2:1,row=Math.floor(i/2/col)
+   const n=Math.min(col,qty-row*col),slot=(hi-lo)/n,h=qty>1?8:10
+   place(id,lo+slot*(.5+Math.floor(i/2)%col),base-h/2-(Math.ceil(qty/col)-1-row)*(h+1),Math.min(slot-1,h*ratio),h)
+   return
+  }
+  const row=Math.floor(i/cols),n=Math.min(cols,count-row*cols)
+  const slot=Math.min(count===1?37:count===2?33:27,(right-left)/n)
+  const h=count>4?8:count>2?9:11
+  const cx=(left+right)/2+(i%cols-(n-1)/2)*slot
+  place(id,cx,base-h/2-(count>4&&row===0?h+1:0),Math.min(slot-1,ratio*h),h)
  })
  g.restore()
 }
-
 
 function sponsorPage(){
  const b=sponsors[selectedBrand],d=save.deals[b.id],locked=rep()<b.rep
@@ -9192,7 +9273,7 @@ function browse(){
  if(f.owned&&save.redChoice&&!brands.includes(cars[save.redChoice].make))brands.push(cars[save.redChoice].make)
  if(f.owned&&save.crewCar&&!brands.includes(cars[save.crewCar].make))brands.push(cars[save.crewCar].make)
  if(f.owned)for(const id of [save.whiteChoice,bikeID])if(id&&save.cars.some(v=>v.id===id)&&!brands.includes(cars[id].make))brands.push(cars[id].make)
- const select=(k,title,entries)=>`<select id="${k}" aria-label="${title}">${entries.map(([key,name])=>`<option value="${key}" ${f[k]===key?'selected':''}>${name}</option>`).join('')}</select>`
+ const select=(k,title,entries)=>gamePicker(k,title,entries,f[k])
  screenEl.innerHTML=`<div class="page market"><div class="row">
  <h2 class="push">Car finder</h2><input id="find" class="field" type="search" placeholder="Model or generation" aria-label="Model or generation">
  ${select('region','Region',Object.entries(regions))}
@@ -9203,6 +9284,7 @@ function browse(){
  $('find').value=f.query
  $('find').oninput=e=>{f.query=e.target.value;f.offset=0;thumbnails()}
  $('find').onkeydown=e=>{if(e.key==='Enter'&&matches().length)action('model-'+matches()[0])}
+ for(const k of ['brand','region','sort'])bindCategoryPicker(k)
  for(const k of ['brand','region','sort'])$(k).onchange=e=>{f[k]=e.target.value;f.offset=0;thumbnails()}
  thumbnails()
 }
@@ -10435,6 +10517,84 @@ function outfitted(p){
  if(engine(v)==='Rotary')delete v.equipped.cam
  return v
 }
+function gamePicker(id,title,entries,value){
+ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+ const choice=entries.find(([key])=>String(key)===String(value))||entries[0]
+ const listId=id+'List'
+ return `<div class="partsCategory"><button class="gameTrigger" type="button" id="${id}" value="${esc(choice[0])}" data-title="${esc(title)}" aria-label="${esc(title)}, ${esc(choice[1])}" aria-haspopup="menu" aria-expanded="false" aria-controls="${listId}">${esc(choice[1])}</button><div id="${listId}" class="gameChoices" role="menu" aria-label="${esc(title)}" hidden>${entries.map(([key,name])=>`<button type="button" role="menuitemradio" tabindex="-1" aria-checked="${key===choice[0]}" data-category="${esc(key)}">${esc(name)}</button>`).join('')}</div></div>`
+}
+function categoryPicker(ev){
+ return gamePicker('category','Category',groups.filter(([,k])=>!ev||evCosmetics.has(k)||k==='ecu').map(([name,key])=>[key,name]),category)
+}
+function bindCategoryPicker(id='category'){
+ const trigger=$(id),root=trigger.parentElement,list=$(id+'List')
+ const rows=Array.from(list.children)
+ const indicator=()=>{
+  const ratio=list.clientHeight/(list.scrollHeight||1)
+  root.style.setProperty('--thumb',(ratio<1?ratio*list.clientHeight:0)+'px')
+  root.style.setProperty('--scrollY',list.scrollTop*ratio+'px')
+ }
+ list.onscroll=indicator
+ function focusRow(i){
+  const row=rows[(i+rows.length)%rows.length]
+  row.focus({preventScroll:true})
+  const top=row.offsetTop,bottom=top+row.offsetHeight
+  if(top<list.scrollTop)list.scrollTop=top
+  if(bottom>list.scrollTop+list.clientHeight)list.scrollTop=bottom-list.clientHeight
+  indicator()
+ }
+ function toggle(open){
+  list.hidden=!open
+  trigger.setAttribute('aria-expanded',String(open))
+  if(open){
+   const stage=trigger.closest('main'),bounds=stage.getBoundingClientRect(),r=trigger.getBoundingClientRect()
+   const zoom=bounds.height/stage.offsetHeight
+   const up=(r.top-bounds.top)/zoom-12,down=(bounds.bottom-r.bottom)/zoom-12
+   const above=down<Math.min(416,list.scrollHeight)&&up>down
+   root.classList.toggle('above',above)
+   const limit=Math.min(416,Math.floor(above?up:down))
+   list.style.maxHeight=limit+'px'
+   root.style.setProperty('--menuH',list.offsetHeight+'px')
+   focusRow(Math.max(0,rows.findIndex(el=>el.dataset.category===trigger.value)))
+  }
+ }
+ trigger.onclick=()=>toggle(list.hidden)
+ list.onclick=e=>{
+  const row=e.target.closest('[data-category]')
+  if(!row)return
+  trigger.value=row.dataset.category
+  trigger.textContent=row.textContent
+  trigger.setAttribute('aria-label',trigger.dataset.title+', '+row.textContent)
+  for(const el of rows)el.setAttribute('aria-checked',String(el===row))
+  toggle(false)
+  if(id==='category'){search='';category=trigger.value;picked=category+'0';render()}
+  else trigger.dispatchEvent(new Event('change',{bubbles:true}))
+  $(id)?.focus({preventScroll:true})
+ }
+ root.onfocusout=e=>{if(!root.contains(e.relatedTarget))toggle(false)}
+ let prefix='',last=0
+ root.onkeydown=e=>{
+  if(e.key==='Escape'&&!list.hidden){e.stopPropagation();e.preventDefault();toggle(false);trigger.focus();return}
+  if(e.key==='Enter'||e.key===' '){e.stopPropagation();return}
+  const i=rows.indexOf(document.activeElement)
+  let next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:rows.length-1,PageDown:Math.min(rows.length-1,i+8),PageUp:Math.max(0,i-8)}[e.key]
+  if(next===undefined){
+   if(e.key.length!==1||e.ctrlKey||e.altKey||e.metaKey)return
+   prefix=(e.timeStamp-last<750?prefix:'')+e.key.toLowerCase();last=e.timeStamp
+   next=rows.findIndex(row=>row.textContent.toLowerCase().startsWith(prefix))
+   if(next<0)return
+  }
+  e.preventDefault();e.stopPropagation()
+  if(list.hidden){toggle(true);if(e.key.startsWith('Arrow'))return}
+  focusRow(next)
+ }
+}
+document.addEventListener('pointerdown',e=>{
+ const open=document.querySelector('.partsCategory [aria-expanded="true"]')
+ if(open&&!open.parentElement.contains(e.target)){
+  open.nextElementSibling.hidden=true;open.setAttribute('aria-expanded','false')
+ }
+})
 function shop(inventory){
  const ev=isEV(),shown=p=>p.evOnly?save.evClaimed:fitsCar(p,vehicle())
  if(ev&&!evCosmetics.has(category)&&category!=='ecu')category='body'
@@ -10452,7 +10612,7 @@ function shop(inventory){
  if(!list.length){screenEl.innerHTML='<div class="page"><div class="row"><h1>No matching parts</h1><input id="search" class="field" placeholder="Search parts" aria-label="Search parts">'+btn('clearSearch','Clear')+'</div></div>';bindSearch();return}
  const actualGlow=p.cat==='neon'&&(on||removedGlow?.v===vehicle()&&removedGlow.id===p.id),preview=actualGlow?vehicle():outfitted(p)
  screenEl.innerHTML=`<div class="page"><div class="row"><h1>${inventory?'Inventory':ev?'5N parts':'Parts store'}</h1>
- <input id="search" class="field" placeholder="Search parts" aria-label="Search parts">${inventory?'':`<select aria-label="Category" id="category">${groups.filter(([,k])=>!ev||evCosmetics.has(k)||k==='ecu').map(([n,k])=>`<option value="${k}" ${k===category?'selected':''}>${n}</option>`).join('')}</select>`}
+ <input id="search" class="field" placeholder="Search parts" aria-label="Search parts">${inventory?'':categoryPicker(ev)}
  ${btn(inventory?'parts':'inventory',inventory?'All parts':'Inventory • '+copies)}</div>
  <div class="split"><div class="grid">${list.map(q=>btn('pick-'+q.id,icon(q)+`<small>${q.ratios?q.ratios.length+'-speed':q.label} • ${q.bull?'Crate':q.twin?'TT':q.limited?'LE':q.style?'Custom':q.special?'X':'T'+q.tier}</small>${q.name}<b>${cardLabel(q)}</b>`,'card '+(q===p?'on':''))).join('')}</div>
  <div class="panel preview partView"><small>${cars[vehicle().id].name} / ${actualGlow?'Current car':on?'Stock preview':'Fit preview'}</small>
@@ -10475,7 +10635,7 @@ function shop(inventory){
   const y=(m?.belt??34)+tier('height',preview)
   $('cabin').getContext('2d').drawImage($('preview'),16+x-13,4+y-22,34,24,0,0,34,24)
  }
- if(!inventory)$('category').onchange=e=>{search='';category=e.target.value;picked=category+'0';render()}
+ if(!inventory)bindCategoryPicker()
 }
 function drawPartCards(){
  for(const canvas of document.querySelectorAll('canvas.fitted')){
