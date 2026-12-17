@@ -10187,7 +10187,7 @@ function specialCar(){
 }
 function bonusPanel(){
  screenEl.innerHTML=`<div class="page access"><div class="panel"><small class="kicker">Driver profile</small>
- <h1>Enter code</h1><input id="secretEntry" type="password" maxlength="72" autocomplete="off" spellcheck="false" aria-label="Unlock code" class="field">
+ <h1>Enter code</h1><input id="secretEntry" type="text" maxlength="72" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Unlock code" class="field">
  <p id="entryStatus" role="status">Unlock bonus content for this save.</p>
  <div class="row">${btn('settings','Cancel')}${btn('submitCode','Unlock','primary')}</div></div></div>`
  const field=$('secretEntry')
