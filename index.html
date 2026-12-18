@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 6.13</title>
+<title>Project Redline • 6.14</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -737,13 +737,18 @@ main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section
 #onlineBtn:before,.driverDot{content:"";width:9px;height:9px;border-radius:50%;background:#60ffd1;box-shadow:0 0 9px #36ffc477;flex:none}
 #onlineBtn{gap:8px}
 #onlineBtn:hover,#friendsBtn:hover{border-color:#80ffdf}
-#social .directory{width:850px}
+#social .directory{width:1060px}
 #social .directory h1{margin-right:8px}
 #onlineTotal{margin-right:auto}
 #onlineList{height:390px;overflow:auto;padding:0 24px;overscroll-behavior:contain}
-.onlineDriver{display:grid;grid-template-columns:12px 1fr 1.15fr;align-items:center;gap:16px;padding:15px 10px;border-bottom:1px solid #293955;font-size:19px}
+.onlineDriver{display:grid;grid-template-columns:12px 1fr 1.35fr 223px 172px;align-items:center;gap:14px;padding:9px 10px;min-height:62px;border-bottom:1px solid #293955;font-size:18px}
+.onlineDriver b{font:bold 17px Consolas,monospace;color:var(--gold);text-align:right}
+.onlineDriver span{text-align:left}
+.onlineDriver button{font:700 14px/20px Arial,sans-serif;letter-spacing:.25px;white-space:nowrap;justify-content:center;padding:8px 12px;background:#122e37;color:#80ffdf;border-color:#317b7b}
+.onlineDriver button:hover{border-color:#80ffdf}
+.onlineDriver small{text-align:center;font-size:14px}
 .onlineDriver strong,.onlineDriver span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.onlineDriver span{color:#bdd1eb;text-align:right}
+.onlineDriver span{color:#bdd1eb}
 .onlineDriver small,#onlineTotal{color:#80ffdf}
 .directory footer{display:flex;align-items:center;gap:16px;border-top:1px solid #354861;padding:15px 26px}
 .directory footer small{font-size:14px;letter-spacing:.4px}
@@ -991,8 +996,8 @@ header #newsButton{font-size:14px;padding:9px}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 6.13 • Online</small><h2>Who's online?</h2>
-  <p>Open Online next to Friends to see active drivers and their cars. Your driver name and car appear here too. Choose Appear offline in Friends to hide them.</p>
+  <small class="kicker">Version 6.14 • Online</small><h2>Make friends on the grid</h2>
+  <p>Online now shows each driver's car and credits. Select Add friend or Accept request right from the list. Choose Appear offline in Friends to hide your entry.</p>
   <div style="margin:18px 0;padding:14px 18px;border-left:4px solid var(--red);background:#0b1323">
    <small class="kicker">Last Exit</small><h2 style="font-size:23px;margin-top:4px">Story Mode is almost here</h2>
    <p style="margin:6px 0 0;font-size:18px">We’re finishing up the last round of testing and fixing a few bugs. We expect Story Mode to be ready in a day or two.</p>
@@ -5076,7 +5081,7 @@ Object.assign(finishes,{teddyBlue:'#147cdb',mattBlack:'#151923'})
  cars[-16]={...cars[110],name:"Matt Ant’s BMW M340i",model:'BMW M340i',gen:'2026 • Catless downpipes + tune',hp:515,weight:3850,price:0,motorType:'I6',design:{...cars[110].design,ax:[43,165],cBase:27,cTop:69,aTop:114,aBase:150,belt:34,roof:12,nose:'s',tail:'l',hue:'mattBlack',flags:['four','kink','vent'],rim:9}}
 const teddyCodeID=-18
 function isTeddyModel(id){return id===-17||id===teddyCodeID}
-cars[teddyCodeID]={...cars[-17],hp:3500,gen:'TROB350 • 3,500 HP',name:'Teddy’s GT350 • TROB350'}
+cars[teddyCodeID]={...cars[-17],hp:3500,gen:'Voodoo V8 • 3,500 HP',name:'Teddy’s Shelby GT350 • 3,500 HP'}
 const eliteModels=[[teddyCodeID,167,'trob350hp'],[-17,167,'trob350'],[-15,187,'mattgrey'],[-16,110,'matt340'],[-12,41,'valkyrie'],[-13,52,'p1'],[-14,53,'h2r']]
 function eliteWire(v){
  const row=eliteModels.find(a=>a[0]===v.id)
@@ -6573,7 +6578,7 @@ async function worldPost(path,body,token){
    const code=String(data?.code||data?.error_code||'')
    const tag='HTTP '+res.status+(/^[a-z0-9_]{3,40}$/i.test(code)?' / '+code:'')
    const auth=path.startsWith('/auth')
-   if(path.endsWith('/redline_online')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Online list unavailable. The server needs the 6.13 update.')
+   if(path.includes('/redline_online')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Online features need the 6.14 server update.')
    if(path.endsWith('/redline_friends')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run Friends.sql in the Supabase SQL Editor first.')
    if(path.endsWith('/redline_combo_finish')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run NoHesi-5.7-Combined.sql then NoHesi-6.3.sql in Supabase.')
    if(path.endsWith('/redline_speed_finish')&&(code==='PGRST202'||res.status===404))throw Error('SPEED_RPC_MISSING')
@@ -6683,25 +6688,36 @@ function friendInbox(){
  $('friendsBtn').classList.toggle('palAlert',count>0)
  return {incoming,invites,alerts,count}
 }
-async function onlinePaint(){
+async function onlinePaint(message=''){
  const list=$('onlineList'),status=$('onlineStatus'),total=$('onlineTotal'),refresh=$('palSync')
- if(refresh.disabled)return
+ if(refresh.disabled){list.pending=message||list.pending||true;return}
  refresh.disabled=true
  try{
   const rows=await worldRPC('online')
   if(!Array.isArray(rows))throw Error('Online list unavailable. Try Refresh.')
   const markup=rows.map(p=>{
    const car=Number.isInteger(p.car)?cars[p.car]:null
-   return '<div class="onlineDriver"><i class="driverDot"></i><strong>'+mpEsc(p.name)+(p.self?' <small>YOU</small>':'')+'</strong><span>'+mpEsc(car?.name||'In game')+'</span></div>'
+   const valid=/^[a-f0-9]{32}$/.test(p.key)
+   const control=p.self?'<small>YOU</small>':p.state==='friend'?'<small>FRIENDS</small>':
+    p.state==='sent'?'<small>REQUEST SENT</small>':!valid?'<small>ONLINE</small>':
+    p.state==='in'?btn('online-accept-'+p.key,'Accept request'):btn('online-add-'+p.key,'Add friend')
+   const balance=Number.isSafeInteger(p.credits)?money(p.credits):'—'
+   return '<div class="onlineDriver"><i class="driverDot"></i><strong>'+mpEsc(p.name)+'</strong><span>'+mpEsc(car?.name||'In game')+'</span><b aria-label="Credits '+balance+'">'+balance+'</b>'+control+'</div>'
   }).join('')||'<p>No drivers are visible right now.</p>'
   if(list.markup!==markup){list.innerHTML=markup;list.markup=markup}
   total.textContent=rows.length+' ONLINE'
-  status.textContent='Auto-refresh on • '+(pals.visible?'Hide your status in Friends':'You appear offline')
+  status.textContent=message||(rows.some(p=>!p.self&&!p.key)?'Friend requests need the 6.14 server update.':'Auto-refresh on • '+(pals.visible?'Hide your status in Friends':'You appear offline'))
  }catch(e){
   list.markup=null;list.innerHTML='<p></p>'
   list.firstChild.textContent=e.message||'Online list unavailable.'
   total.textContent='';status.textContent='Reconnecting…'
- }finally{refresh.disabled=false}
+ }finally{
+  refresh.disabled=false
+  if(list.pending&&pals.directory&&list.isConnected){
+   const pending=list.pending;list.pending=null
+   onlinePaint(pending===true?'':pending)
+  }
+ }
 }
 function friendsPaint(){
  if(!pals.open)return
@@ -6712,7 +6728,7 @@ function friendsPaint(){
  $('palTag').textContent=pals.tag||'—'
  $('palMsg').textContent=pals.busy?'Connecting…':pals.msg
  $('palStatus').textContent=pals.visible?'Appear offline':'Go online'
- $('palHint').textContent=!pals.visible?'Your online status and car are hidden.':room?'Invite an online friend to your lobby. Invites expire after two minutes.':'All players can see your driver name and car in Online.'
+ $('palHint').textContent=!pals.visible?'Your online entry is hidden.':room?'Invite an online friend to your lobby. Invites expire after two minutes.':'Players can see your name, car and credits in Online.'
  for(const k of ['palAdd','palCopy','palStatus','palSync','palCode'])$(k).disabled=!pals.enabled||(k==='palCopy'&&!pals.tag)
  const {incoming,invites,count}=friendInbox()
  const requests=pals.tab==='requests'||(pals.tab==='auto'&&count>0)
@@ -6761,7 +6777,7 @@ function friendPoll(){
  clearTimeout(pals.timer)
  pals.timer=setTimeout(()=>{if(document.hidden)friendPoll();else friendsCall('sync')},pals.open?6000:14000)
 }
-async function friendsCall(op,tag){
+async function friendsCall(op,tag,key){
  if(pals.busy)return
  pals.busy=true;pals.syncing=op==='sync';clearTimeout(pals.timer)
  const visibility=op==='toggle'?!pals.visible:pals.visible
@@ -6770,12 +6786,14 @@ async function friendsCall(op,tag){
  try{
   if(op==='join'&&(mp.room||cc.room||mp.busy||cc.busy)){pals.msg='Leave your current lobby or wait for it to finish connecting.';return}
   const payload={tag,visible:visibility,name:save.driver.name,car:vehicle().id,...(op==='invite'?friendRoom():{})}
+  if(visibility)payload.credits=Math.floor(save.cash)
   if(!(worldRead(':session')?.expires>Date.now()+90000))await worldSerial(()=>worldSession(!worldRead(':session')?.refresh))
-  const data=await worldRPC('friends',{op:op==='toggle'?'sync':op,payload})
+  if(key)payload.key=key
+  const data=await worldRPC(key?'online_friend':'friends',{op:op==='toggle'?'sync':op,payload})
   if(!data.error){
    pals.visible=visibility
    if(op==='toggle')localStorage.setItem(worldStore+':hide',JSON.stringify(!visibility))
-   if(op==='add'&&pals.open&&!pals.directory)$('palCode').value=''
+   if(op==='add'&&!key&&pals.open&&!pals.directory)$('palCode').value=''
    if(op==='add'&&data.rows.some(p=>p.tag===tag&&p.state!=='friend'))pals.tab='requests'
    if(op==='accept'&&data.rows.some(p=>p.tag===tag&&p.state==='friend')&&!data.rows.some(p=>p.state==='in'))pals.tab='friends'
    pals.msg=data.msg||''
@@ -6786,11 +6804,12 @@ async function friendsCall(op,tag){
   pals.msg=e.message||'Friends unavailable. Check your connection.'
   if(op==='sync'){pals.rows=pals.rows.map(p=>({...p,car:null,invite:null}));friendInbox()}
   }finally{
-  if(pals.directory&&!document.hidden)onlinePaint()
+  if(pals.directory&&!document.hidden)onlinePaint(key?pals.msg:'')
   pals.busy=false;pals.syncing=false
   const next=pals.next;pals.next=null
   friendsPaint();friendPoll()
-  if(next&&pals.open&&pals.rows.some(p=>p.tag===next.tag&&p.state==='in'))friendsCall(next.act,next.tag)
+  if(next?.key&&pals.directory)friendsCall(next.act,undefined,next.key)
+  else if(next&&pals.open&&pals.rows.some(p=>p.tag===next.tag&&p.state==='in'))friendsCall(next.act,next.tag)
  }
 }
 function friendAction(k){
@@ -6798,6 +6817,14 @@ function friendAction(k){
  if(k==='friendsOpen'){friendsOpen();return true}
  if(!pals.open)return false
  if(k==='palClose'){friendsClose();return true}
+ const online=pals.directory&&/^online-(add|accept)-([a-f0-9]{32})$/.exec(k)
+ if(online){
+  if(pals.busy&&!pals.syncing||pals.next)return true
+  $('onlineStatus').textContent=online[1]==='add'?'Sending request…':'Accepting request…'
+  if(pals.busy)pals.next={act:online[1],key:online[2]}
+  else friendsCall(online[1],undefined,online[2])
+  return true
+ }
  if(k==='palRequests'||k==='palFriends'){
   pals.tab=k==='palRequests'?'requests':'friends';pals.confirm='';friendsPaint()
   if(!pals.busy)friendsCall('sync')
