@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 6.5</title>
+<title>Project Redline • 6.13</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -184,6 +184,12 @@ kbd{color:white;font-size:14px;background:#0f1421;border:1px solid #778191;paddi
 #signal.cruiseSignal{font-size:24px;top:78px;pointer-events:none;text-shadow:1px 2px 2px #03091c}
 #heat{padding:9px 14px;min-width:220px;text-align:center;background:#0a1426c9;color:#b8cee4;border-left:4px solid #5bdcff;font:bold 18px Consolas,monospace}
 #heat.hot{color:#ffc050;border-color:#ff5347}
+.hud.wantedRun #timer{font:900 20px Consolas,monospace;white-space:nowrap}
+.hud.wantedRun #passCount{font:700 15px/1.3 Consolas,monospace;white-space:pre-line;text-align:right;color:#ffdf9a;margin:0}
+.hud.wantedRun #heat{min-width:194px;padding:8px 10px}
+.hud.wantedRun h3{font-size:17px}
+#crashCount{display:block;color:#b8cee4;font:bold 14px/1.25 Consolas,monospace;letter-spacing:1px}
+#crashCount.warning{color:#ff7962}
 #passCount{color:#f4f7ff;margin:0 12px}
 #highway{height:279px}
 
@@ -208,12 +214,13 @@ kbd{color:white;font-size:14px;background:#0f1421;border:1px solid #778191;paddi
 .gearGrid.many label span{width:72px;font-size:15px}
 .gearGrid.many input{width:90px}
 .gearGrid.many output{width:48px}
+.ratioActions{display:flex;gap:10px;margin-top:auto}
+.ratioActions button{padding:12px 10px;font-size:15px}
+.ratioActions .primary{flex:1}
 
-.liftPanel{display:flex;flex-direction:column;height:100%;gap:13px}
-.liftChoices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.liftChoices button{padding:10px 6px;font-size:16px}
-.liftChoices [data-do=map-isr]{grid-column:1/-1}
-.liftPanel{gap:10px}
+.liftPanel{display:flex;flex-direction:column;height:100%;gap:8px}
+.liftChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.liftChoices button{padding:7px 3px;font-size:14px;white-space:nowrap}
 .liftPanel small{letter-spacing:.8px}
 #revStatus{color:var(--gold);margin-top:12px}
 
@@ -243,6 +250,34 @@ kbd{color:white;font-size:14px;background:#0f1421;border:1px solid #778191;paddi
 @keyframes crateLid{0%,35%{transform:none}100%{transform:translateY(-118px) rotate(-12deg)}}
 .low .crateArt i{animation:none}
 
+#intro.touring{display:block;background:radial-gradient(ellipse at 65% 15%,#1f304b,#090f1c 78%)}
+#featureTour{position:absolute;inset:0;padding:0 24px;color:#f4f7ff}
+#ftTop{height:77px;gap:16px;margin:0}
+#ftTop h1{font-size:31px;letter-spacing:-1px}
+#ftTop h1:before{content:'';display:inline-block;width:31px;height:24px;background:repeating-linear-gradient(90deg,var(--red) 0 7px,transparent 7px 11px);transform:skew(-18deg);margin-right:13px}
+#ftPath{color:#84ddff;font-size:15px}
+#ftTop button{font-size:15px;padding:9px 16px}
+#ftRail{position:absolute;left:24px;top:79px;width:258px;height:560px;display:flex;flex-direction:column;gap:3px}
+#ftRail button{justify-content:flex-start;flex:1;min-height:0;gap:12px;padding:0 12px;background:#152037;border:1px solid transparent;font:700 16px Arial;text-transform:none;box-shadow:none}
+#ftRail button:hover{border-color:#9bbadf}
+#ftRail button[aria-current=step]{background:linear-gradient(100deg,#592e39,#251f32);border-color:#fb674d;box-shadow:inset 4px 0 var(--red)}
+#ftRail b{font:700 14px monospace;color:#8499bc}
+#ftRail [aria-current=step] b{color:#ffb174}
+#ftFrame{position:absolute;left:296px;top:79px;width:960px;height:413px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 2px #41536f;background:#101727;pointer-events:none}
+#ftFrame section{width:1280px;height:550px;transform-origin:top left;transform:scale(.75)}
+#ftFrame section>*{animation:none!important}
+#ftFrame .ftMark{outline:3px solid #ffca5c!important;outline-offset:3px;box-shadow:0 0 22px #ffaa4744!important}
+#ftTips{position:absolute;left:296px;top:506px;width:960px;height:136px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#ftTips article{padding:10px 13px;background:#152137;border:1px solid #334664;border-radius:6px}
+#ftTips h3{font-size:18px;color:var(--gold);letter-spacing:0;margin-bottom:6px}
+#ftTips p{font:500 16px/20px Arial;color:#e2eaf9}
+#ftFoot{position:absolute;bottom:0;left:24px;right:24px;height:68px;margin:0;border-top:1px solid #344964}
+#ftFoot button{min-width:138px;padding:10px 18px;font-size:16px}
+#ftFoot small{font-size:14px;letter-spacing:.5px}
+#ftMeter{height:6px;width:258px;border-radius:4px;background:#2b3a54;overflow:hidden}
+#ftMeter i{display:block;height:100%;background:linear-gradient(90deg,#ff4432,#ffb550)}
+#ftCount{font:700 16px monospace;color:#ffbd62}
+#featureTour button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #newsButton{margin-left:14px;padding:8px 16px;font-size:15px}
 #intro{position:absolute;inset:0;z-index:25;display:grid;place-items:center;background:#030716cc}
 #splash{position:absolute;inset:0;background:#090f1d;text-align:center;overflow:hidden}
@@ -698,7 +733,21 @@ main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section
 #stepKey svg{width:17px;height:17px;fill:#ffe099}
 .controls .stepShift button#stepKey.held{background:#ec1326;border-color:#ffccaa;box-shadow:0 0 21px #ff1228,inset 0 0 7px #600}
 .controls .stepShift button#stepKey.peak{background:#ff3725;border-color:#fff4d3;box-shadow:0 0 24px #ff2507,inset 0 0 14px #ab0018}
-#friendsBtn{font:bold 16px Arial;padding:9px 14px;color:#80ffdf;border-color:#317b7b;background:#122e37;white-space:nowrap}
+#friendsBtn,#onlineBtn{font:bold 15px Arial;padding:9px 11px;color:#80ffdf;border-color:#317b7b;background:#122e37;white-space:nowrap}
+#onlineBtn:before,.driverDot{content:"";width:9px;height:9px;border-radius:50%;background:#60ffd1;box-shadow:0 0 9px #36ffc477;flex:none}
+#onlineBtn{gap:8px}
+#onlineBtn:hover,#friendsBtn:hover{border-color:#80ffdf}
+#social .directory{width:850px}
+#social .directory h1{margin-right:8px}
+#onlineTotal{margin-right:auto}
+#onlineList{height:390px;overflow:auto;padding:0 24px;overscroll-behavior:contain}
+.onlineDriver{display:grid;grid-template-columns:12px 1fr 1.15fr;align-items:center;gap:16px;padding:15px 10px;border-bottom:1px solid #293955;font-size:19px}
+.onlineDriver strong,.onlineDriver span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.onlineDriver span{color:#bdd1eb;text-align:right}
+.onlineDriver small,#onlineTotal{color:#80ffdf}
+.directory footer{display:flex;align-items:center;gap:16px;border-top:1px solid #354861;padding:15px 26px}
+.directory footer small{font-size:14px;letter-spacing:.4px}
+#onlineList p{text-align:center;margin-top:140px}
 #friendsBtn.palAlert{color:#0a1a25;background:#68fdd7}
 header #wallet{gap:10px;font-size:20px}
 header #wallet small{margin-right:8px}
@@ -795,6 +844,51 @@ header #newsButton{font-size:14px;padding:9px}
 #results .storyFinish:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:6px;background:var(--finish);transform-origin:left;animation:returnToCity 3.3s linear forwards}
 @keyframes returnToCity{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){#results .storyFinish:after{animation:none}}
+/* Livery workshop */
+#studio{padding:12px 20px;color:#eff5ff}
+#studio .row{gap:8px;margin:0}
+#studio button,#studio select,#studio input{font:bold 14px Arial;letter-spacing:.1px;padding:6px 10px;min-height:31px;box-shadow:none;border-radius:4px}
+#studio button{gap:6px}
+#studio button.on{background:#452831;border-color:#ff6047;color:#fff}
+#studio .stHead{height:46px;margin-bottom:8px}
+#studio h1{font-size:28px;white-space:nowrap}
+#studio small{font-size:13px;margin:0;letter-spacing:1px}
+#studio .stBody{display:grid;grid-template-columns:164px 832px 220px;gap:12px}
+#studio aside,#studio footer{padding:10px;background:#121c2e;border:1px solid #394863;border-radius:6px}
+#studio aside{height:360px;display:flex;flex-direction:column;gap:7px}
+#studio .toolSet{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#studio .toolSet button{height:45px;flex-direction:column;gap:2px;font-size:11px;padding:2px}
+#studio svg{width:18px;height:18px}
+#studio input[type=range]{width:100%;margin:0;min-height:16px;height:16px;padding:0;accent-color:#ff6843}
+#studio .stView{height:360px;border-radius:5px;overflow:hidden;background:#09101d}
+#studio #stCanvas{cursor:crosshair;width:832px;height:320px;touch-action:none;background:radial-gradient(ellipse at center,#354660 0%,#131e32 74%);outline:none}
+#studio .stInfo{height:40px;padding:0 8px;border-top:1px solid #394863}
+#studio .stInfo button{min-height:26px;height:26px;padding:1px 10px;font-size:12px}
+#studio .stLayer{gap:4px}
+#studio .stLayer button{height:38px;padding:3px 6px;font-size:12px}
+#studio .stLayer canvas{width:80px;height:25px;background:#08101e}
+#studio .stLayer [data-layer]{flex:1;justify-content:space-between}
+#studio .stPair button{flex:1;font-size:12px;padding:4px}
+#studio .stPair{gap:6px}
+#studio .stPair select{min-width:0;flex:1;text-transform:none}
+#studio select option{background:#1b2438}
+#studio footer{display:flex;align-items:center;gap:16px;margin-top:10px;height:102px;padding:12px 16px}
+#studio input[type=color]{width:48px;height:48px;border:0;background:#32405a;padding:1px}
+#studio .stSwatches{display:grid;grid-template-columns:repeat(12,28px);gap:4px}
+#studio .stSwatches button{padding:0;min-height:26px;border:1px solid #ffffff35}
+#studio .stSwatches .chosen{outline:2px solid #fff;outline-offset:1px}
+#studio input[type=text]{background:#060f1d;border:1px solid #516684;text-transform:uppercase;cursor:text;user-select:text;font-family:monospace}
+#studio .stGroup{display:grid;gap:6px}
+#studio .stDivider{border-left:1px solid #34445e;padding-left:18px}
+#studio .stHint{font:13px monospace;color:#b2c4df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#studio .stHead .push{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#studio .stStatus{color:#6af2c3}
+#studio .stHead .push{margin-left:12px;margin-right:auto}
+#studio .stGroup.stDivider.push{flex:1;margin-right:0}
+#studio .stPair select{padding-inline:5px}
+#studio .stLayer button{height:35px}
+#studio .stHead button{padding-inline:9px}
+#studio .stLayer canvas{background:repeating-conic-gradient(#293347 0 25%,#192338 0 50%) 0 0/12px 12px}
 </style>
 <style>
 #dragCoach{position:absolute;z-index:5;left:18px;top:101px;width:305px;padding:14px 16px;background:#091425f5;color:#ecf4ff;border:1px solid #446182;border-top:4px solid #67efce;border-radius:8px;box-shadow:0 7px 21px #01061188;font:16px/1.28 Arial;box-sizing:border-box}
@@ -897,17 +991,21 @@ header #newsButton{font-size:14px;padding:9px}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Last Exit</small><h2>Story Mode is almost here</h2>
-  <p>We’re finishing up the last round of testing and fixing a few bugs. We expect Story Mode to be ready in a day or two.</p>
-  <div class="newsMore"><div><small>NoHesi • Whiteline Warrior</small><p>Score 500,000 solo in one run. Pick a Valkyrie or P1 and hear the white single turbo flutter on lift.</p></div>
-  <div><small>NoHesi • Bonded by Blood</small><p>Score 5,000,000 together in ranked Crew. Each member earns a Ninja H2R and the 100 PSI Blood Turbo.</p></div></div>
+  <small class="kicker">Version 6.13 • Online</small><h2>Who's online?</h2>
+  <p>Open Online next to Friends to see active drivers and their cars. Your driver name and car appear here too. Choose Appear offline in Friends to hide them.</p>
+  <div style="margin:18px 0;padding:14px 18px;border-left:4px solid var(--red);background:#0b1323">
+   <small class="kicker">Last Exit</small><h2 style="font-size:23px;margin-top:4px">Story Mode is almost here</h2>
+   <p style="margin:6px 0 0;font-size:18px">We’re finishing up the last round of testing and fixing a few bugs. We expect Story Mode to be ready in a day or two.</p>
+  </div>
+  <div class="newsMore"><div><small>Help • Feature tour</small><p>Explore all 16 topics in the feature tour. Press H to replay it or practice your launch in the drag tutorial.</p></div>
+  <div><small>Workshop • Transmission Tune</small><p>Open Ratios to balance launch and top speed for 6,500 credits.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
  </div>
 </div>
 <header>
 <button id="logo" data-do="garage" aria-label="Return to garage"><i></i><span>PROJECT</span>REDLINE</button>
 <button id="newsButton" type="button">Updates</button>
-<button id="storyBtn" title="Developer code required" aria-label="Story Mode locked">🔒 Story Mode</button><button id="friendsBtn" data-do="friendsOpen">Friends</button><div id="wallet"></div>
+<button id="storyBtn" title="Developer code required" aria-label="Story Mode locked">🔒 Story Mode</button><button id="friendsBtn" data-do="friendsOpen">Friends</button><button id="onlineBtn" data-do="onlineOpen">Online</button><div id="wallet"></div>
 <button class="square" data-do="help" aria-label="How to play" title="How to play (H)"></button>
 <button class="square" data-do="settings" title="Settings" aria-label="Settings"></button>
 <button class="square" data-do="full" title="Fullscreen" aria-label="Fullscreen"></button>
@@ -1768,6 +1866,7 @@ function modelBody(v,m){
  if(has('cap'))q.box(0,h+3,rear+5,2,snow)
  if(has('blackhood')||has('mountain'))q.box(f,h,80,5,ink)
  drawLivery(q,t('livery'))
+ paintWrap(shell,v,0,2)
  g.drawImage(shell.canvas,0,0);path(s(1.58),shoulder)
  if(truck){
   b(L+1,h-1,c-L-4,3,ink);b(L+2,h,c-L-5,1,steel)
@@ -1837,6 +1936,13 @@ function modelBody(v,m){
  const dec=t('decal')
  if(dec){d(105,48,9,snow);label(['','86','ϟ','★','⚑','▲','➤','♦','♛'][dec],dec===1?98:100,52,12,ink)}
  if(has('mountain')){p(ink,92,49,101,41,107,47,111,44,118,49);b(92,51,26,1,ink)}
+ if(v.wrapLayers?.[2].runs.length){
+  // Keep lettering over panel seams while preserving the shell silhouette.
+  const detail=surface(208,80)
+  paintWrap(detail,v,2)
+  detail.globalCompositeOperation='destination-in';detail.drawImage(shell.canvas,0,0)
+  g.drawImage(detail.canvas,0,0)
+ }
  for(const pt of v.art||[])b(104+(pt.x-150)*.5,41+(pt.y-45)*.65,3,4,pt.color)
  // Separate fenders on vintage cars, riveted extensions on homologation specials.
  for(let x of m.ax){
@@ -2514,6 +2620,9 @@ function bullBody(v,m){
  p(s(.36),47,65,138,52,155,61,146,68,37,68)
  p(s(1.4),135,42,f,36,185,43,163,40)
  drawLivery(q,t('livery'))
+ g.save();g.beginPath();g.moveTo(shoulder[0],shoulder[1])
+ for(let j=2;j<shoulder.length;j+=2)g.lineTo(shoulder[j],shoulder[j+1])
+ g.lineTo(204,68);g.lineTo(5,68);g.clip();paintWrap(g,v);g.restore()
  g.restore()
  for(let j=2;j<shoulder.length;j+=2)l(shoulder[j-2],shoulder[j-1],shoulder[j],shoulder[j+1],s(1.45))
  // Door cuts and family-specific air intakes.
@@ -2708,6 +2817,7 @@ function bareChassis(v){
  if(id===2){p(s(.38),62,43,86,45,74,55,66,54);for(let x=68;x<80;x+=4)l(x,46,x-2,51,ink)}
  if(id===3){p(ink,53,36,85,40,65,55,54,51);l(62,36,86,40,s(1.6))}
  drawLivery(pens(g),t('livery'))
+ g.save();g.beginPath();g.rect(0,34,208,32);g.clip();paintWrap(g,v);g.restore()
  g.restore()
  l(door,34,door-2,55,s(.32));l(door-2,55,door+2,59,s(.32));l(door+2,59,130,59,s(.32));l(130,59,138,36,s(.32))
  b(door+3,40,9,2,ink);b(door+4,40,6,1,s(.8));b(18,38,9,5,s(.58));b(19,39,7,3,color)
@@ -4024,6 +4134,19 @@ const mapsByTune={
  burble:{name:'Long burble',detail:'Five seconds of low, rolling burbles that fade to idle.',min:2500,pulses:37,interval:.135,flame:0}
 }
 mapsByTune.isr={...mapsByTune.flame,name:'ISR Whistle',detail:'Recorded Infiniti screech, a white-hot 2.6-second flame and a burst of crackling pops.',whistle:true,pulses:1,hold:3.4}
+// Each beat is [delay until next pop, intensity]. Preview and driving use the same clock.
+function liftPattern(name,detail,min,flame,thump,cut,decay,beats){
+ return {name,detail,min,flame,thump,cut,decay,beats,pulses:beats.length}
+}
+Object.assign(mapsByTune,{
+ double:liftPattern('Double Tap','Two bright flashes with a heavier second punch.',3100,1.15,146,3200,.16,[[.21,.68],[0,1]]),
+ bass:liftPattern('Bass Roll','A deep, uneven rumble that trails off without flames.',2100,0,83,440,.46,[[.18,1],[.32,.76],[.16,.91],[.35,.62],[.23,.54],[.38,.41],[0,.25]]),
+ rally:liftPattern('Rally Pops','Three rapid volleys of sharp cracks and short flames.',4200,.62,196,4600,.09,[[.08,.86],[.07,.59],[.24,.76],[.07,.93],[.08,.66],[.08,.52],[.27,.63],[.09,.77],[0,.45]]),
+ echo:liftPattern('Aftershock','One big flash followed by two distant, fading booms.',3900,1.95,103,1250,.48,[[.52,1],[.4,.47],[0,.21]]),
+ ember:liftPattern('Ember Trail','Small flickers and soft pops drift farther apart as they fade.',2800,.76,158,1850,.18,[[.13,.69],[.17,.58],[.22,.54],[.28,.46],[.37,.38],[.5,.31],[0,.19]]),
+ triple:liftPattern('Triple Snap','Three dry, metallic snaps with no flame.',3400,0,245,6100,.105,[[.115,.76],[.115,.65],[0,.9]]),
+ quiet:{name:'Quiet Lift',detail:'Hear the engine wind down without extra pops or flames.',min:0,pulses:0,flame:0}
+})
 function liftTone(){
  const tune=vehicle().liftTune
  if(vehicle().id===austinID&&(!tune||tune==='factory'))return {...exhaustTone(),...mapsByTune.isr,tune:'isr',austin:true,hold:6.8,min:2450,flame:3.6}
@@ -4117,17 +4240,26 @@ function stepExhaust(r,dt){
 
  if(!r.popCount||(r.popTimer-=dt)>0)return
  const tone=r.overrunTone
+ const beat=tone.beats?.[tone.pulses-r.popCount]
  const first=r.popCount===tone.pulses
  if(tone.hold){
   if(first){r.pop=tone.hold;if(tone.whistle)isrWhistle(r.pop,r.overrunTone.austin)}
  }else r.pop=tone.flame?(.052+tone.flame*.051):0
  if(tone.tune==='blast')r.impact=.32
- r.popTimer=tone.interval*(tone.tune?1:.73+Math.random()*.55)
+ r.popTimer=beat?beat[0]:tone.interval*(tone.tune?1:.73+Math.random()*.55)
+ if(beat)r.pop*=beat[1]
  if(!tone.whistle)r.popEvents=(r.popEvents||0)+1
- if(!tone.whistle) exhaustBang(tone,tone.tune?r.popCount/tone.pulses:r.popCount===1?.73:1)
+ if(!tone.whistle) exhaustBang(tone,beat?beat[1]:tone.tune?r.popCount/tone.pulses:r.popCount===1?.73:1)
  r.popCount--
 }
 function exhaustBang(tone,strength){
+ if(tone.beats){
+  const hz=tone.thump*(.84+.16*strength)
+  burst(tone.cut,tone.decay*.7,.47*strength,Math.min(300,hz),'Motor')
+  hit(hz,tone.decay,.34*strength,'Motor')
+  hit(hz*.56,tone.decay*1.3,.21*strength,'Motor')
+  return
+ }
  if(tone.tune==='blast'){
   // Short crack, lower boom and a delayed reflection through the Motor bus.
   burst(5100,.18,1.28,360,'Motor')
@@ -4318,12 +4450,12 @@ function throughGlass(r,x,y,w,h,mirror,side=0,roadId=r.cockpitRoad??highway){
   const q=r.rings,u=F/Math.max(10,q.d-r.d+8)
   goldGate(g,mid+(q.lane-r.lane)*12*u,H-1.2*u,5*u,5.4*u)
  }
- const vehicles=r.cop?[...r.traffic,r.cop]:[...r.traffic]
+ const vehicles=[...r.traffic,...patrolCars(r)]
  vehicles.sort((a,b)=>direction*(b.d-a.d))
  for(const n of vehicles){
   const gap=(n.d-r.d)*direction
   if(gap<1||gap>(mirror?355:395))continue
-  const police=n===r.cop,dx=(n.lane-r.lane)*12
+  const police=n===r.cop||n===r.stakeout||r.units?.includes(n),dx=(n.lane-r.lane)*12
   const s=F/Math.max(6,gap-6),cx=mid+dx*s,bottom=H+4.35*s
   if(cx< -4*s||cx>w+4*s||bottom>h+5*s)continue
   const width=Math.max(4,Math.round(6.8*s)),height=Math.round(width*52/68)
@@ -4625,7 +4757,7 @@ const radarRanges=[0,180,320,510,760]
 let radarPCM
 function radarGap(r,level){
  if(!level||!r.cruise||r.noHesi||r.crew||!patrols||r.done||r.failure||r.paused)return Infinity
- const gap=Math.abs((r.cop?.d??r.nextPatrol)-r.d)
+ const gap=Math.min(Math.abs((r.cop?.d??Infinity)-r.d),Math.abs(r.nextPatrol-r.d))
  return gap<=radarRanges[level]?gap:Infinity
 }
 function radarSound(r){
@@ -5223,6 +5355,7 @@ function h2Body(v){
  p(dark,92,62,113,58,108,61)
  for(let j=0;j<5;j++)b(107+j*2,63-j%2,1,1,edge)
  if(lv&&lv<21){g.save();g.beginPath();g.rect(101,38,24,23);g.clip();drawLivery(pens(g),lv);g.restore()}
+ if(v.wrapLayers){g.save();g.globalCompositeOperation='source-atop';g.beginPath();g.rect(87,31,60,36);g.clip();paintWrap(g,v);g.restore()}
  if(lv>=21)for(let j=0;j<3;j++)p(j===1?'#ffffff':a,124+j*5,34,131+j*5,25,134+j*5,25,128+j*5,32)
  if(page==='driving'||v.driverPreview){
   p(dark,55,24,66,12,83,5,99,6,109,16,89,24,78,29,97,40,88,49,78,55,83,57,67,57,73,49,80,42,61,32)
@@ -6440,6 +6573,7 @@ async function worldPost(path,body,token){
    const code=String(data?.code||data?.error_code||'')
    const tag='HTTP '+res.status+(/^[a-z0-9_]{3,40}$/i.test(code)?' / '+code:'')
    const auth=path.startsWith('/auth')
+   if(path.endsWith('/redline_online')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Online list unavailable. The server needs the 6.13 update.')
    if(path.endsWith('/redline_friends')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run Friends.sql in the Supabase SQL Editor first.')
    if(path.endsWith('/redline_combo_finish')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run NoHesi-5.7-Combined.sql then NoHesi-6.3.sql in Supabase.')
    if(path.endsWith('/redline_speed_finish')&&(code==='PGRST202'||res.status===404))throw Error('SPEED_RPC_MISSING')
@@ -6488,15 +6622,27 @@ function friendRoom(){
 }
 function friendsClose(){
  if(!pals.open)return
+ const origin=pals.directory?'onlineBtn':'friendsBtn'
+ pals.directory=false
  pals.open=false;pals.next=null;pals.confirm='';$('social').hidden=true
  for(const el of main.children)if(el!==$('social'))el.inert=false
- $('friendsBtn').focus({preventScroll:true})
+ $(origin).focus({preventScroll:true})
 }
-function friendsOpen(){
+function friendsOpen(directory=false){
  if(page==='driving'||cc.watch||cc.crash||redScene)return
+ pals.directory=directory
  pals.open=true;pals.tab='auto';pals.lastTab=null
  for(const el of main.children)if(el!==$('social'))el.inert=true
  const box=$('social');box.inert=false;box.hidden=false
+ box.setAttribute('aria-label',directory?'Online drivers':'Friends')
+ if(directory){
+  box.innerHTML=`<div class="friendPanel directory"><div class="row"><h1>Online drivers</h1><strong id="onlineTotal" aria-live="polite"></strong>${btn('palClose','Close / Esc')}</div>
+   <div id="onlineList" tabindex="0" aria-label="Active drivers and cars"><p>Checking who's online…</p></div>
+   <footer><small id="onlineStatus" class="push" role="status"></small><button id="palSync" data-do="palSync">Refresh</button></footer></div>`
+  box.querySelector('button').focus()
+  friendsCall('sync')
+  return
+ }
  box.innerHTML=`<div class="friendPanel"><div class="row"><div><h1>Friends</h1><small>v5.6</small></div><div id="palTabs"><button data-do="palFriends" id="palFriends">My friends</button><button data-do="palRequests" id="palRequests">Requests (0)</button></div><small id="palCount" class="push"></small>${btn('palClose','Close / Esc')}</div>
  <div class="friendBody"><div class="friendTools"><small>YOUR FRIEND CODE</small><b id="palTag"></b>
  <button type="button" id="palCopy" data-do="palCopy">Copy code</button><small>ADD A DRIVER</small>
@@ -6537,15 +6683,36 @@ function friendInbox(){
  $('friendsBtn').classList.toggle('palAlert',count>0)
  return {incoming,invites,alerts,count}
 }
+async function onlinePaint(){
+ const list=$('onlineList'),status=$('onlineStatus'),total=$('onlineTotal'),refresh=$('palSync')
+ if(refresh.disabled)return
+ refresh.disabled=true
+ try{
+  const rows=await worldRPC('online')
+  if(!Array.isArray(rows))throw Error('Online list unavailable. Try Refresh.')
+  const markup=rows.map(p=>{
+   const car=Number.isInteger(p.car)?cars[p.car]:null
+   return '<div class="onlineDriver"><i class="driverDot"></i><strong>'+mpEsc(p.name)+(p.self?' <small>YOU</small>':'')+'</strong><span>'+mpEsc(car?.name||'In game')+'</span></div>'
+  }).join('')||'<p>No drivers are visible right now.</p>'
+  if(list.markup!==markup){list.innerHTML=markup;list.markup=markup}
+  total.textContent=rows.length+' ONLINE'
+  status.textContent='Auto-refresh on • '+(pals.visible?'Hide your status in Friends':'You appear offline')
+ }catch(e){
+  list.markup=null;list.innerHTML='<p></p>'
+  list.firstChild.textContent=e.message||'Online list unavailable.'
+  total.textContent='';status.textContent='Reconnecting…'
+ }finally{refresh.disabled=false}
+}
 function friendsPaint(){
  if(!pals.open)return
+ if(pals.directory)return
  const room=friendRoom()
  const link=pals.rows.filter(p=>p.state==='friend'),online=link.filter(p=>p.car!=null)
  $('palCount').textContent=pals.enabled?online.length+' online / '+link.length+' friends':''
  $('palTag').textContent=pals.tag||'—'
  $('palMsg').textContent=pals.busy?'Connecting…':pals.msg
  $('palStatus').textContent=pals.visible?'Appear offline':'Go online'
- $('palHint').textContent=!pals.visible?'Your online status and car are hidden.':room?'Invite an online friend to your lobby. Invites expire after two minutes.':'Friends can see your status and car. Open a lobby to invite them.'
+ $('palHint').textContent=!pals.visible?'Your online status and car are hidden.':room?'Invite an online friend to your lobby. Invites expire after two minutes.':'All players can see your driver name and car in Online.'
  for(const k of ['palAdd','palCopy','palStatus','palSync','palCode'])$(k).disabled=!pals.enabled||(k==='palCopy'&&!pals.tag)
  const {incoming,invites,count}=friendInbox()
  const requests=pals.tab==='requests'||(pals.tab==='auto'&&count>0)
@@ -6599,7 +6766,7 @@ async function friendsCall(op,tag){
  pals.busy=true;pals.syncing=op==='sync';clearTimeout(pals.timer)
  const visibility=op==='toggle'?!pals.visible:pals.visible
  if(op!=='sync')pals.msg=''
- if(pals.open)$('palMsg').textContent='Connecting…'
+ if(pals.open&&!pals.directory)$('palMsg').textContent='Connecting…'
  try{
   if(op==='join'&&(mp.room||cc.room||mp.busy||cc.busy)){pals.msg='Leave your current lobby or wait for it to finish connecting.';return}
   const payload={tag,visible:visibility,name:save.driver.name,car:vehicle().id,...(op==='invite'?friendRoom():{})}
@@ -6608,7 +6775,7 @@ async function friendsCall(op,tag){
   if(!data.error){
    pals.visible=visibility
    if(op==='toggle')localStorage.setItem(worldStore+':hide',JSON.stringify(!visibility))
-   if(op==='add'&&pals.open)$('palCode').value=''
+   if(op==='add'&&pals.open&&!pals.directory)$('palCode').value=''
    if(op==='add'&&data.rows.some(p=>p.tag===tag&&p.state!=='friend'))pals.tab='requests'
    if(op==='accept'&&data.rows.some(p=>p.tag===tag&&p.state==='friend')&&!data.rows.some(p=>p.state==='in'))pals.tab='friends'
    pals.msg=data.msg||''
@@ -6619,6 +6786,7 @@ async function friendsCall(op,tag){
   pals.msg=e.message||'Friends unavailable. Check your connection.'
   if(op==='sync'){pals.rows=pals.rows.map(p=>({...p,car:null,invite:null}));friendInbox()}
   }finally{
+  if(pals.directory&&!document.hidden)onlinePaint()
   pals.busy=false;pals.syncing=false
   const next=pals.next;pals.next=null
   friendsPaint();friendPoll()
@@ -6626,6 +6794,7 @@ async function friendsCall(op,tag){
  }
 }
 function friendAction(k){
+ if(k==='onlineOpen'){friendsOpen(true);return true}
  if(k==='friendsOpen'){friendsOpen();return true}
  if(!pals.open)return false
  if(k==='palClose'){friendsClose();return true}
@@ -6669,7 +6838,7 @@ function mpCertified(p){return p.mine?save.certified===true:p.spec?.certified===
 function mpWhite(p){return p.mine?save.swimBest>=whiteGoal:p.spec?.white===true}
 function mpRed(p){return p.mine?!!save.redCertified:p.spec?.redCertified===true}
 function mpSpec(v=vehicle()){
- return {name:save.driver.name,certified:save.certified===true,redCertified:!!save.redCertified,crew:save.crewBest,id:v.id===austinID?27:v.id===trackID?186:v.id===durangoID?187:v.id===-8?42:v.id===-9?53:v.id===-6?41:v.id===-7?52:v.id===q50ID?27:isEV(v)?103:v.id===horseID?167:v.id,variant:v.id===austinID?'g35x':v.id===trackID?'trackhawk':v.id===durangoID?'durango':v.id===-8?'f5':v.id===-9?'evo':v.id===-6?'bolide':v.id===-7?'jesko':v.id===q50ID?'q50coupe':isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,...eliteWire(v),white:save.swimBest>=whiteGoal,hp:power(v),gear:Object.values(v.equipped),art:v.art.slice(0,200).map(p=>[p.x,p.y,p.color]),auto:autoEnabled(false,v)}
+ return {name:save.driver.name,certified:save.certified===true,redCertified:!!save.redCertified,crew:save.crewBest,id:v.id===austinID?27:v.id===trackID?186:v.id===durangoID?187:v.id===-8?42:v.id===-9?53:v.id===-6?41:v.id===-7?52:v.id===q50ID?27:isEV(v)?103:v.id===horseID?167:v.id,variant:v.id===austinID?'g35x':v.id===trackID?'trackhawk':v.id===durangoID?'durango':v.id===-8?'f5':v.id===-9?'evo':v.id===-6?'bolide':v.id===-7?'jesko':v.id===q50ID?'q50coupe':isEV(v)?'ioniq5n':v.id===horseID?'s650dh':undefined,...eliteWire(v),white:save.swimBest>=whiteGoal,hp:power(v),gear:Object.values(v.equipped),art:onlineArt(v),auto:autoEnabled(false,v)}
 }
 function mpCar(s){
  const v=fresh(eliteModel(s)??(s.id===27&&s.variant==="g35x"?austinID:s.id===186&&s.variant==="trackhawk"?trackID:s.id===187&&s.variant==="durango"?durangoID:s.id===42&&s.variant==='f5'?-8:s.id===53&&s.variant==='evo'?-9:s.id===41&&s.variant==='bolide'?-6:s.id===52&&s.variant==='jesko'?-7:s.id===27&&s.variant==='q50coupe'?q50ID:s.id===103&&s.variant==='ioniq5n'?evID:s.id===167&&s.variant==='s650dh'?horseID:Number.isInteger(s.id)&&cars[s.id]?s.id:0))
@@ -7320,7 +7489,7 @@ function cruiseMenu(){
  <div class="panel"><small class="kicker">Endless drive · 45 MPH start</small><h2 class="vehicleTitle">${cars[vehicle().id].name}</h2>
  <p>W / S　 Gas and brake<br>A / D or ← / →　 Change lane<br>Hold Shift or Space　 Nitrous　 •　 P　 Pause</p>
  ${btn('patrols',patrols?'Patrols on　 ★★★★★':'Patrols off',patrols?'on':'')}
- <p>${patrols?'Above 65 MPH, patrols give chase. Five seconds on your bumper ends the run.':'Cruise through traffic without police.'}</p>
+ <p>${patrols?'Pass a patrol above 65 MPH to start a chase. Keep moving at ★★★★★ for rising pay. Three crashes end your run.':'Cruise through traffic without police.'}</p>
  ${shiftOption(true)}
  ${btn('freeway','Start cruise　 ↵','primary bottom')}</div></div></div>`
  const g=$('highway').getContext('2d');g.imageSmoothingEnabled=false
@@ -7351,6 +7520,7 @@ function highwayAction(k){
  render();return true
 }
 let launchCruise=false
+const crashLimit=3
 function beginHighway(r){
  r.lockCockpit=!!storyHeat
  Object.assign(r,{noHesi,points:0,cuts:0,combo:0,longest:0,lastCut:-20,celebrate:0})
@@ -7365,7 +7535,8 @@ function beginHighway(r){
  while(r.gear<r.box.ratios.length&&r.speed>gearMax(r.gear)*.80)r.gear++
  const rpm=7600*r.speed/gearMax(r.gear)
  r.rpm=isEV()?Math.round(rpm):Math.min(7800,Math.max(900,rpm))
- r.wanted=0;r.peak=0;r.chaseTime=0;r.contact=0;r.nextPatrol=470;r.cop=null
+ r.wanted=0;r.peak=0;r.chaseTime=0;r.contact=0;r.nextPatrol=Infinity;r.cop=null
+ r.stakeout=null;r.fiveTime=0;r.fiveBest=0;r.pursuitPay=0
  if(cc.run){
   const me=crewMe()
   r.crew=true;r.startLane=cc.room.delays?.launch?me.lane:me.seat
@@ -7378,6 +7549,7 @@ function beginHighway(r){
   soloFlow(r,0)
   return
  }
+ if(patrols&&!storyHeat){r.units=[];r.crashes=0;schedulePatrol(r,true)}
  r.patrolSprite=carSprite({...fresh(185),equipped:{paint:'paint3',wheels:'wheels1'}})
  r.traffic=[]
  for(let lane=0;lane<4;lane++){
@@ -7417,6 +7589,119 @@ function goldGate(g,x,y,w,h){
   g.fillRect(Math.cos(a)-.095,Math.sin(a)-.095,.19,.19)
  }
  g.restore()
+}
+// One cruiser per star. Cap, acceleration, lane response and escape distance.
+const pursuitLevels=[
+ {cap:115,pull:22,turn:1.5,gap:360},
+ {cap:134,pull:27,turn:1.8,gap:440},
+ {cap:158,pull:32,turn:2.1,gap:540},
+ {cap:185,pull:38,turn:2.5,gap:660},
+ {cap:220,pull:46,turn:3,gap:800}
+]
+function schedulePatrol(r,first=false){
+ const spacing=first?380+Math.random()*1320:800+Math.random()*2600
+ r.nextPatrol=r.d+Math.round(spacing*(1-r.wanted*.08))
+ r.stakeout=null
+}
+function patrolCars(r){
+ const cars=r.units||(r.cop?[r.cop]:[])
+ return r.stakeout?[...cars,r.stakeout]:cars
+}
+function dispatchUnit(r){
+ // Enter from outside both the side camera and the rear mirror.
+ const last=Math.min(r.d-380,...r.units.map(c=>c.d-40))
+ r.units.push({lane:-1,d:last,active:true,speed:Math.min(r.speed+35,pursuitLevels[r.wanted-1].cap),turn:0})
+}
+function roadsidePatrol(r){
+ if(!r.stakeout&&r.nextPatrol-r.d<410){
+  r.stakeout={d:r.nextPatrol,lane:-1,speed:0,turn:0,active:false}
+  if(r.wanted>=2)highwayNotice(r,'BACKUP AHEAD',1.1)
+ }
+ const unit=r.stakeout
+ if(!unit||r.d<unit.d)return
+ // A waiting patrol can relieve a distant unit without resetting the chase.
+ const backup=r.wanted>=2&&r.d-r.cop.d>120
+ if((!r.wanted&&r.speed>65)||backup){
+  if(backup)r.units.pop()
+  else{
+   r.chaseTime=r.fiveTime=r.contact=0
+   r.wanted=1;r.peak=Math.max(1,r.peak)
+  }
+  unit.active=true;unit.speed=r.speed*.85
+  r.units.unshift(unit);r.cop=unit
+  highwayNotice(r,backup?'BACKUP JOINED':'PURSUIT STARTED',1.4)
+ }
+ schedulePatrol(r)
+}
+const fiveRate=seconds=>50+25*Math.min(10,Math.floor(seconds/10))
+function payFiveStars(r,dt){
+ if(r.speed<5||dt<=0)return
+ const before=Math.floor(r.fiveTime+1e-8)
+ r.fiveTime+=dt
+ const seconds=Math.floor(r.fiveTime+1e-8)
+ if(seconds===before)return
+ r.fiveBest=Math.max(r.fiveBest,seconds)
+ for(let i=before;i<seconds;i++){
+  const amount=fiveRate(i)
+  save.cash+=amount;r.pursuitPay+=amount
+ }
+ if(seconds%10===0)persist()
+}
+function pursuitResult(r){
+ return r.pursuitPay?'<p class="accent">★★★★★　Best streak '+r.fiveBest+'s　 •　 Earned +'+money(r.pursuitPay)+'</p>':''
+}
+function wantedStep(r,dt){
+ roadsidePatrol(r)
+ r.pursuitPan=(r.pursuitPan||0)+(r.wanted*19-(r.pursuitPan||0))*Math.min(1,dt*3)
+ if(!r.wanted)return
+ r.chaseTime+=dt
+ const stars=Math.min(5,1+Math.floor((r.chaseTime+1e-8)/9))
+ const level=pursuitLevels[stars-1]
+ if(stars!==r.wanted){
+  r.wanted=stars;r.peak=Math.max(stars,r.peak)
+  while(r.units.length<stars)dispatchUnit(r)
+  highwayNotice(r,stars===5?'FIVE STARS • SURVIVAL PAY':'BACKUP • '+stars+' UNITS',1.6)
+  hit(440+stars*88,.15,.09,'Effects')
+ }
+ // Lead follows the driver. Flanking units cover neighboring lanes while
+ // the last cruiser trails the formation. Never stack cars in the same lane.
+ const lanes=[0,1,2,3].sort((a,b)=>Math.abs(a-r.lane)-Math.abs(b-r.lane))
+ let close=false
+ for(let i=0;i<r.units.length;i++){
+  const car=r.units[i],gap=r.d-car.d,slot=[26,29,34,40,55][i]
+  const aim=Math.min(level.cap,Math.max(0,r.speed+(gap-slot)*1.7))
+  car.speed+=Math.max(-55*dt,Math.min(level.pull*dt,aim-car.speed))
+  const target=i===0?r.lane:i===4?r.target:lanes[i]
+  const blocked=lane=>r.traffic.some(n=>Math.abs(n.d-car.d)<25&&Math.abs(n.lane-lane)<.8)
+  const lane=blocked(target)?(lanes.find(l=>!blocked(l)&&!r.units.some(other=>other!==car&&Math.abs(other.lane-l)<.8&&Math.abs(other.d-car.d)<28))??-1):target
+  const step=level.turn*dt
+  let next=car.lane+Math.max(-step,Math.min(step,lane-car.lane))
+  let d=Math.min(r.d-slot,car.d+car.speed*dt*1.46667)
+  for(const n of r.traffic){
+   if(n.d>=car.d&&Math.abs(next-n.lane)<.8)d=Math.min(d,n.d-24)
+  }
+  for(let j=0;j<i;j++){
+   const other=r.units[j]
+   if(Math.abs(next-other.lane)<.8&&d>other.d-26){
+    d=Math.min(d,other.d-26)
+    if(car.d>other.d-26)next=other.lane+(car.lane<other.lane?-.8:.8)
+   }
+  }
+  car.d=Math.max(car.d,d);car.lane=Math.max(-1,Math.min(3,next));car.turn+=advanceWheel(car.speed,dt)
+  if(r.d-car.d<=30&&Math.abs(car.lane-r.lane)<.42)close=true
+ }
+ r.cop=r.units.reduce((nearest,c)=>c.d>nearest.d?c:nearest)
+ const behind=r.d-r.cop.d
+ if(behind>level.gap){
+  if(r.fiveTime>=1)persist()
+  highwayNotice(r,'PURSUIT LOST',2)
+  r.units.length=0;r.cop=null;r.wanted=0;r.contact=r.fiveTime=r.chaseTime=0
+  return
+ }
+ // Higher heat retains some arrest progress through a brief lane change.
+ r.contact=close?r.contact+dt:stars===1||behind>70?0:Math.max(0,r.contact-dt*(6-stars)*1.5)
+ if(stars===5)payFiveStars(r,Math.min(dt,r.chaseTime-36))
+ if(r.contact>=5-1e-8){r.arrested=true;endCruise()}
 }
 function highwayStep(r,dt){
  if(r.transport){
@@ -7458,14 +7743,27 @@ function highwayStep(r,dt){
     pace=Math.min(pace,Math.max(0,(ahead.d-n.d-26)*12))
   }
   // Traffic yields to a patrol already in the lane, including when stopped.
-  const patrol=r.cop
-  if(patrol?.active&&Math.abs(n.lane-patrol.lane)<.75&&n.d<patrol.d&&patrol.d-n.d<34)
-   pace=Math.min(pace,Math.max(0,(patrol.d-n.d-28)*10))
+  for(const patrol of r.units||(r.cop?[r.cop]:[])){
+   if(patrol.active&&Math.abs(n.lane-patrol.lane)<.75&&n.d<patrol.d&&patrol.d-n.d<34)
+    pace=Math.min(pace,Math.max(0,(patrol.d-n.d-28)*10))
+  }
   if(gap>25)n.passed=false
+  if(n.crashContact&&(gap>30||gap< -29||Math.abs(r.lane-n.lane)>.8))n.crashContact=false
   if(Math.abs(r.lane-n.lane)<.54){
    if(gap<0&&gap>-29)pace=Math.min(pace,r.speed)
    if(gap>=0&&gap<24&&r.speed>pace){
-    if(r.speed>pace+9)highwayNotice(r,'TRAFFIC • CHANGE LANE',.95)
+    if(r.speed>pace+9){
+     if(!r.units)highwayNotice(r,'TRAFFIC • CHANGE LANE',.95)
+     else if(!n.crashContact){
+      n.crashContact=true
+      if(r.lastImpact!==r.time){
+       r.lastImpact=r.time
+       hit(90,.3,.12,'Effects')
+       if(++r.crashes>=crashLimit){r.crashedOut=true;endCruise();return}
+       highwayNotice(r,'CRASH '+r.crashes+' / '+crashLimit,1.5)
+      }
+     }
+    }
     // A slower lead car takes priority over the speed lock. Don't restore
     // the old speed on the next tick or after pulling into a clear lane.
     if(r.stepHold){
@@ -7492,21 +7790,10 @@ function highwayStep(r,dt){
   return
  }
  if(!patrols)return
- // Patrols occupy the upper shoulder until a speeding player passes.
- if(!r.cop&&r.nextPatrol-r.d<165)r.cop={d:r.nextPatrol,lane:-1,speed:0,turn:0,active:false}
+ if(!r.theft)return wantedStep(r,dt)
+ // The scripted junkyard escape uses its original single cruiser and six-pass objective.
  const cop=r.cop
  if(!cop)return
- if(!cop.active){
-  if(r.d>=cop.d&&!cop.checked){
-   cop.checked=true
-   if(r.speed>65){
-    cop.active=true;r.wanted=1;r.peak=Math.max(1,r.peak);r.chaseTime=0
-    cop.speed=r.speed*.85;highwayNotice(r,'PURSUIT STARTED')
-   }
-  }
-  if(r.d>cop.d+86){r.cop=null;r.nextPatrol=r.d+1200+Math.random()*550}
-  return
- }
  const behind=r.d-cop.d
  r.chaseTime+=dt
  r.wanted=Math.min(5,1+Math.floor(r.chaseTime/9))
@@ -7520,16 +7807,11 @@ function highwayStep(r,dt){
  cop.lane+=Math.sign(lane-cop.lane)*Math.min(Math.abs(lane-cop.lane),dt*1.55)
  const close=r.d-cop.d<=30&&Math.abs(cop.lane-r.lane)<.42
  r.contact=close?r.contact+dt:0
- if(r.contact>=5-1e-8){r.arrested=true;if(r.theft){r.done=true;return leaveStoryHeat()}endCruise();return}
+ if(r.contact>=5-1e-8){r.arrested=true;r.done=true;return leaveStoryHeat()}
  if(behind>360){
-  if(r.theft){
-   r.clearAt=r.time;r.cop=null;r.wanted=r.contact=0;r.nextPatrol=Infinity
-   highwayNotice(r,'PATROL LOST',2)
-   hit(523,.16,.11,'Effects');hit(784,.27,.11,'Effects',.11)
-   return
-  }
-  highwayNotice(r,'PURSUIT LOST',2)
-  r.cop=null;r.wanted=0;r.contact=0;r.nextPatrol=r.d+1300+Math.random()*750
+  r.clearAt=r.time;r.cop=null;r.wanted=r.contact=0;r.nextPatrol=Infinity
+  highwayNotice(r,'PATROL LOST',2)
+  hit(523,.16,.11,'Effects');hit(784,.27,.11,'Effects',.11)
  }
 }
 function patrolSound(r){
@@ -7540,8 +7822,8 @@ function patrolSound(r){
  siren.gain.gain.setTargetAtTime(r.wanted?.06*Math.max(0,1-(r.d-r.cop.d)/230):0,audio.currentTime,.1)
  if(r.wanted)siren.src.frequency.setTargetAtTime(850+240*Math.sin(r.time*(4+r.wanted)),audio.currentTime,.03)
 }
-function policeCar(g,r,x){
- const cop=r.cop,{box:b,glow,label}=pens(g)
+function policeCar(g,r,x,cop){
+ const {box:b,glow,label}=pens(g)
  const y=Math.round(124+45*cop.lane)
 
   r.patrolSprite(g,x,y,105,cop.turn,false)
@@ -7555,14 +7837,14 @@ function policeCar(g,r,x){
 function sideHighway(r){
  const g=r.g,{box:b,poly:p}=pens(g)
  road(g,highway,r.d)
- const px=178,py=Math.round(121+r.lane*45)
+ const px=178+Math.round(r.pursuitPan||0),py=Math.round(121+r.lane*45)
  if(r.rings){
   const q=r.rings,dist=q.d-r.d
   if(dist<135)goldGate(g,px+55+dist*4.5,py+(q.lane-r.lane)*45+20,17,21)
  }
- if(r.cop){
-  const x=Math.round(px+(r.cop.d-r.d)*4.5)
-  if(x>-115&&x<768)policeCar(g,r,x)
+ for(const cop of patrolCars(r)){
+  const x=Math.round(px+(cop.d-r.d)*4.5)
+  if(x>-115&&x<768)policeCar(g,r,x,cop)
  }
  for(const n of r.traffic){
   const x=px+(n.d-r.d)*4.5
@@ -7596,6 +7878,18 @@ function highwayPaint(r){
  heat.classList.toggle('hot',r.wanted>0)
  $('timer').textContent=(r.d/5280).toFixed(2)+' MI'
  $('passCount').textContent=r.passes+(r.passes===1?' PASS':' PASSES')
+ if(r.units){
+  heat.closest('.hud').classList.toggle('wantedRun',!!r.wanted&&!r.theft)
+  const count=$('crashCount')
+  count.textContent='CRASHES '+r.crashes+'/'+crashLimit
+  count.classList.toggle('warning',r.crashes===crashLimit-1)
+ }
+ if(r.wanted&&!r.theft){
+  const gap=Math.max(0,Math.floor(r.d-r.cop.d)),goal=pursuitLevels[r.wanted-1].gap
+  const streak=Math.floor(r.fiveTime+1e-8)
+  $('passCount').textContent=r.units.length+(r.wanted===1?' UNIT':' UNITS')+' • GAP '+gap+'/'+goal+' FT\n'+(r.wanted<5?'NEXT ★ IN '+Math.ceil(9*r.wanted-r.chaseTime)+'s':r.speed<5?'PAY PAUSED':streak+'s • '+money(fiveRate(streak))+'/s')
+  if(r.wanted===5)$('timer').textContent='+'+money(r.pursuitPay)
+ }
  const hint=r.contact>0?'ARREST IN '+(5-r.contact).toFixed(1)+' S':r.time<r.until?r.notice:r.flash>0?r.message:r.time<4?(r.inside?'A / D • STEER':'W • GAS    A / D • LANES'):!r.auto&&r.rpm>=6650&&r.gear<r.box.ratios.length?shiftPrompt(r):''
  if(r.theft){
   if(r.clearAt!=null){
@@ -7633,9 +7927,11 @@ function endCruise(){
  $('signal').textContent=''
  document.querySelector('.controls').inert=true;document.querySelector('.hud').inert=true
  $('results').hidden=false
+ if(r.pursuitPay)persist()
  if(r.noHesi)return swimFinish(r)
- $('results').innerHTML=`<div class="panel"><small class="kicker">${highways[highway]} • ${r.arrested?(r.d/5280).toFixed(2)+' miles':'Cruise complete'}</small><h1>${r.arrested?'Arrested':(r.d/5280).toFixed(2)+' miles'}</h1>
- <h2>${Math.round(r.top)} MPH peak</h2><p>${r.passes} ${r.passes===1?"pass":"passes"} • ${Math.floor(r.time/60)}m ${Math.floor(r.time%60)}s • Peak wanted level ${r.peak} / 5</p>
+ $('results').innerHTML=`<div class="panel"><small class="kicker">${highways[highway]} • ${r.arrested||r.crashedOut?(r.d/5280).toFixed(2)+' miles':'Cruise complete'}</small><h1>${r.crashedOut?'Crashed out':r.arrested?'Arrested':(r.d/5280).toFixed(2)+' miles'}</h1>
+ <h2>${Math.round(r.top)} MPH peak</h2><p>${r.passes} ${r.passes===1?"pass":"passes"} • ${Math.floor(r.time/60)}m ${Math.floor(r.time%60)}s • Peak wanted level ${r.peak} / 5${r.units?' • Crashes '+r.crashes+'/'+crashLimit:''}</p>
+ ${pursuitResult(r)}
  <div class="row">${btn('garage','Garage')}${btn('cruise','Maps')}${btn('freeway','Again','primary')}</div></div>`
  scoreSponsors(r)
 }
@@ -7694,6 +7990,7 @@ function failureSound(engine){
 }
 function breakCar(r,reason){
  if(r.done)return true
+ if(r.pursuitPay)persist()
  if(r.crew){crewStop(reason);return true}
  if(r.online){mpEnd(r,reason==='engine'?'ENGINE BLOWN':'GEARBOX BROKEN');return true}
  if(r.lesson)endLesson(r,true)
@@ -7716,7 +8013,7 @@ function breakCar(r,reason){
  if(storyHeat?.intro){$('results').hidden=true;setTimeout(()=>{if(r===race&&storyHeat?.intro)leaveStoryHeat()},3000)}else if(storyHeat)storyResult(r,false)
  else if(r.noHesi)swimFinish(r,title)
  else $('results').innerHTML=`<div class="panel loss"><small class="kicker">${place} • DNF</small>
- <h1>${title}</h1><h2>${Math.round(r.speed)} MPH • ${r.cruise?(r.d/5280).toFixed(2)+' MI':r.time.toFixed(2)+' s'}</h2>
+ <h1>${title}</h1><h2>${Math.round(r.speed)} MPH • ${r.cruise?(r.d/5280).toFixed(2)+' MI':r.time.toFixed(2)+' s'}</h2>${pursuitResult(r)}
  <p>${tip}</p><div class="row">${trial?.sprint?btn('tune','Workshop'):trial?btn('dealer','Showroom'):btn('garage','Garage')+btn(r.cruise?'cruise':'race',r.cruise?'Maps':'Events')}${btn(r.cruise?'freeway':'start',r.cup?'New tournament':'Retry ↵','primary')}</div></div>`
  if(r.matt&&r.time>0)mattPrize(r,false)
  // Animate a separate copy, leaving the result and saved car untouched.
@@ -7826,8 +8123,8 @@ let selectedBrand=0
 const safeCount=x=>Number.isSafeInteger(x)&&x>=0?x:0
 function sponsorPlan(b,d){
  const rank=Math.min(7,d.completed)
- // Base is the per-objective payout. Renewals stop raising it at tier eight.
- const perGoal=2*Math.round((b.base+10*rank)*11/20),bonus=perGoal/2
+ // Median base across eight brands and eight tiers is 320. Round to ten credits.
+ const perGoal=10*Math.round((b.base+10*rank)*3.75/10),bonus=perGoal/2
  const tasks=[0,1,2].map((_,i)=>{
   const key=b.keys[(i+d.completed%4)%4], [text,min]=objectives[key]
   return {key,text,goal:Math.ceil(min*1.6**rank)*(key==='miles'?5280:1)}
@@ -8835,7 +9132,7 @@ function stage(){
  if(trial?.sprint)race.sprint=true
  if(cruise)beginHighway(race)
  screenEl.innerHTML=`<canvas id="raceScene" width="${cruise?768:512}" height="${cruise?312:208}"></canvas><div class="hud"><div class="row">
- ${cruise?`${btn('endCruise','End cruise')}${btn('camera',cameraName(),'cameraSwitch')}<h3 class="push">${highways[highway]}</h3><small id="passCount"></small><strong id="heat"></strong><h2 id="timer" class="accent"></h2>${btn('pause','Pause • P')}</div></div><div id="signal" class="cruiseSignal"></div>`:`
+ ${cruise?`${btn('endCruise','End cruise')}${btn('camera',cameraName(),'cameraSwitch')}<h3 class="push">${highways[highway]}${race.units?'<small id="crashCount"></small>':''}</h3><small id="passCount"></small><strong id="heat"></strong><h2 id="timer" class="accent"></h2>${btn('pause','Pause • P')}</div></div><div id="signal" class="cruiseSignal"></div>`:`
  ${btn('race',race.sprint?'‹ Workshop':cup?'‹ Forfeit':'‹ Exit')}<h2 class="push">${race.sprint?'0–60 MPH test':trial?'Test drive':routes[route]}</h2><h3>${trial?cars[trial.car.id].name:(cup?classes[level]+' • '+(heat+1)+'/3 • ':'')+'VS '+rivals[rival]}</h3><h2 class="accent" id="timer">0.000</h2>${btn('pause','Pause • P')}</div>
  <canvas id="track" width="1230" height="30" aria-label="Race distance and positions"></canvas></div><div id="signal"></div><div id="staging">
  <div><strong id="phase"></strong><span id="stageTime"></span></div>
@@ -8961,7 +9258,12 @@ function raceKey(e,down){
  drive(k,down,e.code)
 }
 function flash(text){race.message=text;race.flash=.62}
-function gearMax(gear){return isEV()?evLimit():52*3.5*4.1/(vehicle().ratios[gear-1]*vehicle().final)}
+const gearingSpeed=52*3.5*4.1
+function gearMax(gear){return isEV()?evLimit():gearingSpeed/(vehicle().ratios[gear-1]*vehicle().final)}
+function drivetrainGrip(v,jump){
+ const drive=v.id===austinID?2.55:[trackID,durangoID,-15].includes(v.id)?1.33:1
+ return drive*(1+tier('tires',v)*.09+(jump?.16:0))*(1+tier('diff',v)*.03)
+}
 function drive(k,down,source=k){
  if(race?.jamesScene)return
  const r=race
@@ -9331,7 +9633,7 @@ function simulate(dt){
  const hp=spec.base+spec.gain*r.boost+r.nosHP
  r.liveHP=Math.round(hp);r.psi=spec.psi*r.boost
  const strength=(hp/180*2480/carMass(vehicle()))**.73
- const grip=(vehicle().id===austinID?2.55:[trackID,durangoID,-15].includes(vehicle().id)?1.33:1)*(1+tier('tires')*.09+(r.jump?.16:0))*(1+tier('diff')*.03)
+ const grip=drivetrainGrip(vehicle(),r.jump)
  const launchGrip=1+r.hot*Math.max(0,1-Math.max(0,r.speed-55)/45)
  const torque=.72+.28*curve(r.rpm)
  const punch=1+(r.kick>0?.19:0)
@@ -9621,7 +9923,8 @@ function drawTailFire(g,r,x,y,reflected,v=vehicle()){
  const jet=r.jet
  const tone=jet?null:r.overrunTone,blast=tone?.tune==='blast',hold=tone?.tune==='flame'||tone?.whistle
  const fade=blast?Math.min(1,r.pop*4):hold?Math.min(1,r.pop*5):1
- const length=Math.round((jet?39:28*tone.flame)*(blast||hold?.92+Math.random()*.14:.8+Math.random()*.56)*fade)
+ const intensity=tone?.beats?.[tone.pulses-r.popCount-1]?.[1]??1
+ const length=Math.round((jet?39:28*tone.flame*intensity)*(blast||hold?.92+Math.random()*.14:.8+Math.random()*.56)*fade)
  const wobble=Math.round(Math.sin(r.clock*83)*3)
  const mount=reflected?null:tailMount(v)
  const a=reflected?0:Math.round(x+mount.x*158/208)
@@ -10389,7 +10692,8 @@ const manual=[
   ['Race','Cruise Mode','Pick a map and choose whether patrols are active. Drive as long as you like. Select End Cruise to finish.'],
   ['A / D','Change lanes','Use A or ← for the left lane and D or → for the right. Check your mirrors before moving.'],
   ['V','Change camera','Switch between side and first-person views. The rear and side mirrors show traffic behind you.'],
-  ['65 MPH','Patrols','With patrols enabled, passing a patrol above 65 MPH can start a chase. Five seconds on your bumper ends the run.']
+  ['65 MPH','Patrols','Each star adds a cruiser. Five seconds on your bumper ends the run. Open the displayed gap to escape.'],
+  ['★★★★★','Survival pay','Stay above 5 MPH. Earn 50 credits per second, rising by 25 every 10 seconds up to 300 per second. Keep your earnings even if caught.']
  ]],
  ['Career',[
   ['1 REP','Win races','Earn credits and reputation. Go to Race → Career to check your next unlock and pick a route challenge.'],
@@ -10429,7 +10733,7 @@ function overlayAction(k){
  guideTab=k==='help'?0:k.startsWith('guide')?+k.slice(-1):guideTab
  const rows=manual[guideTab][1]
  panel.innerHTML=`<div class="guideBox " role="dialog" aria-modal="true" aria-labelledby="guideTitle">
- <div class="row"><h1 id="guideTitle">How to play</h1>${guideTab===0&&!mp.room&&!cc.room&&page!=='driving'?btn('replayLesson','Drag tutorial','primary'):''}<button data-do="dismiss" aria-label="Close" class="closeGuide">×</button></div>
+ <div class="row"><h1 id="guideTitle">How to play</h1>${!mp.room&&!cc.room&&page!=='driving'?btn('replayTour','Feature tour')+(guideTab===0?btn('replayLesson','Drag tutorial','primary'):''):''}<button data-do="dismiss" aria-label="Close" class="closeGuide">×</button></div>
 
 
 
@@ -10437,7 +10741,7 @@ function overlayAction(k){
  <div class="guideRows">${rows.map(([key,title,body])=>`<div><strong>${key}</strong><div><h3>${title}</h3><p>${body}</p></div></div>`).join('')}</div>
  <small>← → Browse topics　 •　 Esc to close</small>
  </div>`
- panel.querySelector(soon?'.primary':'.on').focus({preventScroll:true})
+ panel.querySelector('.guideTabs .on').focus({preventScroll:true})
  return true
 }
 function overlayKey(e){
@@ -10885,6 +11189,7 @@ function migrate(raw){
    .map(([id,t])=>[id,cleanTune(t,byId[id]||stockBox)]))
   if(isEV(v)){v.liftTune='factory';v.ratios=[1];v.final=1;v.tunes={}}
   v.art=(v.art||[]).filter(pt=>Number.isFinite(pt.x)&&Number.isFinite(pt.y)&&/^#[a-f0-9]{6}$/i.test(pt.color)).slice(0,200)
+  if(!validWrap(v.wrapLayers))delete v.wrapLayers
  }
  restoreParts(s)
  cleanDecor(s)
@@ -10916,7 +11221,7 @@ function power(v=vehicle()){const m=induction(v);return Math.round(m.base+m.gain
 function persist(){
  save.equipped=(storyHeat?save.cars[save.active]:vehicle()).equipped
  try{if(blocked)throw Error();localStorage.setItem('redline-save',JSON.stringify(save))}
- catch{notify('Could not save • export in Settings')}
+ catch{notify('Could not save • export in Settings');return false}
 }
 function notify(msg){
  $('toast').textContent=msg;$('toast').style.opacity=1;clearTimeout(toastTimer)
@@ -11166,34 +11471,449 @@ function exhaustPanel(v){
  ${btn('revMap','▶ Rev & preview','primary bottom')}
  </div>`
 }
+// Native body coordinates, independent of suspension height. One run = [offset, count, RGB].
+function validWrap(data){
+ return Array.isArray(data)&&data.length===3&&data.every(l=>l&&Number.isInteger(l.alpha)&&l.alpha>=0&&l.alpha<=100&&typeof l.hidden==='boolean'&&Array.isArray(l.runs)&&l.runs.length<=208*40&&l.runs.every(r=>Array.isArray(r)&&r.length===3&&r.every(Number.isInteger)&&r[0]>=0&&r[1]>0&&r[0]%208+r[1]<=208&&r[0]+r[1]<=8320&&r[2]>=1&&r[2]<=16777216))
+}
+function wrapHex(n){return '#'+(n-1).toString(16).padStart(6,'0')}
+function wrapRGB(hex){return parseInt(hex.slice(1),16)+1}
+function paintWrap(ctx,v,from=0,to=3){
+ if(!v.wrapLayers)return
+ ctx.save()
+ for(const l of v.wrapLayers.slice(from,to))if(!l.hidden&&l.alpha){
+  ctx.globalAlpha=l.alpha/100
+  for(const [offset,count,rgb] of l.runs){
+   ctx.fillStyle=wrapHex(rgb)
+   ctx.fillRect(offset%208,28+Math.floor(offset/208),count,1)
+  }
+ }
+ ctx.restore()
+}
+function packWrap(layers){
+ return layers.map(({pixels,alpha,hidden})=>{
+  const runs=[]
+  for(let i=0;i<pixels.length;){
+   const value=pixels[i],start=i++
+   if(!value)continue
+   while(i%208&&pixels[i]===value)i++
+   runs.push([start,i-start,value])
+  }
+  return {alpha,hidden,runs}
+ })
+}
+function unpackWrap(v){
+ const layers=Array.from({length:3},()=>({alpha:100,hidden:false,pixels:new Uint32Array(8320)}))
+ if(v.wrapLayers)v.wrapLayers.forEach(({runs,alpha,hidden},i)=>{
+  const l=layers[i];l.alpha=alpha;l.hidden=hidden
+  for(const [start,count,value] of runs)l.pixels.fill(value,start,start+count)
+ })
+ else for(const pt of v.art||[]){
+  const x=Math.round(104+(pt.x-150)*.5),y=Math.round(41+(pt.y-45)*.65)-28
+  for(let j=0;j<4;j++)for(let i=0;i<3;i++)if(x+i>=0&&x+i<208&&y+j>=0&&y+j<40)layers[0].pixels[(y+j)*208+x+i]=wrapRGB(pt.color)
+ }
+ return layers
+}
+// The race relay supports the original 40 x 5 door swatches only.
+function onlineArt(v){
+ if(!v.wrapLayers)return v.art.slice(0,200).map(p=>[p.x,p.y,p.color])
+ const ctx=surface(208,80),art=[]
+ paintWrap(ctx,v)
+ const pixels=ctx.getImageData(0,0,208,80).data
+ for(let y=45;y<=65;y+=5)for(let x=50;x<=245;x+=5){
+  const i=4*(Math.round(105+(x-150)*.5)+208*Math.round(42+(y-45)*.65))
+  if(pixels[i+3]>32)art.push([x,y,wrapHex(1+pixels[i]*65536+pixels[i+1]*256+pixels[i+2])])
+ }
+ return art
+}
+let studioClipboard,studioKey
+function liveryStudio(v){
+ const tools={
+  Pencil:'M4 20l4-1L21 6l-4-4L4 15z M14 5l4 4',Erase:'M3 13L14 2l8 8-10 10H9z M7 9l8 8M10 20h12',
+  Line:'M3 21L21 3M3 18v3h3M18 3h3v3',Box:'M3 5h18v14H3z',
+  Oval:'M2 12a10 8 0 1 0 20 0a10 8 0 1 0-20 0',Fill:'M3 13l10-10 8 8-10 10z M3 13h16 M6 2l7 8M21 16v5',
+  Pick:'M4 20l2-5L18 3l3 3-12 12z M12 6l6 6',Text:'M4 7V4h16v3 M12 4v16M8 20h8',
+  Move:'M2 12h20M12 2v20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',Pan:'M6 12V6q2-3 3 0v5-8q2-3 3 0v8-7q2-2 3 0v7-4q3-2 3 1v8l-3 6H8L2 13q0-3 4 0z'
+ }
+ const swatches='ffffff d6e1ed 899db3 354860 101928 000000 93213e ff3647 ff6938 ffba32 ffed71 fff5c9 5be55c b7ff38 00a482 39f5d4 16cfff 3078ff 2835ac 7446e9 bc68ff ff49ac f498a6 a25c36'.split(' ')
+ const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'
+ const command=(k,label)=>'<button data-cmd="'+k+'">'+label+'</button>'
+ const eye=icon('M2 12Q12 -3 22 12Q12 27 2 12 M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0')
+ const names=['Base','Graphics','Detail']
+ screenEl.innerHTML=`<div id="studio">
+ <div class="row stHead"><h1>Livery Studio</h1><small class="push">${cars[v.id].name}</small>
+ <small class="stStatus" id="stStatus">Auto-save</small>${command('undo','↶ Undo')}${command('redo','↷ Redo')}
+ <input id="stFile" type="file" accept=".json" hidden>${command('importArt','Import')}${command('exportArt','Export')}
+ ${isEV(v)?'':btn('ratios','Workshop')}${btn('wraps','Shop liveries')}${btn('garage','Done','primary')}</div>
+ <div class="stBody">
+ <aside><small>Tools</small><div class="toolSet">${Object.entries(tools).map(([name,d])=>'<button data-tool="'+name+'">'+icon(d)+name+'</button>').join('')}</div>
+ <div class="row"><small class="push">Size</small><small id="stWidth"></small></div><input id="stSize" aria-label="Brush size" type="range" min="1" max="12" value="2">
+ ${command('solid','Outline')}</aside>
+ <div class="stView"><canvas id="stCanvas" width="832" height="320" aria-label="Edit side panels"></canvas>
+ <div class="row stInfo"><span class="stHint push" id="stHint"></span>${command('grid','Grid')}${command('fit','Fit')}${command('minus','−')}<small id="stZoom"></small>${command('plus','+')}</div></div>
+ <aside><div class="row"><small class="push">Layers</small><small id="stCount"></small></div>
+ ${[2,1,0].map(i=>'<div class="row stLayer"><button data-eye="'+i+'" aria-label="Toggle '+names[i]+'">'+eye+'</button><button data-layer="'+i+'"><canvas width="208" height="40" id="stMini'+i+'"></canvas>'+names[i]+'</button></div>').join('')}
+ <div class="row"><small class="push">Opacity</small><small id="stAlpha"></small></div><input id="stOpacity" type="range" aria-label="Layer opacity" min="0" max="100">
+ <div class="row stPair">${command('up','↑ Raise')}${command('down','↓ Lower')}</div>
+ <div class="row stPair">${command('flip','Flip H')}${command('vertical','Flip V')}</div>
+ <div class="row stPair">${command('copy','Copy')}${command('paste','Paste')}</div>
+ ${command('clearLayer','Clear layer')}</aside></div>
+ <footer>
+ <div class="row"><input type="color" id="stColor" aria-label="Custom color"><div class="stGroup"><small>Paint</small><input type="text" id="stHex" style="width:95px" maxlength="7" aria-label="Hex color"></div></div>
+ <div class="stSwatches">${swatches.map(h=>'<button data-ink="#'+h+'" style="background:#'+h+'" title="#'+h+'" aria-label="#'+h+'"></button>').join('')}</div>
+ <div class="stGroup stDivider"><small>Lettering &amp; race numbers</small><div class="row"><input type="text" id="stText" maxlength="22" style="width:142px" value="86" aria-label="Lettering"><select id="stFont" aria-label="Font"><option>Race</option><option>Block</option><option>Mono</option></select>${command('type','Text')}</div></div>
+ <div class="stGroup stDivider push"><small>Graphics</small><div class="row stPair"><select id="stPattern" aria-label="Graphic"><option>Sweep</option><option>Checkers</option><option>Stripes</option><option>Lightning</option><option>Sunset</option><option>Slash</option></select>${command('stamp','Apply')}</div></div>
+ </footer></div>`
+ const root=$('studio'),c=$('stCanvas'),g=c.getContext('2d'),height=tier('height',v),W=208,H=40
+ const button=k=>root.querySelector('[data-cmd="'+k+'"]')
+ let layers=unpackWrap(v),index=0,tool='Pencil',size=2,solid=false,grid=false,zoom=4,ox=0,oy=0,drag=null
+ const undo=[],redo=[],current=()=>layers[index]
+ const status=s=>$('stStatus').textContent=s
+ const setColor=h=>{
+  color=h.toLowerCase();$('stColor').value=color;$('stHex').value=color.toUpperCase()
+  root.querySelectorAll('[data-ink]').forEach(b=>b.classList.toggle('chosen',b.dataset.ink===color))
+ }
+ const snapshot=()=>({index,data:packWrap(layers)})
+ function apply(){
+  v.wrapLayers=packWrap(layers);v.art=[]
+  status(persist()===false?'Unsaved':'Saved');refresh()
+ }
+ function commit(before){
+  if(JSON.stringify(before)===JSON.stringify(snapshot()))return refresh()
+  undo.push(before);if(undo.length>50)undo.shift()
+  redo.length=0;apply()
+ }
+ function restore(from,to){
+  if(!from.length)return
+  to.push(snapshot())
+  const state=from.pop();index=state.index;layers=unpackWrap({wrapLayers:state.data});apply()
+ }
+ function clampView(){
+  ox=Math.max(0,Math.min(W-c.width/zoom,ox));oy=Math.max(0,Math.min(80-c.height/zoom,oy))
+ }
+ function magnify(delta,x=416,y=160){
+  const old=zoom
+  zoom=Math.max(4,Math.min(20,zoom+delta))
+  ox+=x/old-x/zoom;oy+=y/old-y/zoom;clampView();refresh()
+ }
+ const tips={Pencil:'Drag to draw  /  Right-click erases',Erase:'Drag to erase the selected layer',Fill:'Fill a connected area on this layer',Move:'Drag the entire layer or nudge with arrows',Pan:'Zoom in and drag to pan',Pick:'Sample any color from the car',Text:'Click to place text  /  Size sets letter height',Line:'Drag between endpoints',Box:'Drag a rectangle  /  Toggle fill at left',Oval:'Drag an ellipse  /  Toggle fill at left'}
+ function redraw(){
+  g.clearRect(0,0,832,320);g.imageSmoothingEnabled=false
+  g.save();g.scale(zoom,zoom);g.translate(-ox,-oy)
+  carSprite({...v,art:[],wrapLayers:packWrap(layers),playerPreview:true})(g,0,0,208,0,false)
+  g.restore()
+  if(grid){
+   g.fillStyle='#eff6ff28'
+   for(let x=0;x<W;x++)g.fillRect(Math.round((x-ox)*zoom),0,1,320)
+   for(let y=0;y<=H;y++)g.fillRect(0,Math.round((y+28+height-oy)*zoom),832,1)
+  }
+ }
+ function refresh(){
+  root.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tool))
+  button('solid').textContent=solid?'Filled':'Outline'
+  button('solid').classList.toggle('on',solid);button('grid').classList.toggle('on',grid)
+  button('undo').disabled=!undo.length;button('redo').disabled=!redo.length
+  button('up').disabled=index===2;button('down').disabled=index===0;button('paste').disabled=!studioClipboard
+  button('plus').disabled=zoom===20;button('minus').disabled=zoom===4
+  $('stZoom').textContent=zoom/4+'×';$('stWidth').textContent=size+' px'
+  $('stOpacity').value=current().alpha;$('stAlpha').textContent=current().alpha+'%'
+  $('stHint').textContent=tips[tool]+'  •  Wheel to zoom'
+  c.style.cursor=tool==='Pan'?'grab':tool==='Move'?'move':'crosshair'
+  const packed=packWrap(layers)
+  $('stCount').textContent=(index+1)+' / 3'
+  for(let i=0;i<3;i++){
+   root.querySelector('[data-layer="'+i+'"]').classList.toggle('on',i===index)
+   const toggle=root.querySelector('[data-eye="'+i+'"]')
+   toggle.style.opacity=layers[i].hidden?'.4':'1'
+   toggle.setAttribute('aria-pressed',String(!layers[i].hidden))
+   const mini=$('stMini'+i).getContext('2d');mini.clearRect(0,0,W,H)
+   for(const [p,len,rgb] of packed[i].runs){mini.fillStyle=wrapHex(rgb);mini.fillRect(p%W,Math.floor(p/W),len,1)}
+  }
+  redraw()
+ }
+ function inside(x,y){return x>=0&&x<W&&y>=0&&y<H}
+ function dot(x,y,rgb){
+  if(inside(x,y))current().pixels[y*W+x]=rgb
+ }
+ function brush(x,y,rgb){
+  const start=-Math.floor(size/2)
+  for(let i=start;i<start+size;i++)for(let j=start;j<start+size;j++)dot(x+i,y+j,rgb)
+ }
+ function stroke(a,b,rgb){
+  const n=Math.max(1,Math.abs(b.x-a.x),Math.abs(b.y-a.y))
+  for(let i=0;i<=n;i++)brush(Math.round(a.x+(b.x-a.x)*i/n),Math.round(a.y+(b.y-a.y)*i/n),rgb)
+ }
+ function flood(x,y,rgb){
+  const pixels=current().pixels,old=pixels[y*W+x],queue=[y*W+x]
+  if(old===rgb)return
+  while(queue.length){
+   const p=queue.pop()
+   if(pixels[p]!==old)continue
+   pixels[p]=rgb
+   if(p%W)queue.push(p-1)
+   if(p%W<W-1)queue.push(p+1)
+   if(p>=W)queue.push(p-W)
+   if(p<W*(H-1))queue.push(p+W)
+  }
+ }
+ function lettering(x,y,rgb){
+  const ctx=surface(W,H),font=$('stFont').value,px=6+size*2
+  ctx.font=(font==='Race'?'italic ':'')+'900 '+px+'px '+(font==='Mono'?'monospace':'Arial')
+  ctx.textBaseline='middle';ctx.textAlign='center'
+  ctx.fillText($('stText').value.toUpperCase(),x,y,W)
+  const data=ctx.getImageData(0,0,W,H).data
+  for(let i=0;i<W*H;i++)if(data[i*4+3]>=90)current().pixels[i]=rgb
+ }
+ function pattern(){
+  const k=$('stPattern').value,rgb=wrapRGB(color)
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const p=x+y*1.6,q=y-25+x*.07
+   if(k==='Sweep'&&((p>84&&p<106)||(p>110&&p<114)||(p>118&&p<120)))dot(x,y,rgb)
+   if(k==='Checkers'&&y>=14&&y<30&&(Math.floor(x/4)+Math.floor((y-14)/4))%2===0)dot(x,y,rgb)
+   if(k==='Stripes'&&((q>=1&&q<6)||(q>=8&&q<10)))dot(x,y,rgb)
+   if(k==='Lightning'&&Math.abs(y-(x<110?34-.22*x:54-.3*x))<(x<110?x/24:(190-x)/14))dot(x,y,rgb)
+   if(k==='Sunset'&&((x-105)**2+(y-21)**2<180)&&(y<17||y%4!==0))dot(x,y,y<15?0xffcf51+1:y<21?0xff7947+1:rgb)
+   if(k==='Slash'&&p>140&&p<170&&Math.floor(p-140)%10<6)dot(x,y,rgb)
+  }
+ }
+ function shift(original,dx,dy){
+  const pixels=current().pixels;pixels.fill(0)
+  for(let i=0;i<original.length;i++)if(original[i])dot(i%W+dx,Math.floor(i/W)+dy,original[i])
+ }
+ function shape(a,b,kind,rgb){
+  const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y)
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=cx-x0+.5,ry=cy-y0+.5
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   if(kind==='Box'){
+    if(solid||Math.min(x-x0,x1-x,y-y0,y1-y)<size)dot(x,y,rgb)
+   }else if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1&&(solid||rx<=size||ry<=size||((x-cx)/(rx-size))**2+((y-cy)/(ry-size))**2>=1))dot(x,y,rgb)
+  }
+ }
+ function point(e){
+  const r=c.getBoundingClientRect(),u=(e.clientX-r.left)*832/r.width,w=(e.clientY-r.top)*320/r.height
+  return {u,w,x:Math.floor(u/zoom+ox),y:Math.floor(w/zoom+oy)-28-height}
+ }
+ function drawTo(b){
+  const {kind,first:a,last,original,rgb}=drag
+  if(kind==='Pan'){
+   ox=drag.ox+(a.u-b.u)/zoom;oy=drag.oy+(a.w-b.w)/zoom;clampView()
+  }else if(kind==='Pencil'||kind==='Erase')stroke(last,b,kind==='Erase'?0:rgb)
+  else{
+   current().pixels.set(original)
+   if(kind==='Move')shift(original,b.x-a.x,b.y-a.y)
+   if(kind==='Text')lettering(b.x,b.y,rgb)
+   if(kind==='Line')stroke(a,b,rgb)
+   if(kind==='Box'||kind==='Oval')shape(a,b,kind,rgb)
+  }
+  drag.last=b;redraw()
+ }
+ c.oncontextmenu=e=>e.preventDefault()
+ c.onwheel=e=>{e.preventDefault();if(!drag){const p=point(e);magnify(e.deltaY<0?4:-4,p.u,p.w)}}
+ c.onpointerdown=e=>{
+  if(drag)return
+  e.preventDefault();document.activeElement?.blur()
+  const p=point(e),kind=e.button===1?'Pan':e.button===2?'Erase':tool
+  if(kind==='Pick'){
+   const data=g.getImageData(Math.floor(p.u),Math.floor(p.w),1,1).data
+   if(data[3])setColor(wrapHex(1+(data[0]<<16)+(data[1]<<8)+data[2]))
+   return
+  }
+  if(kind!=='Pan'&&kind!=='Move'&&!inside(p.x,p.y)){status('Side panels only');return}
+  if(kind!=='Pan'&&(current().hidden||!current().alpha)){status('Layer hidden');return}
+  const before=snapshot(),rgb=wrapRGB(color)
+  if(kind==='Fill'){flood(p.x,p.y,rgb);commit(before);return}
+  c.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,kind,first:p,last:p,before,rgb,ox,oy,original:current().pixels.slice()}
+  drawTo(p)
+ }
+ c.onpointermove=e=>{
+  if(drag&&drag.id===e.pointerId)drawTo(point(e))
+ }
+ c.onpointerup=c.onlostpointercapture=c.onpointercancel=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  if(e.type==='pointerup')drawTo(point(e))
+  const before=drag.before;drag=null;commit(before)
+ }
+ function commandRun(k){
+  if(drag)return
+  if(k==='importArt')return $('stFile').click()
+  if(k==='exportArt'){
+   const a=document.createElement('a')
+   a.download='Redline-Livery-'+v.id+'.json'
+   a.href=URL.createObjectURL(new Blob([JSON.stringify({wrapLayers:packWrap(layers)})],{type:'application/json'}))
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return
+  }
+  if(k==='undo')return restore(undo,redo)
+  if(k==='redo')return restore(redo,undo)
+  if(k==='plus'||k==='minus'||k==='fit')return magnify(k==='plus'?4:k==='fit'?-20:-4)
+  const before=snapshot(),l=current()
+  if(k==='type')tool='Text'
+  if(k==='solid')solid=!solid
+  if(k==='grid')grid=!grid
+  if(k==='copy'){studioClipboard=structuredClone(l);status('Copied layer')}
+  if(k==='paste'&&studioClipboard)layers[index]=structuredClone(studioClipboard)
+  if(k==='stamp')pattern()
+  if(k==='clearLayer')l.pixels.fill(0)
+  if(k==='flip'||k==='vertical'){
+   const old=l.pixels.slice()
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++)dot(x,y,old[k==='flip'?y*W+W-1-x:(H-1-y)*W+x])
+  }
+  if(k==='up'||k==='down'){
+   const next=index+(k==='up'?1:-1)
+   if(layers[next]){layers[index]=layers[next];layers[next]=l;index=next}
+  }
+  commit(before)
+ }
+ root.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b||drag)return
+  const d=b.dataset
+  if(d.cmd)commandRun(d.cmd)
+  if(d.tool){tool=d.tool;refresh()}
+  if(d.ink)setColor(d.ink)
+  if(d.layer!==undefined){index=+d.layer;refresh()}
+  if(d.eye!==undefined){const before=snapshot(),l=layers[+d.eye];l.hidden=!l.hidden;commit(before)}
+ }
+ $('stFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value=''
+  if(!file)return
+  try{
+   if(file.size>800000)throw Error()
+   const data=JSON.parse(await file.text())
+   if(!validWrap(data.wrapLayers))throw Error()
+   if(!root.isConnected||drag)return
+   const before=snapshot()
+   layers=unpackWrap(data);commit(before)
+  }catch{notify('Choose a Redline livery JSON file')}
+ }
+ $('stSize').oninput=e=>{size=+e.target.value;$('stWidth').textContent=size+' px'}
+ $('stColor').oninput=e=>setColor(e.target.value)
+ $('stHex').onchange=e=>setColor(/^#?[a-f0-9]{6}$/i.test(e.target.value)?'#'+e.target.value.slice(-6):color)
+ $('stText').oninput=()=>{tool='Text';refresh()}
+ let opacityBase=null
+ $('stOpacity').oninput=e=>{
+  opacityBase??=snapshot();current().alpha=+e.target.value
+  $('stAlpha').textContent=current().alpha+'%';redraw()
+ }
+ $('stOpacity').onchange=()=>{if(opacityBase)commit(opacityBase);opacityBase=null}
+ studioKey=e=>{
+  if(drag)return
+  if((e.ctrlKey||e.metaKey)&&['KeyZ','KeyY'].includes(e.code)){
+   e.preventDefault();commandRun(e.shiftKey||e.code==='KeyY'?'redo':'undo')
+  }
+  if(e.code.startsWith('Arrow')){
+   e.preventDefault()
+   const before=snapshot(),step=e.shiftKey?5:1
+   shift(current().pixels.slice(),step*((e.code==='ArrowRight')-(e.code==='ArrowLeft')),step*((e.code==='ArrowDown')-(e.code==='ArrowUp')))
+   commit(before)
+  }
+ }
+ setColor(color);refresh()
+}
+const transmissionPrice=6500
+function transmissionPlan(v){
+ const box=gearbox(v),count=box.ratios.length,spec=induction(v),mass=carMass(v)
+ const traction=17.7*drivetrainGrip(v,true),delay=.1*box.factor*(1-.05*tier('fly',v))
+ const shiftAt=7100/7600
+ // Sample the same full-throttle pull, tire limit and drag as a clean race without NOS.
+ function pull(speed,max,first){
+  const rpm=Math.max(first?3200:900,7600*speed/max)
+  const extra=spec.gain*pressureTarget(spec,rpm)
+  const strength=((spec.base+extra)/180*2480/mass)**.73
+  const grip=traction*(1+Math.max(0,Math.min(1,(speed-10)/50))*Math.min(.42,.62*extra/(spec.base+150)))
+  const engine=16.8*strength*(.72+.28*curve(rpm))*Math.sqrt(52/max)
+  const warm=1+.15*Math.max(0,1-Math.max(0,speed-55)/45)
+  return Math.min(grip,engine)*warm-.00028*speed*speed
+ }
+ // At peak power the best possible sustained speed is where pull equals drag.
+ let lo=0,hi=gearingSpeed
+ for(let i=0;i<18;i++){
+  const speed=(lo+hi)/2
+  if(pull(speed,speed*7600/7000,false)>0)lo=speed
+  else hi=speed
+ }
+ const target=lo,topOptions=[]
+ for(let f=40;f<=120;f++){
+  const final=f/20
+  for(let last=10;last<=101-count;last++){
+   const max=gearingSpeed/(final*last/20)
+   if(max<target||max>target*1.19)continue
+   // Keep the steady-state engine speed below the 7,500 rpm damage threshold.
+   if(pull(max*7460/7600,max,false)>0)continue
+   let low=0,high=max*7460/7600
+   for(let i=0;i<15;i++){
+    const s=(low+high)/2
+    if(pull(s,max,false)>0)low=s
+    else high=s
+   }
+   topOptions.push({final,last,top:low})
+  }
+ }
+ topOptions.sort((a,b)=>b.top-a.top)
+ let best=null
+ for(const {final,last,top} of topOptions.slice(0,16)){
+  // Compare short launch gears and taller first gears that can clear 60 before shifting.
+  for(const start of [26,30,34,38,42,46,50,54,58,62,65,67,70,76,84,96,110,125]){
+   const first=Math.min(100,Math.round(20*gearingSpeed/(final*start)))
+   if(first<last+count-1||first<last*1.6)continue
+   for(const taper of [0,.25,.5,.75]){
+    const ratios=[first]
+    for(let i=1;i<count-1;i++){
+     const u=i/(count-1),ideal=first*(last/first)**(u+taper*u*(1-u))
+     ratios.push(Math.max(last+count-1-i,Math.min(ratios[i-1]-1,Math.round(ideal))))
+    }
+    ratios.push(last)
+    let elapsed=0,sixty=0,speed=0
+    for(let i=0;i<count&&speed<target*.92;i++){
+     const max=gearingSpeed*20/(ratios[i]*final),end=Math.min(target*.92,max*shiftAt)
+     if(i){elapsed+=delay;speed-=3.6*delay}
+     while(speed<end){
+      const next=Math.min(end,speed+2,speed<60?60:Infinity)
+      const accel=pull((speed+next)/2,max,i===0)
+      if(accel<=0){elapsed=Infinity;break}
+      elapsed+=(next-speed)/accel
+      speed=next
+      if(speed===60&&!sixty)sixty=elapsed
+     }
+     if(!Number.isFinite(elapsed))break
+    }
+    // Favor the launch, then sustained acceleration, without trading away top speed.
+    const score=sixty*4+elapsed+120*(1-top/target)
+    if(Number.isFinite(score)&&(!best||score<best.score))best={ratios:ratios.map(n=>n/20),final,score,top,sixty}
+   }
+  }
+ }
+ return best
+}
+function buyTransmissionTune(v){
+ if(page!=='tune'||tab!=='ratios'||isEV(v)||featureTour||v!==save.cars[save.active])return
+ if(save.cash<transmissionPrice)return notify('Transmission Tune • Need '+money(transmissionPrice-save.cash)+' more')
+ const tune=transmissionPlan(v)
+ if(!tune)return notify('No suitable tune found • No charge')
+ if(v.final===tune.final&&v.ratios.every((n,i)=>n===tune.ratios[i]))return notify('Already tuned for this build • No charge')
+ const prior={ratios:v.ratios,final:v.final}
+ v.ratios=tune.ratios;v.final=tune.final
+ save.cash-=transmissionPrice
+ if(persist()===false){
+  Object.assign(v,prior);save.cash+=transmissionPrice
+  return notify('Could not save tune • No charge')
+ }
+ render();purchaseSound();notify('Transmission tuned • '+money(transmissionPrice)+' paid')
+}
 function workshopPage(){
  const v=vehicle()
  if(isEV(v)&&tab!=='sprint')tab='livery'
+ if(tab==='livery')return liveryStudio(v)
  screenEl.innerHTML=`<div class="page"><div class="row"><h1>Workshop</h1>${(isEV(v)?['livery']:['ratios','dyno','livery','exhaust']).map(k=>btn(k,k,k===tab?'on':'')).join('')}${btn('sprint','0–60 Test',tab==='sprint'?'on':'primary')}</div>
  <div class="split"><div class="panel"><h2 class="vehicleTitle">${cars[v.id].name} • ${power()} HP</h2>
  <canvas id="art" width="240" height="90"></canvas>
  ${tab==='exhaust'?'<small id="revStatus">Ready • Tap to preview</small><small>'+ (byId[v.equipped.exhaust]?.name||'Stock exhaust')+' • Motor volume '+save.levels.Motor+'%</small>':'<div class="row">'+btn('inventory','Inventory')+btn('parts','Shop parts')+'</div>'}</div>
- <div class="panel ${tab==='sprint'?'sprintPane':''}">${tab==='sprint'?sprintPanel(v):tab==='ratios'?'<h2>'+gearbox().name+' • '+v.ratios.length+'-speed</h2><div class="gearGrid'+(v.ratios.length>6?' many':'')+'">'+v.ratios.map((n,i)=>range('Gear '+(i+1),i,n,.5,5,.05)).join('')+'</div>'+range('Final drive','final',v.final,2,6,.05)+btn('reset','Factory ratios','bottom'):
+ <div class="panel ${tab==='sprint'?'sprintPane':''}">${tab==='sprint'?sprintPanel(v):tab==='ratios'?'<h2>'+gearbox().name+' • '+v.ratios.length+'-speed</h2><div class="gearGrid'+(v.ratios.length>6?' many':'')+'">'+v.ratios.map((n,i)=>range('Gear '+(i+1),i,n,.5,5,.05)).join('')+'</div>'+range('Final drive','final',v.final,2,6,.05)+'<div class="ratioActions">'+btn('reset','Factory ratios')+btn('transTune','Transmission Tune • '+money(transmissionPrice),'primary')+'</div>':
  tab==='exhaust'?exhaustPanel(v):tab==='dyno'?'<h2 id="reading">Estimated power curve</h2><canvas width="540" height="250" id="graph"></canvas>'+btn('pull','Start pull','primary bottom'):
- `<h2>Pixel livery</h2><p>Draw on the center door panel. Right-click to erase a pixel. Artwork saves to this car.</p><div class="row"><label>Brush <input id="color" type="color" value="${color}"></label>${btn('clear','Clear art')}</div>${btn('wraps','Shop liveries','bottom')}`}</div></div></div>`
+ ''}</div></div></div>`
  if(tab==='exhaust'){
   const g=$('art').getContext('2d');g.imageSmoothingEnabled=false;carSprite(v)(g,74,9,158,0,true)
  }else drawPreview('art',v)
  if(tab==='dyno')dyno(false)
- if(tab!=='livery')return
- $('color').oninput=e=>color=e.target.value
- const c=$('art');c.style.cursor='crosshair';c.oncontextmenu=e=>e.preventDefault()
- function paint(e){
-  if(!e.buttons)return
-  const bounds=c.getBoundingClientRect(),x=Math.floor(((e.clientX-bounds.left)*240/bounds.width-70)/2.5)*5+50,y=Math.floor(((e.clientY-bounds.top)*90/bounds.height-45-tier('height'))/3.25)*5+45
-  if(x<50||x>245||y<45||y>65)return
-  v.art=v.art.filter(pt=>pt.x!==x||pt.y!==y)
-  if(e.buttons===1)v.art.push({x,y,color})
-  if(tab==='exhaust'){
-  const g=$('art').getContext('2d');g.imageSmoothingEnabled=false;carSprite(v)(g,74,9,158,0,true)
- }else drawPreview('art',v)
- }
- c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);paint(e)};c.onpointermove=paint;c.onlostpointercapture=persist
 }
 function dyno(run){
  const spec=induction(),output=rpm=>(spec.base+spec.gain*pressureTarget(spec,rpm))*curve(rpm)
@@ -11230,6 +11950,7 @@ function settings(){
  <h2>Controls</h2><p>1–5 • Main menus　 Esc • Garage　 F • Fullscreen<br>W / ↑ • Gas　 S / ↓ • Brake　 W + S • Burnout<br>E • Shift up　 Q • Downshift　 Hold Shift / Space • NOS<br>L • Launch control　 P • Pause　 Enter • Stage / retry</p><p>Lift within 3 seconds at redline. Shift back up within 1 second after an overrev.</p><small class="bottom">Project Redline / v3.0</small></div></div></div>`
 }
 function render(){
+ studioKey=null
  if(pals.open&&(page==='driving'||cc.crash||cc.watch))friendsClose()
  cancelAnimationFrame(frame);silence();musicState();main.classList.toggle('low',!!save.low)
  main.classList.toggle('racing',page==='driving')
@@ -11256,6 +11977,7 @@ function action(k){
  unlock();hit()
  if(k==='jamesNext'){jamesNext(race);return}
  if(storyHeat)return storyRaceAction(k)
+ if(k==='replayTour'){overlayAction('dismiss');startFeatureTour(false);return}
  if(k==='skipLesson'){if(page==='driving'&&race?.lesson)endLesson(race);return}
  if(k==='replayLesson'){
   overlayAction('dismiss');save.dragLesson=false;persist()
@@ -11270,6 +11992,7 @@ function action(k){
  if(overlayAction(k)||sponsorAction(k)||driverAction(k))return
  if(worldAction(k))return
  const v=vehicle()
+ if(k==='transTune')return buyTransmissionTune(v)
  if(isEV(v)&&(['ratios','dyno','pull','reset','exhaust','listen'].includes(k)||k.startsWith('map-')))return
  if(!k.startsWith('pick-')&&k!=='fit'&&k!=='spare'&&k!=='listen')search=''
  if(k==='full'){
@@ -11397,12 +12120,24 @@ document.addEventListener('keydown',e=>{
  }
  if(redScene){if(e.code==='Escape'&&redStep<(whiteScene?5:3))(whiteScene?whiteFrame:redFrame)(redStep+1);return}
  if(!$('intro').hidden){
+  if(featureTour){
+   if(['Escape','ArrowLeft','ArrowRight','Enter','Space'].includes(e.code)){
+    e.preventDefault()
+    if(e.repeat)return
+    if(e.code==='Escape')endFeatureTour()
+    else if(e.code==='ArrowLeft'||e.code==='ArrowRight')tourPage(featureTour.index+(e.code==='ArrowLeft'?-1:1))
+    else if(e.target.closest('#featureTour button'))e.target.click()
+    else $('ftNext').click()
+   }
+   return
+  }
   if(!$('news').hidden&&['Escape','Enter'].includes(e.code)){e.preventDefault();closeUpdates()}
   return
  }
  if(!$('overlay').hidden){overlayKey(e);return}
  if(e.target.id==='secretEntry'&&e.code==='Escape'){action('settings');return}
  if(e.target.matches('input,select')&&e.code!=='Escape')return
+ if(studioKey&&e.code!=='Escape'){studioKey(e);if(e.defaultPrevented)return}
  if(cc.watch&&!cc.crash&&['ArrowLeft','ArrowRight','Escape'].includes(e.code)){
   e.preventDefault()
   if(!e.repeat)action(e.code==='Escape'?'watchLobby':e.code==='ArrowLeft'?'watchPrev':'watchNext')
@@ -11443,12 +12178,143 @@ function setIntro(open){
  $('intro').hidden=!open
  for(const el of main.children)if(el!==$('intro'))el.inert=open
 }
+// Preview the same menus players will use. No purchases, matchmaking or tutorial races.
+const tourTopics=[
+ ['Garage','Start here • Garage',()=>garage(false),'[data-do=custom]',[
+  ['Explore the garage','Click the car for Workshop, the left wall for Parts or the right wall for Inventory.'],
+  ['Switch cars','Use the arrows to cycle your cars. Once you own several, My Cars opens your collection. Try Idle & Rev to hear a build.'],
+  ['Your feature tour','Pick any topic on the left or use the arrow keys. These previews won’t change your car. Press H later to replay.']]],
+ ['Dealership','Dealership → Browse',()=>garage(true),'[data-do=findCars]',[
+  ['Find a model','Press B in Dealership to search by model or generation. Filter by region or brand and sort by price or power.'],
+  ['Test drive','Select a model and choose Test Drive to try it on the strip before spending credits.'],
+  ['Build a collection','Buy a car to make it active. Use the Owned filter in Browse to find a car you already have.']]],
+ ['Parts & inventory','Parts → Inventory',()=>{search='';category=isEV()?'body':'turbo';shop(false)},'[data-do=inventory]',[
+  ['Find the right part','Search by name or open the category list. Check the preview and REP requirement before buying.'],
+  ['Fit your upgrades','Inventory shows owned, installed and free copies. Equip a free copy or remove one from another build.'],
+  ['More than power','Look for paint, wheels, body kits, neon and flame colors. Available parts depend on the car.']]],
+ ['Workshop','Workshop → Dyno & 0–60 Test',()=>{tab=isEV()?'sprint':'dyno';workshopPage()},'[data-do=sprint]',[
+  ['Tune the gears','Under Ratios, adjust gears manually or pay 6,500 credits for Transmission Tune. It balances launch and top speed. EVs use one gear.'],
+  ['Check the build','Run a Dyno pull to see power by RPM. Under Exhaust, preview how the car sounds when you lift off the gas.'],
+  ['Time a solo run','Select 0–60 Test, launch on green and keep going. The slip records 0–60, quarter-mile time and finish speed.']]],
+ ['Livery Studio','Workshop → Livery',()=>liveryStudio(vehicle()),'[data-tool=Text]',[
+  ['Draw on the body','Use Pencil, shapes or Fill. Zoom with the wheel and drag with Pan. Right-click to erase or use Undo.'],
+  ['Stack three layers','Try a stripe on Base and a race number on Detail. Move, flip or fade each layer separately.'],
+  ['Keep a design','Edits save on the car. Copy and paste a layer across cars, or export a design to share and import later.']]],
+ ['Cockpit & garage','Garage → Customize',()=>{decorTab=5;decorPick=3;decorPage()},'[data-do=trimTab5]',[
+  ['Change the scenery','Press G in Garage. Choose a garage skin for your whole collection or customize the current car’s cockpit.'],
+  ['Set up your dash','Try steering wheels, gauges, mirror charms and dash toys. Side Gauges can show boost and remaining NOS.'],
+  ['Try first person','Press V in Cruise to see the cockpit. With patrols on, an equipped radar detector warns you about nearby patrol cars.']]],
+ ['Character','Character → Appearance & Wardrobe',()=>{closetMode=0;characterPage()},'[data-do=closet2]',[
+  ['Name your driver','Edit your name under the portrait and select Save Name. Appearance changes save automatically.'],
+  ['Build an outfit','Preview clothes, accessories and dyes in Clothing Store. Open Wardrobe to wear items you own.'],
+  ['Show your rank','NoHesi milestones unlock badges and special clothing. Check Wardrobe for your reward shirts.']]],
+ ['Sponsors','Garage → Sponsors',sponsorPage,'.questList',[
+  ['Get an offer','Win a race to start earning REP. Open Sponsors in the garage and accept an offer to activate its objectives.'],
+  ['Earn credits','Each completed objective pays automatically. The typical payout is 1,200 credits. Finish all three for a bonus.'],
+  ['Renew a deal','Return here to sign again. Objectives rotate and payouts rise through tier eight. Active brands appear on your car.']]],
+ ['Race night','Race → Drag or Street',eventsPage,'[data-do=start]',[
+  ['Pick a race','Drag is a quarter mile. Street is a half mile with selectable routes. Choose a difficulty and shifting mode, then stage.'],
+  ['Launch & shift','Hold W + S to warm tires. Release S in green, keep W held and tap L for launch control. Shift up with E and down with Q.'],
+  ['Watch for rivals','Finish the guided drag lesson to unlock more rare opponents in solo drag. Some challengers reward you with their cars.']]],
+ ['Driving tips','Workshop → 0–60 Test',()=>{tab='sprint';workshopPage()},'[data-do=sprintRun]',[
+  ['Practice shifts','Try Auto if your gearbox supports it. In manual, shift up between 6,650 and 7,440 RPM. Tap C first for a clutch gearbox.'],
+  ['Avoid breakdowns','Lift or shift before the redline timer runs out. If a downshift overrevs the engine, shift back up within one second.'],
+  ['Learn by racing','Press P to pause. A breakdown ends your run, but you keep your parts. Press H in the garage for a playable drag lesson.']]],
+ ['Career & cups','Race → Career',careerPage,'.careerStats',[
+  ['Earn reputation','Each win adds 1 REP. Career shows the next division and part unlock. Look for Advanced in Race for tougher classes.'],
+  ['Chase 75 medals','Choose a route challenge and meet its goal while winning. Each new medal pays bonus credits and 2 extra REP.'],
+  ['Win a tournament','Choose Tournament in Race and win three rounds in a row. Earn a cash bonus and a free part while eligible parts remain.']]],
+ ['Free drive','Race → Cruise Mode → Free Drive',()=>{noHesi=false;cruiseMenu()},'[data-do=patrols]',[
+  ['Cruise controls','Pick a highway. Use W and S for gas and brake, A and D for lanes, V for the camera and P to pause.'],
+  ['Wanted level','Pass a patrol above 65 MPH. Each star adds a cruiser. Stay moving at five stars for rising pay. Three crashes end the run.'],
+  ['Protect the engine','Use Shift or Space for short NOS bursts. Shift or lift at redline. With a turbo and Two Step, hold R to spool before launch.']]],
+ ['NoHesi','Race → Cruise Mode → NoHesi',swimMenu,'[data-do=worldOpen]',[
+  ['Build a combo','Cut close before or after a pass. Each car scores once. Chain cuts within 12 seconds for a bonus. A crash ends the run.'],
+  ['Unlock rewards','Score 40,000 in one run for Certified Swimmer, 150,000 for Redline Certified or 500,000 for Whiteline Warrior.'],
+  ['Compare scores','Open Leaderboard to see world standings. Opt in to share your best when online rankings are available.']]],
+ ['Friends & racing','Friends • Multiplayer → Create race',mpHome,'.mpJoin',[
+  ['Find friends','Use Friends in the top bar to copy your friend code, send requests, manage invites or appear offline.'],
+  ['Host a race','Choose Casual or Ranked. Set the track, distance, start speed, shifting, nitrous and HP limit. Share your room code.'],
+  ['Join a room','Enter a six-character room code in Join Race. Ranked results affect your online rating. Friends and rooms need a connection.']]],
+ ['NoHesi crews','Multiplayer → NoHesi · Crews',()=>{cc.view='home';crewPage()},'.crewMilestones',[
+  ['Ride together','Create or join a first-person crew for 2–4 drivers. Convoy is unscored. Competitive combines everyone’s points.'],
+  ['Stay in the run','After a crash, spectate surviving teammates. Use the left and right arrows to switch drivers or Esc to return to the lobby.'],
+  ['Crew rewards','Ranked milestones start at 100,000. At 1 million, choose a reward car. At 5 million, every starter earns a Ninja H2R.']]],
+ ['Settings & saves','Settings → Driver profile',settings,'[data-do=export]',[
+  ['Keep your progress','Progress saves in this browser. Export before switching devices or sites. Import restores a backup and replaces your current save.'],
+  ['Display & sound','Press F for fullscreen. Adjust audio channels separately or lower graphics quality. Use Enter Code to redeem unlocks.'],
+  ['What’s next','Last Exit is still in testing. Check Updates for Story Mode news. Press H for controls, reliability tips or another look at this tour.']]]
+]
+let featureTour=null
+function startFeatureTour(startup){
+ if(featureTour)return
+ const savedNodes=document.createDocumentFragment()
+ while(screenEl.firstChild)savedNodes.appendChild(screenEl.firstChild)
+ featureTour={startup,savedNodes,focus:document.activeElement,index:0}
+ $('news').hidden=true
+ setIntro(true)
+ $('intro').classList.add('touring')
+ const tour=document.createElement('div')
+ tour.id='featureTour';tour.setAttribute('role','dialog');tour.setAttribute('aria-modal','true');tour.setAttribute('aria-labelledby','ftTitle')
+ tour.innerHTML=`<div class="row" id="ftTop"><h1 id="ftTitle">Feature tour</h1><small class="push" id="ftPath" aria-live="polite"></small><button id="ftSkip">Skip tour　×</button></div>
+ <div id="ftRail">${tourTopics.map(([name],i)=>'<button data-topic="'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b>'+name+'</button>').join('')}</div>
+ <div id="ftFrame" aria-hidden="true"></div><div id="ftTips" aria-live="polite"></div>
+ <div id="ftFoot" class="row"><div id="ftMeter"><i></i></div><span id="ftCount"></span><small class="push">← → Browse　 •　 Esc to exit</small><button id="ftBack">‹　Back</button><button class="primary" id="ftNext">Next　›</button></div>`
+ $('intro').appendChild(tour)
+ $('ftFrame').appendChild(screenEl)
+ $('ftRail').onclick=e=>{const b=e.target.closest('[data-topic]');if(b)tourPage(+b.dataset.topic)}
+ $('ftSkip').onclick=endFeatureTour
+ $('ftBack').onclick=()=>tourPage(featureTour.index-1)
+ $('ftNext').onclick=()=>tourPage(featureTour.index+1)
+ tourPage(0);$('ftNext').focus({preventScroll:true})
+ if(startup){save.featureTourSeen=true;persist()}
+}
+function tourPage(i){
+ if(i<0)return
+ if(i>=tourTopics.length)return endFeatureTour()
+ featureTour.index=i
+ const [,path,preview,mark,tips]=tourTopics[i]
+ $('ftPath').textContent=path
+ $('ftTips').innerHTML=tips.map(([title,body])=>'<article><h3>'+title+'</h3><p>'+body+'</p></article>').join('')
+ $('ftCount').textContent=(i+1)+' / '+tourTopics.length
+ $('ftMeter').firstChild.style.width=100*(i+1)/tourTopics.length+'%'
+ $('ftNext').textContent=i===tourTopics.length-1?'Finish　✓':'Next　›'
+ $('ftBack').disabled=i===0
+ for(const b of $('ftRail').children)b.setAttribute('aria-current',+b.dataset.topic===i?'step':'false')
+ // Menu previews run with the player's car but leave their filters and editor intact.
+ const prior=[tab,category,picked,search,studioKey,decorTab,decorPick,closetMode,noHesi,cc.view]
+ try{
+  preview()
+  screenEl.querySelector(mark)?.classList.add('ftMark')
+ }finally{
+  ;[tab,category,picked,search,studioKey,decorTab,decorPick,closetMode,noHesi,cc.view]=prior
+ }
+}
+function endFeatureTour(){
+ if(!featureTour)return
+ const {startup,savedNodes,focus}=featureTour
+ featureTour=null
+ screenEl.replaceChildren(savedNodes)
+ main.insertBefore(screenEl,main.querySelector('nav'))
+ $('featureTour').remove()
+ $('intro').classList.remove('touring')
+ setIntro(false)
+ if(startup)enterGarageAfterNews()
+ else focus?.focus({preventScroll:true})
+}
 function openUpdates(){
  $('splash').hidden=true;$('news').hidden=false;setIntro(true)
+ $('continueNews').textContent=save.featureTourSeen!==true&&page==='garage'?'Start feature tour　→':'Continue　↵'
  $('continueNews').focus({preventScroll:true})
 }
 function closeUpdates(){
- setIntro(false);if(!pals.timer&&!pals.busy)friendsCall('sync');unlock();hit();musicState()
+ unlock();hit()
+ if(save.featureTourSeen!==true&&page==='garage')return startFeatureTour(true)
+ setIntro(false);enterGarageAfterNews()
+}
+function enterGarageAfterNews(){
+ if(!pals.timer&&!pals.busy)friendsCall('sync')
+ musicState()
  $('newsButton').focus({preventScroll:true})
  if((redPending()||whitePending())&&page!=='driving')showRed()
 }
