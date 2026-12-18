@@ -897,10 +897,10 @@ header #newsButton{font-size:14px;padding:9px}
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="row"><h1 id="newsTitle">Recent updates</h1><button id="closeNews" aria-label="Close updates">×</button></div>
-  <small class="kicker">Version 6.5 • NoHesi</small><h2>Two new ranks</h2>
-  <p>Both ranks unlock an exclusive badge, shirt, livery and turbo. Equip your turbo from Inventory and your shirt from Wardrobe.</p>
-  <div class="newsMore"><div><small>Whiteline Warrior</small><p>Score 500,000 solo in one run. Pick a Valkyrie or P1 and hear the white single turbo flutter on lift.</p></div>
-  <div><small>Bonded by Blood</small><p>Score 5,000,000 together in ranked Crew. Each member earns a Ninja H2R and the 100 PSI Blood Turbo.</p></div></div>
+  <small class="kicker">Last Exit</small><h2>Story Mode is almost here</h2>
+  <p>We’re finishing up the last round of testing and fixing a few bugs. We expect Story Mode to be ready in a day or two.</p>
+  <div class="newsMore"><div><small>NoHesi • Whiteline Warrior</small><p>Score 500,000 solo in one run. Pick a Valkyrie or P1 and hear the white single turbo flutter on lift.</p></div>
+  <div><small>NoHesi • Bonded by Blood</small><p>Score 5,000,000 together in ranked Crew. Each member earns a Ninja H2R and the 100 PSI Blood Turbo.</p></div></div>
   <button id="continueNews" class="primary">Continue　↵</button>
  </div>
 </div>
@@ -3699,7 +3699,7 @@ function unlock(){
    const data=noise.getChannelData(0)
    for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
   }
-  if(audio.state==='suspended')audio.resume()
+  if(audio.state==='suspended'||audio.state==='interrupted')audio.resume()
  }catch{notify('Audio unavailable')}
 }
 function mix(){
@@ -3864,9 +3864,14 @@ function silence(){
 
 // Original eight-bar night drive theme. Render once, then loop a single buffer.
 // Sixteenth-note grid at 112.5 BPM, 3200 samples per step.
-let soundtrack,menuFade
-function menuScore(){
- const sr=24000,step=3200,n=128*step,buffer=audio.createBuffer(1,n,sr)
+let soundtrack,menuFade,redlineMaster
+// Atlas at 2:13 — sixteenths at 150 BPM. The three rising notes mark the three logo slashes.
+const ignitionHook=[62,69,72]
+function redlineTheme(){
+ return redlineMaster??=menuScore(true)
+}
+function menuScore(anthem=false){
+ const sr=24000,step=anthem?2400:3200,n=(anthem?256:128)*step,buffer=audio.createBuffer(anthem?2:1,n,sr)
  const out=buffer.getChannelData(0),random=dice(617)
  const table=Float32Array.from({length:2048},(_,i)=>Math.sin(i*Math.PI/1024))
  const wave=x=>table[Math.floor(x)&2047]
@@ -3888,6 +3893,68 @@ function menuScore(){
     kind===1?(.65*white+.35*wave(sec*2048*182))*Math.exp(-sec*22):(white-prior)*Math.exp(-sec*78)
    out[(at*step+i)%n]+=amp*x;prior=white
   }
+ }
+ if(anthem){
+  const right=buffer.getChannelData(1)
+  const riff=[[0,ignitionHook[0],2],[2,ignitionHook[1],2],[4,ignitionHook[2],3],[7,74,6],[14,72,2]]
+  const phrases=[
+   riff,[[0,70,5],[6,69,2],[8,65,4],[12,62,3]],
+   [[0,65,2],[2,69,2],[4,72,3],[7,77,6],[14,76,2]],
+   [[0,74,3],[3,72,4],[8,67,5],[14,64,2]],
+   riff,[[0,77,5],[6,76,2],[8,74,3],[11,70,4]],
+   [[0,67,3],[3,70,3],[6,74,5],[12,77,3]],
+   [[0,76,4],[4,73,4],[8,69,3]],
+   riff,[[0,77,4],[4,74,3],[7,70,5],[12,69,2],[14,65,2]],
+   [[0,69,3],[3,72,3],[6,77,4],[10,81,5]],
+   [[0,79,5],[6,76,2],[8,72,6]],
+   [[0,74,3],[3,77,3],[6,81,5],[12,79,2],[14,77,2]],
+   [[0,79,4],[4,76,3],[7,72,5],[12,67,4]],
+   [[0,70,3],[3,74,3],[6,77,5],[12,76,2],[14,74,2]],
+   [[0,73,4],[4,69,3],[7,74,7]]
+  ]
+  const roots=[38,34,41,36,38,34,31,33,38,34,41,36,34,36,31,33]
+  // A pair of detuned pulse leads over muted fifths and a centered rhythm section.
+  function voice(at,pitch,len,amp,lead){
+   const f=440*2**((pitch-69)/12)*2048/sr
+   let phase=0
+   for(let i=0;i<len*step;i++){
+    const sec=i/sr,u=i/(len*step),p=at*step+i
+    const env=amp*Math.min(1,i/95,(len*step-i)/640)*(1-u*(lead?.4:.72))
+    phase+=f*(1+(lead?.004*Math.min(1,sec*4)*wave(sec*11400):0))
+    const tone=x=>lead?wave(x)+.38*wave(2*x)+.27*wave(3*x)+.12*wave(5*x):
+     Math.tanh(1.8*(wave(x)+.7*wave(1.5*x)+.32*wave(x*2)))
+    const l=env*tone(phase),r=env*tone(phase*1.004)
+    out[p]+=l;right[p]+=r
+    if(lead){right[(p+3*step)%n]+=l*.22;out[(p+6*step)%n]+=r*.1}
+   }
+  }
+  for(let bar=0;bar<16;bar++){
+   const t=bar*16,root=roots[bar],fill=bar===7||bar===15
+   const accents=fill?[0,4,7]:bar%4===0?[0,2,4,7,12]:[0,3,6,8,11,14]
+   for(const i of accents){
+    note(t+i,bar===15&&i===7?38:root,i===7?4:2,.24,'bass')
+    drum(t+i,0,.32)
+   }
+   for(const i of fill?[4,8,10,11,12,13,14]:[4,12])drum(t+i,1,.22)
+   for(let i=0;i<(fill?15:16);i+=2)drum(t+i,2,i%4?.075:.042)
+   if(bar%4===0)for(let j=0;j<8;j++)drum(t+j,2,.105*(1-j/8))
+   if(bar>=4&&!fill)for(let j=0;j<8;j++)note(t+j*2,root+[12,19,24,31,24,19,24,31][j],2,.07,'pluck')
+  }
+  right.set(out)
+  phrases.forEach((melody,bar)=>{
+   const t=bar*16,root=roots[bar]
+   for(const i of bar%4===0?[0,2,4,7,12]:bar%8===7?[0,4,7]:[0,3,6,8,11,14])
+    voice(t+i,(bar===15&&i===7?38:root)+12,i===7?4:1.65,.103,false)
+   for(const [i,pitch,len] of melody){
+    voice(t+i,pitch,len,.125,true)
+    if(bar>=8)voice(t+i,pitch-12,len,.073,true)
+   }
+  })
+  for(const channel of [out,right])for(let i=0;i<n;i++){
+   const edge=Math.min(1,i/48,(n-1-i)/192)
+   channel[i]=edge*.86*Math.tanh(channel[i]*1.23)
+  }
+  return buffer
  }
  const chords=[[38,53,57,60,64],[34,50,53,57,60],[41,53,57,60,67],[36,52,55,60,62]]
  for(let bar=0;bar<8;bar++){
@@ -3911,7 +3978,11 @@ function musicState(){
  if(playing&&!soundtrack){
   soundtrack=audio.createBufferSource();soundtrack.buffer=menuScore();soundtrack.loop=true
   menuFade=audio.createGain();menuFade.gain.value=0
-  soundtrack.connect(menuFade).connect(buses.Music);soundtrack.start()
+  const intro=audio.createBufferSource()
+  intro.buffer=redlineTheme()
+  intro.connect(menuFade);soundtrack.connect(menuFade).connect(buses.Music)
+  const at=audio.currentTime
+  intro.start(at);soundtrack.start(at+intro.buffer.duration)
  }
  if(menuFade)menuFade.gain.setTargetAtTime(playing?1:0,audio.currentTime,playing?.18:.06)
 }
@@ -8155,7 +8226,7 @@ function storyGrid(r){
   document.querySelector('[data-do=launch]').disabled=true
  }
  if(!a.intro){
-  Object.assign(r.ai,{pace:a.pace,delay:a.roll?0:.075,shift:.11,boost:a.roll?0:pressureTarget(induction(),4700),rpm:a.roll?r.rpm:4700,gas:true,hot:a.roll?0:.14,jump:!a.roll,clock:0,nitro:r.nosLocked?0:3.9})
+  Object.assign(r.ai,{pace:a.pace,delay:a.roll?0:.038,shift:.10,boost:a.roll?0:pressureTarget(induction(),4700),rpm:a.roll?r.rpm:4700,gas:true,hot:a.roll?0:.15,jump:!a.roll,clock:0,nitro:r.nosLocked?0:4.05})
  }
  const hud=document.querySelector('.hud')
  hud.querySelector('h2').textContent=a.intro?'Last Exit · 88 MPH':a.name
@@ -8179,7 +8250,7 @@ function storyResult(r,win){
  a.won=win&&!a.intro&&!r.failure
  const label=r.failure?(r.failure==='engine'?'Engine blown':'Gearbox broken'):a.won?'Victory':'Defeat'
  $('results').hidden=false
- const detail=r.cruise?'Back to the story':a.won?r.time.toFixed(3)+' s':Math.floor(r.d/a.feet*100)+'% completed'
+ const detail=r.cruise?'Back to the story':r.time.toFixed(3)+' s   /   '+Math.abs(Math.round(r.d-r.ai.d))+' ft '+(a.won?'ahead':'behind')
  $('results').innerHTML='<div class="panel '+(a.won?'win':'loss')+' storyFinish"><small class="kicker">'+mpEsc(a.name)+' • '+(r.perfect||0)+' perfect shifts</small><h1>'+label+'</h1><h2>'+detail+'　'+Math.round(r.speed)+' MPH</h2><p>'+mpEsc(a.who)+' • Returning to Last Exit…</p></div>'
  setTimeout(()=>{if(storyHeat===a&&race===r)leaveStoryHeat()},3300)
 }
@@ -11529,7 +11600,7 @@ const story=(()=>{
   return missions
  }
  function say(msg){pop=msg;expire=t+3}
- function change(next){if(mode==='prologue')fadeScore();mode=next;held={};menu=null;hot=[];silence()}
+ function change(next){if(scoreBus&&next!==mode)fadeScore();if(!next)fadeDialogue();mode=next;held={};menu=null;hot=[];silence()}
  function ask(label,text,options,face=-2,preview=null,back=null){
   menu={label,text,options,face,preview,back,at:0,opened:t};held={};hot=[];silence()
  }
@@ -11558,6 +11629,7 @@ const story=(()=>{
  function clock(n){return Math.floor(n/60)+'m '+String(Math.floor(n%60)).padStart(2,'0')+'s'}
  function home(){
   missionAt=-10;change('title');s=null;cart=[];event=null;job=null;expire=0
+  if(!scoreBus)openingScore(true)
   ask('LAST EXIT','PORT MERIDIAN   /   A REDLINE STORY\nManual saves only. Press F2 or choose Save in the pause menu while exploring. Closing the game loses unsaved progress.',[['New game',()=>slots(true)],['Load game',()=>slots(false)],['Back to Redline',close]],-2,null,close)
  }
  function slots(freshStart){
@@ -11570,6 +11642,12 @@ const story=(()=>{
     else slots(false)
    }]
   })
+  const finale=!freshStart&&read('finale')
+  if(finale)choices.push([finale.wins===48?'Last finale   /   Free drive':'Last finale   /   Before the rematch',()=>{
+   s=finale;slot=s.finaleSlot;cart=[];door=-1;change('city')
+   if(!s.driving&&streetBlocked(s.p.x,s.p.y))safeFoot(s.p)
+   say(objective())
+  }])
   ask(freshStart?'New game':'Load game','Select a local save slot in this browser.',[...choices,['Back',home]],-2,null,home);menu.files=files
  }
  function begin(auto){
@@ -11595,7 +11673,29 @@ const story=(()=>{
  function pause(){
   if(mode==='title'||menu)return
   const explore=mode==='city'||mode==='room'
-  ask('Pause  /  Slot '+(slot+1),explore?'Save your car, purchases and progress. Loads resume outside. Unpaid items stay at the shop.':'Finish this event to save. You can pause or leave now.',[['Resume',dismiss],...(explore?[['Save game',saved],['City map & journal',map],['Driving guide',guide],['Shifting   /   '+((s.auto??automatic)?'Auto':'Manual')+'   (switch)',()=>{s.auto=!(s.auto??automatic);pause()}]]:[]),['Quit story',quit]],-2,null,dismiss)
+  ask('Pause  /  Slot '+(slot+1),explore?'Save your car, purchases and progress. Loads resume outside. Unpaid items stay at the shop.':'Finish this event to save. You can pause or leave now.',[['Resume',dismiss],...(explore?[['Save game',saved],['City map',map],['Driving guide',guide],['Transmission   /   '+((s.auto??automatic)?'Auto':'Manual')+'',()=>{s.auto=!(s.auto??automatic);pause()}]]:[]),['Quit story',quit]],-2,null,dismiss)
+  menu.paused=explore
+ }
+ function pauseDesk(m){
+  B(0,0,640,360,'#030711cf')
+  nightHeader('PAUSED','SLOT 0'+(slot+1)+'    /    '+clock(s.play))
+  const v=car(),q=activeQuest()
+  panel(21,49,311,253,coal,'#415575')
+  g.save();g.beginPath();g.rect(22,50,309,146);g.clip()
+  g.drawImage(bridge(),-276,29,663,249)
+  fade(22,50,309,140,'#030615ed','#07132933')
+  if(v)sprite(v,true)(g,51,103,251,0,true)
+  drizzle(332,196);g.restore()
+  caption('ACT 0'+(act()+1)+'   /   '+episodes[act()][0].toUpperCase(),37,68,11,SUN)
+  caption(q?q.name:'Free drive',36,94,23,WHITE,'left',274,true)
+  caption(v?title(v):'On foot',36,211,13,WHITE,'left',185)
+  caption(money(s.cash),317,211,13,SUN,'right',91)
+  B(36,226,280,1,'#31415d')
+  prose(nextMove(),36,232,280,46,12)
+  progressStrip(36,285,280,s.wins)
+  m.options.forEach(([label],i)=>button(label,349,49+i*43,271,37,()=>choose(i),m.at===i))
+  caption('Manual saves only. Save before you leave.',22,331,12,SUN,'left',300)
+  hints(350,331,[['↑ ↓','Select'],['ENTER','Confirm'],['ESC','Back']])
  }
  function guide(){
   ask('Field guide','Walk or drive with WASD or arrows. E interacts or parks. Drive close to a marked entrance, park, then walk inside. M opens the map. F2 saves. In races hold W, tap E to shift, Q to downshift and hold Space for NOS after buying a kit at Bolt Supply checkout. P pauses. Cars and builds stay in this campaign.',[['Back',pause]],-1,null,pause)
@@ -11978,8 +12078,9 @@ const story=(()=>{
  }
  function challenge(q){
   const prize=q.special!=null,goal=rivalRating(q)
-  const line=goal-strength()>2?'You’re '+(goal-strength())+' rating points behind. Fit upgrades at Bay 09. Local sprints pay for parts.':leads[s.wins][0]
-  ask(q.who+'  /  '+q.name,line+'  '+title(rivalCar(q))+'  ·  '+legs(q)+' heat'+(legs(q)>1?'s':'')+'  ·  Rating '+goal+' vs your '+strength()+'. '+(prize?'Win the car.':'Win for the lead.')+(q.type===7?' Engine damage on defeat.':''),[['Start race',()=>startRace(q,'story')],['Tune first',dismiss]],q.npc,rivalCar(q),dismiss)
+  const line=q.special===2?'Keep your radio on after the line. I saw your dad’s car at Vale’s shop. I need to tell you something.':q.special===3?'Three heats. My crew is out on the bridge. The keys stay with Kit until we’re done.':q.special!=null?rivals[q.special][6]:leads[s.wins][0]
+  ask(q.name,line,[['Start race',()=>startRace(q,'story')],['Back to town',dismiss]],q.npc,rivalCar(q),dismiss)
+  menu.brief={q,goal,prize}
  }
  function side(){
   if(s.recover||!parked(door)){say('Bring your car to this location first.');return}
@@ -12327,17 +12428,18 @@ const story=(()=>{
     else ask('Qualifier  /  '+r.rings.won+' of 6','Use W for gas and A / D for lanes. Lane 1 is on the left. Watch for the next gate.',[['Try again',qualify],['Leave',dismiss]],door)
    }})
  }
- const rivalRating=q=>q.special===3?164:required()+(q.special!=null?1:0)
+ const rivalRating=q=>q.special===3?181:required()+2+2*act()+(q.special!=null?5:q.type===7?3:0)
  const strength=()=>rank(car())+(s.crew===2?5:0)
  function startRace(q,kind,leg=0){
   const intro=kind==='intro',local=kind==='side',rounds=kind==='story'?legs(q):1
   const roll=intro?88:leg===1?62:leg===2?83:0
   const carNow=car(),final=q.special===3&&leg===rounds-1
   const rival=rivalCar(q)
-  const gap=intro?0:(local?-6:rivalRating(q)-strength())
+  const gap=intro||local?0:rivalRating(q)-strength()
   const ai=intro?2.32:1
-  const relief=gap>0?0:Math.min(.028,.006*s.losses)
-  const pace=1+(local?Math.tanh(gap/24)*.112:Math.tanh(gap/21)*.12)-relief-(rounds-leg-1)*.002
+  // At target rating a clean automatic run has a narrow lead, even in rolling heats.
+  const cushion=local?.009:final?.0015:(q.special!=null?.003:.006)-.0004*act()+.001*(rounds-leg-1)
+  const pace=1-cushion+Math.tanh(gap/20)*(gap>0?.16:.018)
   const feet=intro?8400:final?10000:local?1320:q.type===7?5280:leg?3960:[1320,2640,2640,1320,3960,2640,1320][q.type]
   event={q,kind,leg,rounds,other:rival}
   change('race')
@@ -12363,8 +12465,12 @@ const story=(()=>{
    if(amount)complete('Local sprint  +'+money(amount));ask(win?'Local winner':'Finish pay','You earned '+money(amount)+'. Visit Bolt Supply for upgrades.',[['Continue',dismiss]],q.npc);return
   }
   if(win&&a.leg+1<a.rounds){
-   const line=q.special===3?['Vale missed a shift. The crowd follows the cars to the east viaduct.','Two clean wins. One last run past Gate Nine.'][a.leg]:'Heat one is yours. The rolling start is faster on the next stretch. Watch the first shift.'
-   complete('Heat '+(a.leg+1)+' won');ask('HEAT '+(a.leg+1)+'  /  '+a.rounds+'   WON',line,[['Next heat',()=>startRace(q,'story',a.leg+1)]],q.npc,a.other)
+   const line=q.special===3?['I heard them chanting your name from inside the car. You know who taught them that chant? Your father.','I left Gate Nine open. Go on. Take the shortcut. See how easy it is to tell yourself you earned it.'][a.leg]:
+    q.special===2?'My brother’s listening on this channel. If you see a little blue pickup by the finish, give him a wave.':
+    q.special===0?'That was my best launch all week. I’ll get you on the roll.':
+    q.special===1?'Listen to the motor. I can hear you lifting a little early.':
+    ['You got me off the line. Let’s see how you do from 62.','I saw you in the mirror for half a second. Then I was in yours.','Give me a second to get my breath back. That was close.'][s.wins%3]
+   complete('Heat '+(a.leg+1)+' won');ask('HEAT '+(a.leg+1)+'  /  '+a.rounds+'   WON',line,[['Next heat   /   '+(a.leg===0?62:83)+' MPH',()=>startRace(q,'story',a.leg+1)]],q.npc,a.other)
    return
   }
   if(!win){
@@ -12387,22 +12493,35 @@ const story=(()=>{
    change('room')
    if(ending){
     if(beforeFinal){
-     startMovie('highway',12.9,()=>endTitle(false,()=>{
+     const rewind=()=>{
       s=beforeFinal;event=null;change('room')
-      say('Before the rematch  /  F2 to save')
-     }))
+      returnToGarage(true)
+     }
+     if(s.flags.secret)breakfast(rewind,true)
+     else startMovie('highway',highwayDuration,()=>endTitle(false,rewind))
     }else breakfast(i=>{
      s.flags.sundayMemory=i;city(i);s.park=space(i)
-     ask('Dawn in Port Meridian','Dad’s Hellcat is yours. Press F2 to save the completed story. Visit Mom at Last Stop Diner to replay breakfast.',[['Free drive',dismiss]],0,car())
+     returnToGarage(true)
     })
    }else missionStart()
   }
   const stopped=q.special===2&&s.flags.matt
-  const prize=stopped?'   /   The crew sent a replacement Durango to Bay 09.':q.special!=null?'   /   '+title(a.other):''
+  const prize=stopped?'Replacement Durango at Bay 09':q.special!=null?title(a.other):''
   const hook=['Nico got the crate off the last ferry. Meet him at the pier.','Pip has the original recording cued up at the station.',"Inez found a signed order. She's waiting at Union Station.",'June is ready to test the new clock at Bay 09.',"Kit has a caller on the line for you at the Ironworks.",'Vale is waiting at the line with your keys.']
-  const result=(q.type===7?hook[chapter]:leads[s.wins-1][1])+'  +'+money(pay)+prize
-  const transition=()=>{if(q.type===7)storyScene(chapter+1,next);else if(moments[s.wins])interlude(s.wins,next);else next()}
+  const result=stopped?(s.flags.matt==='saved'?'The ambulance just pulled out. His brother’s following it in the blue pickup.':'His brother was waiting at the finish in that blue pickup. I stayed with him until the call came.'):(q.special===3?'Kit takes the keys off the hood. The crowd makes a path for you.':q.type===7?hook[chapter]:leads[s.wins-1][1])
+  const followLead=()=>{if(q.type===7)storyScene(chapter+1,next);else if(moments[s.wins])interlude(s.wins,next);else next()}
+  const transition=()=>{
+   if(q.special!==1)return followLead()
+   film={q,handoff:true,at:0,start:t,since:t,done:followLead,lines:[
+    [q.npc,'Hang on. I need the little brass one. I open up tomorrow.'],
+    [-1,'What about the travel mug?'],
+    [q.npc,'Matt’s. He’ll leave it in my next car, too.']
+   ]}
+   change('tour')
+   hit(1430,.15,.047,'Effects');hit(1820,.12,.034,'Effects',.073)
+  }
   ask(q.name+(stopped?'   /   RED FLAG':'   /   WON'),result,[[q.type===7?'Continue':s.wins===2?'Find a crew at Switch Club':'Next lead',transition]],stopped?11:q.npc,q.special!=null?a.other:null)
+  menu.receipt={pay,prize}
   menu.speaker=stopped?'Kit':q.who
  }
  function sound(rpm,gas,mph,v){if(audio)motor(rpm,gas,mph,false,0,false,exhaustTone(v),false,bullVoice(v),v)}
@@ -12443,7 +12562,7 @@ const story=(()=>{
    }
    caption(label,x+22,y+h/2+1,Math.min(13,h*.59),on?MINT:WHITE,'left',w-53)
   }else{
-   panel(x,y,w,h,on?'#16423f':'#1b2b43',on?MINT:'#495d77')
+   panel(x,y,w,h,on?'#113a3b':'#122239',on?MINT:'#445873')
    fade(x+1,y+1,w-2,h-2,'#ffffff0d','#05091634')
    caption(label,x+w/2,y+h/2+1,w<60?10:12,on?MINT:WHITE,'center',w-6,true)
   }
@@ -12597,6 +12716,10 @@ const story=(()=>{
    x+=w+19+label.length*6
   }
  }
+ function progressStrip(x,y,w,wins,c=MINT){
+  const step=w/48
+  for(let i=0;i<48;i++)B(x+i*step,y,step-(i%8===7?3:1),3,i<wins?c:i===wins?SUN:'#33475e')
+ }
  function nightHeader(label,right,c=MINT){
   fade(0,0,640,31,'#172d46','#050b16',true);B(0,30,640,1,'#455873');B(0,30,111,2,c)
   stripes(21,11,3,coral);caption('REDLINE',48,16,13,WHITE,'left',66,true)
@@ -12611,7 +12734,8 @@ const story=(()=>{
   if(skip){B(520,8,1,17,steel);hints(536,16,[['ESC','Skip']]);hot.push({x:527,y:0,w:113,h:34,fn:skip})}
  }
  function speechCard(id,name,role,line,c,index,total,visible,label,next){
-  fade(0,226,640,134,'#182c45','#060c19')
+  fade(0,226,640,134,'#122239','#050a14')
+  fade(0,196,640,30,'#03071000','#03071090')
   B(0,226,640,1,'#677b92');B(0,226,123,3,c)
   fade(0,229,129,131,c+'22',c+'00',true)
   portraitCard(id,17,242,100,101,c)
@@ -12620,11 +12744,13 @@ const story=(()=>{
   caption(role,618,248,11,c,'right',209,true)
   B(142,263,476,1,'#465c75');B(142,263,58,1,c)
   prose(line,142,270,476,52,15,visible)
-  for(let j=0;j<total;j++)B(142+j*14,336,11,4,j<=index?c:'#3a4a62')
+  const step=Math.min(17,157/total)
+  for(let j=0;j<total;j++)B(142+j*step,336,step-2,3,j<=index?c:'#33465e')
+  caption((index+1)+' / '+total,317,338,10,DIM,'left',41)
 
   for(let j=0;j<29;j++){
    const h=2+Math.round(Math.abs(Math.sin(j*13+motion()*8))*(visible<line.length?14:5))
-   B(323+3*j,338-h/2,2,h,j%4?c:'#61819f')
+   B(362+2*j,338-h/2,1,h,j%4?c:'#61819f')
   }
   button(label,446,325,172,25,next,true)
  }
@@ -12656,12 +12782,26 @@ const story=(()=>{
   carArt(g,247,133,382,0,false);g.restore()
   const {glow}=pens(g)
   glow(267,232,56,'#ff363653');glow(611,229,70,'#90cfff5c')
+  for(let i=0;i<12;i++){
+   const x=252+(i*61+motion()*23)%388
+   B(x,176+i%3,6,1,'#ffd4a3');glow(x,176,6,'#ff735272')
+  }
   carArt(g,247,133,382,0,true)
   for(let i=0;i<52;i++)B(255+i*31%353,283+i*17%28,3+i*11%29,1,'#bcdcff14')
   drizzle(640,310)
   nightHeader('STORY MODE','PORT MERIDIAN     /     02:13 AM')
   stamp('LAST',23,49,187,49,WHITE);stamp('EXIT',23,104,177,53,coral)
-  for(let j=0;j<3;j++)B(201-j*3,119+j*8,30-j*6,4,coral)
+  const phase=still||!scoreBus?1:(audio.currentTime-scoreBus.start)%6.4
+  for(let j=0;j<3;j++){
+   const pulse=Math.max(0,1-Math.abs(phase-j*.2)*5)
+   B(201-j*3,119+j*8,30-j*6+pulse*12,4,pulse>.5?SUN:coral)
+  }
+  if(!still&&scoreBus&&phase>=.7&&phase<1.2){
+   g.save()
+   g.globalAlpha=.52*(1-(phase-.7)*2)
+   glow(611,229,92,'#a9e2ff')
+   g.restore()
+  }
   B(26,173,211,1,'#51617a');B(26,173,42,1,coral)
   m.options.forEach((_,i)=>titleRow(i,25,186+i*37,211,m.at===i))
   B(0,310,640,50,coal);B(0,310,640,1,'#36465f');B(24,323,3,24,SUN)
@@ -12670,29 +12810,34 @@ const story=(()=>{
   hints(380,335,[['↑ ↓','Select'],['ENTER','Confirm'],['ESC','Back']])
  }
  let prologueTime=0,typedCount=0,scoreBus=null
- function openingScore(){
+ // Admin opens on load, before the browser grants audio playback. Capture the
+ // gesture before the story keyboard handler consumes F4, Escape or Enter.
+ function enableStoryAudio(){
+  if(!mode)return
+  if(!audio||audio.state==='suspended'||audio.state==='interrupted')unlock()
+  if(!scoreBus&&(mode==='title'||mode==='prologue'))openingScore(mode==='title')
+ }
+ for(const gesture of ['pointerdown','keydown','click'])
+  window.addEventListener(gesture,enableStoryAudio,true)
+ function openingScore(title=false){
   if(!audio||!buses.Music)return
-  const bus=scoreBus=audio.createGain(),start=audio.currentTime
-  bus.connect(buses.Music);bus.gain.setValueAtTime(.64,start)
-  const note=(offset,midi,duration,level,kind='triangle')=>{
-   const osc=audio.createOscillator(),amp=audio.createGain(),at=start+offset
-   osc.type=kind;osc.frequency.value=440*2**((midi-69)/12)
-   amp.gain.setValueAtTime(.0001,at)
-   amp.gain.linearRampToValueAtTime(level,at+Math.min(.12,duration*.14))
-   amp.gain.exponentialRampToValueAtTime(.0001,at+duration)
-   osc.connect(amp).connect(bus);osc.start(at);osc.stop(at+duration+.03)
-  }
-  for(const n of [38,45,53,64])note(0,n,3.55,n<50?.18:.056)
-  for(let i=0;i<8;i++)note(.45+.4*i,[62,69,72,76,77,76,72,69][i],1.2,.045,'sine')
-  for(let i=0;i<7;i++)note(2.13+i*.213,38+i%2*7,.28,.04+i*.013)
-  for(const n of [26,38,45,53,57,65])note(3.65,n,2.88,n<50?.21:.086)
-  for(let i=0;i<6;i++)note(4.05+.36*i,[62,65,69,72,77,81][i],.8,.054)
+  const source=audio.createBufferSource(),bus=audio.createGain()
+  source.buffer=redlineTheme();source.loop=title
+  const start=audio.currentTime
+  scoreBus={source,bus,start}
+  source.connect(bus).connect(buses.Music)
+  bus.gain.setValueAtTime(0,start)
+  bus.gain.linearRampToValueAtTime(title?.78:1,start+(title?.04:.24))
+  // Bar nine hits exactly as RACE FOR PINKS lands on screen.
+  source.start(start,title?0:12.8-3.65+prologueTime)
  }
  function fadeScore(){
   if(!scoreBus||!audio)return
-  const bus=scoreBus
-  scoreBus=null;bus.gain.setTargetAtTime(0,audio.currentTime,.035)
-  setTimeout(()=>bus.disconnect(),300)
+  const {source,bus}=scoreBus
+  scoreBus=null
+  bus.gain.cancelScheduledValues(audio.currentTime)
+  bus.gain.setTargetAtTime(0,audio.currentTime,.025)
+  source.stop(audio.currentTime+.18)
  }
  const slate='PORT MERIDIAN\nATLAS BRIDGE    /    02:13 AM'
  function rollIn(){
@@ -12743,7 +12888,11 @@ const story=(()=>{
    caption('LAST EXIT',-9,-83,13,WHITE,'center',108,true)
    stamp('RACE FOR',-190,-62,380,52,WHITE)
    stamp('PINKS',-218,2,436,89,coral)
-   for(let j=0;j<3;j++){B(-279,20+j*13,56-j*7,4,coral);B(223,45+j*13,56-j*7,4,coral)}
+   for(let j=0;j<3;j++){
+    const pulse=still?0:Math.max(0,1-Math.abs(q-j*.2)*5)
+    const width=56-j*7+24*pulse,color=pulse>.5?SUN:coral
+    B(-223-width,20+j*13,width,4,color);B(223,45+j*13,width,4,color)
+   }
    g.restore()
    if(!still&&q<.16)B(0,31,640,298,'rgba(204,240,255,'+(.25*(1-q/.16))+')')
   }
@@ -13291,11 +13440,11 @@ const story=(()=>{
 
  const dialogue=[
   ['VALE','Engine off. Leave the keys on the hood.'],
-  ['YOU','You came out of nowhere at the warehouses. Vale, that was my dad’s car.'],
-  ['VALE','I know whose it was. You said winner takes the car. Don’t make me ask twice.'],
-  ['YOU','Call them off, Vale. Here.'],
-  ['VALE','I remember him pulling up in this thing. Whole block used to look up.'],
-  ['JUNE','It’s June. I heard. I know what that Hellcat means to you. Meet me at Breakers Yard. I’ve got something to show you.']
+  ['YOU','I had three blocks on you. How did you get past the warehouses?'],
+  ['VALE','You wanted your father’s spot on the grid. You knew what it cost to lose.'],
+  ['YOU','There’s a picture in the glove box. Can I at least have that?'],
+  ['VALE','Come back for it when you can beat me.'],
+  ['JUNE','It’s June. I was at the warehouses. Only one car came through. Meet me at Breakers Yard.']
  ]
  let shot=0,beat=0,revealed=false
  let lastTalk=null,lastSyllable=-1
@@ -13380,10 +13529,11 @@ const story=(()=>{
   fade(0,42,640,94,'#03071300','#040812ee');B(0,136,640,87,'#040812ee');fade(0,223,640,94,'#040812ee','#03071300')
   g.translate(320,177);g.scale(z,z)
   B(-207,-48,80,2,coral);B(127,-48,80,2,coral)
-  stamp('NEW MISSION',-110,-60,220,23,WHITE)
+  caption('ACT 0'+(act()+1)+'     /     MISSION '+String(s.wins+1).padStart(2,'0')+' OF 48',0,-47,14,WHITE,'center',242,true)
   if(age>.16||still){
    stamp(name,-w/2,-20,w,47,coral)
    caption(episodes[act()][0].toUpperCase()+'    /    '+sites[destination()].toUpperCase(),0,56,12,WHITE,'center',500,true)
+   progressStrip(-144,78,288,s.wins,coral)
   }
   g.restore()
  }
@@ -13461,9 +13611,46 @@ const story=(()=>{
   if(waiting){drawIncoming(age-callDelay);return}
   speechCard(id,me?save.driver.name:radio?'June':'Vale',radio?'ON CALL    /    '+callTimer(spoken):me?'DRIVER   /   YOU':'RIVAL   /   ATLAS',line,c,shot,6,still||revealed?Infinity:Math.floor(spoken*56),shot===3?'E   HAND OVER KEYS':radio?'E   BREAKERS YARD':'E   CONTINUE',sceneNext)
  }
+ function raceBrief(m){
+  const {q,goal,prize}=m.brief,own=strength(),gap=goal-own
+  const accent=prize?SUN:MINT
+  B(0,0,640,360,coal)
+  g.drawImage(bridge(),-37,18,710,302)
+  fade(0,30,640,300,'#08132585','#060c18')
+  nightHeader('RACE BRIEFING',sites[q.site].toUpperCase()+'    /    '+(s.wins+1)+' OF 48',accent)
+  panel(16,46,277,265,'#091423','#425776')
+  g.save();g.beginPath();g.rect(17,47,275,177);g.clip()
+  g.drawImage(bridge(),-310,38,684,251);fade(17,48,275,155,'#080d1cdb','#17223930')
+  portraitCard(q.npc,30,60,67,67,accent)
+  caption(q.who.toUpperCase(),111,81,20,WHITE,'left',166,true)
+  caption(prize?'FEATURED RIVAL':'LOCAL DRIVER',112,105,10,accent)
+  B(17,188,275,40,'#111628');B(17,195,275,2,'#526179')
+  for(let j=0;j<6;j++)B(20+j*52,210,31,2,'#bd9453')
+  sprite(m.preview)(g,27,117,251,0,true);g.restore()
+  caption(title(m.preview),154,239,14,WHITE,'center',249,true)
+  caption('YOU   '+own,31,266,12,MINT)
+  caption('RIVAL   '+goal,278,266,12,SUN,'right')
+  for(const [rating,y,color] of [[own,282,MINT],[goal,291,SUN]]){
+   B(31,y,247,5,'#26394d');B(31,y,247*rating/Math.max(own,goal),5,color)
+  }
+  panel(304,46,320,265,'#0b1628','#354864')
+  stripes(324,62,3,accent)
+  caption(legs(q)+' HEAT'+(legs(q)>1?'S':'')+'    /    '+(prize?'WIN THE CAR':'WIN THE LEAD'),352,67,11,accent)
+  caption(q.name.toUpperCase(),321,94,22,WHITE,'left',282,true)
+  prose(m.text,321,114,284,66,14)
+  B(321,187,284,1,'#364959')
+  const tip=gap>0?'Down '+gap+' rating. Upgrade at Bay 09.':legs(q)>1?'First heat from a stop. Next start at 62 MPH.':'Warm the tires. Launch at 3,600–5,100 RPM.'
+  caption(tip,321,202,12,gap>0?SUN:DIM,'left',285)
+  caption(q.type===7?'Defeat will blow your engine.':'Shift between 6,650 and 7,440 RPM.',321,220,11,q.type===7?RED:DIM,'left',284)
+  m.options.forEach(([label],i)=>button(label,320,237+33*i,288,28,()=>choose(i),m.at===i))
+  hints(20,334,[['↑ ↓','Select'],['ENTER','Confirm'],['ESC','Back']])
+  progressStrip(335,334,288,s.wins,accent)
+ }
  function drawMenu(){
   const m=menu;hot=[]
-  if(mode==='movie'&&m.label==='Red flag')return drawDecision()
+  if(m.brief)return raceBrief(m)
+  if(m.paused)return pauseDesk(m)
+  if(mode==='movie'&&movie.kind==='choice')return drawDecision()
   if(mode==='title'&&m.label==='LAST EXIT'){showTitle(m);return}
   if(mode==='title'){B(0,0,640,360,coal);g.drawImage(bridge(),-20,28)}
   B(0,0,640,360,'#020711ba')
@@ -13503,7 +13690,7 @@ const story=(()=>{
     if(!face)text('GARAGE    /    PREVIEW',cx,72,10,accent,'center',176)
    }
   }
-  const context=radio?'RADIO':m.preview?'VEHICLE':face?'CONTACT':mode==='title'?'STORY FILES':'LAST EXIT'
+  const context=m.receipt?'RACE REPORT':radio?'RADIO':m.preview?'VEHICLE':face?'CONTACT':mode==='title'?'STORY FILES':'LAST EXIT'
   stripes(x+4,37,3,accent);caption(context,x+32,41,11,accent,'left',104,true)
   if(face){
    for(let j=0;j<16;j++){
@@ -13516,7 +13703,12 @@ const story=(()=>{
   B(x,86,w,1,'#314057')
   const step=Math.min(35,Math.floor(172/n)),h=step-5,y=307-n*step
   B(x,86,44,2,accent)
-  prose(m.text,x,96,w,y-104,face?14:13)
+  prose(m.text,x,96,w,y-(m.receipt?146:104),face?14:13)
+  if(m.receipt){
+   B(x,y-45,w,32,'#091425')
+   caption('+'+money(m.receipt.pay),x+9,y-29,14,MINT)
+   caption(m.receipt.prize||'PAYOUT',x+w-9,y-29,11,SUN,'right',w-102)
+  }
   m.options.forEach(([label],i)=>button(label,x,y+i*step,w,h,()=>choose(i),m.at===i))
   hints(x,319,[['↑ ↓','Select'],['ENTER','Confirm'],...(m.back?[['ESC','Back']]:[])])
   g.restore()
@@ -13525,7 +13717,7 @@ const story=(()=>{
  let rewardUntil=0,rewardLine='',film=null
  function complete(line){
   rewardLine=line;rewardUntil=t+2.25;expire=0
-  ;[660,880,1320].forEach((hz,i)=>hit(hz,.14,.11,'Effects',i*.083))
+  ignitionHook.forEach((n,i)=>hit(880*2**((n-69)/12),.19,.11,'Effects',i*.095))
  }
  function bounds(h){return h.rect||[h.x-13,h.y-40,26,40]}
  function reach(h){
@@ -14199,7 +14391,7 @@ const story=(()=>{
  function drawJournal(){
   const q=activeQuest(),j=s.wins
   B(0,0,640,360,coal);g.drawImage(bridge(),0,-26);B(0,0,640,360,'#040c19db')
-  nightHeader('STORY JOURNAL',episodes[act()][0].toUpperCase())
+  nightHeader('STORY JOURNAL','ACT 0'+(act()+1)+'    /    '+episodes[act()][0].toUpperCase())
   stripes(30,51,3,coral);caption(q?q.name.toUpperCase():'HOME AGAIN',61,56,24,WHITE,'left',260,true)
   prose(q?chapterGoal[act()]:'Your Hellcat is home.',338,40,273,38,12)
   const rows=[['THE LEAD',j?leads[j-1][1]:'Dad left you his Hellcat when he died in a street race. Vale took it. June thinks he skipped three blocks.',SKY],
@@ -14213,6 +14405,8 @@ const story=(()=>{
   })
   button('M   CITY MAP',28,310,159,30,map)
   button('E   RETURN',455,310,157,30,backMap,true)
+  caption(j+' OF 48 RACES WON',320,319,10,DIM,'center')
+  progressStrip(200,332,240,j)
  }
  // Scene beats alternate wide shots, close-ups and the physical clue.
  const reels=[
@@ -14447,9 +14641,18 @@ const story=(()=>{
   const lines=script.map(row=>{const [id,line]=row.split('|');return [+id,line]})
   if(key===47&&s.flags.matt==='saved')lines.unshift(
    [0,'Matt just called from the hospital. He’s sending Kit the shop footage.'],
-   [-1,'Tell him I’ll bring him a copy of the race. He can watch the whole thing from bed.'])
+   [0,'He had to borrow a phone. His melted into the cup holder.'],
+   [-1,'Did he say anything else?'],
+   [0,'He wanted to know if you got home okay.'])
+  if(key===47&&s.flags.matt==='left')lines.unshift(
+   [0,'Kit’s cutting the radio tape for the hearing. He asked where to stop it.'],
+   [-1,'Right after the red flag.'],
+   [0,'That’s where Matt starts calling for you.'],
+   [-1,'I know where it is, June.'])
   film={moment:key,site,partner,lines,place:sites[site].toUpperCase(),titleText:name,at:0,start:t,since:t,done}
   change('tour');hit(site===6?311:146,.52,.08,'Effects');hit(220,.66,.05,'Effects',.15)
+  if(key===25)timeCut('The next morning',film.place)
+  if(key===47)timeCut('Before dawn',film.place)
  }
 
  function detailCut(f,age){
@@ -14620,6 +14823,11 @@ const story=(()=>{
     for(let x of [137,465]){B(x,31,3,51,ink);B(x-9,76,21,10,coral);B(x-16,85,35,4,SUN);glow(x,95,56,'#ffae4a7a')}
    }else{
     stroke(293,174,304,151,steel);stroke(304,151,322,151,WHITE);bevel(314,146,23,11,ink)
+
+
+
+
+
     for(let j=0;j<22;j++){B(311+j*6,163,4,11,steel);B(311+j*6,164+j%4,4,3,RED)}
    }
   }
@@ -14628,6 +14836,11 @@ const story=(()=>{
   if(!still&&age<.22)B(0,31,640,196,'rgba(0,3,10,'+(.65*(1-age/.22))+')')
   if(({5:0,23:2,45:5})[f.moment]===f.at)keepsake(f,age)
   if(f.moment==='breakfast'&&f.at===5)keepsake({moment:45},age)
+  if(f.moment==='breakfast'&&[10,11,12].includes(f.at)){
+   const u=still?1:easeTime(age,0,.65)
+   B(0,31,640,196,'#231020ad')
+   familyPrint(320,128,.83+u*.063,-.045)
+  }
   if(f.parcel!=null&&f.at===(f.parcel===0||f.parcel===1?2:1))waybill(f,age)
   if(({6:1,14:2,30:2,38:1,46:1})[f.moment]===f.at)detailCut(f,age)
   if(f.moment==='fit'&&f.at===2&&audio)motor(910,0,0,false,0,false,exhaustTone(car()),false,null,car())
@@ -14650,9 +14863,26 @@ const story=(()=>{
   change('movie')
   movie={kind,duration,done,age:0}
  }
- function endTitle(good,done){
-  startMovie('title',Infinity,done)
-  movie.good=good
+ function returnToGarage(checkpoint=false){
+  if(checkpoint){
+   const data={...s,stamp:Date.now(),finaleSlot:slot}
+   if(door>=0){data.p={...loc(door),y:loc(door).y+16};data.driving=false}
+   try{localStorage.setItem(key('finale'),JSON.stringify(data))}
+   catch{
+    ask('Storage full','The finale checkpoint couldn’t be saved. Stay in Story Mode to save manually or return to the garage without saving.',[['Stay',dismiss],['Leave without saving',()=>returnToGarage()]],-2,null,dismiss)
+    return
+   }
+  }
+  page='garage';close()
+  if(checkpoint)notify('Story checkpoint saved • Load game → Last finale')
+ }
+ const titleSeconds=12,creditSeconds=18
+ function endTitle(good,done,secret=false){
+  startMovie('title',titleSeconds,()=>{
+   startMovie('credits',creditSeconds,done)
+   movie.good=good
+  })
+  movie.good=good;movie.secret=secret
   hit(good?196:73,1.8,.15,'Effects')
   if(good){hit(294,1.35,.08,'Effects',.25);hit(392,1.15,.09,'Effects',.5)}
  }
@@ -14661,59 +14891,112 @@ const story=(()=>{
   movie=null;hot=[];silence();done()
  }
  function movieKey(k){
-  if(movie.kind==='title'){
-   if(movie.age>2.2&&(k==='space'||k==='e'))leaveMovie()
-  }else if(k==='esc'&&movie.kind!=='highway')leaveMovie()
+  if(k==='esc'&&['sunday','rollover'].includes(movie.kind))leaveMovie()
+ }
+ const blackoutAt=11.58,flatlineAt=blackoutAt+.13,flatlineSeconds=5
+ const highwayDuration=flatlineAt+flatlineSeconds+.24
+ function flatline(){
+  if(!audio||!buses.Effects)return
+  const osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime
+  osc.type='sine';osc.frequency.value=925
+  gain.gain.setValueAtTime(0,at)
+  gain.gain.linearRampToValueAtTime(.024,at+.045)
+  gain.gain.setValueAtTime(.024,at+flatlineSeconds-.2)
+  gain.gain.linearRampToValueAtTime(0,at+flatlineSeconds)
+  osc.connect(gain);gain.connect(buses.Effects)
+  osc.start(at);osc.stop(at+flatlineSeconds)
  }
  function stepMovie(dt){
-  if(menu)return
+  if(menu&&movie.kind!=='choice')return
   const m=movie,a=m.age
   m.age+=dt
   const cue=n=>a<n&&m.age>=n
-  if(m.kind==='rollover'){
+  if(m.kind==='choice'){
+   if(m.age>=m.duration)return leaveMovie()
+   if(Math.floor(a)!==Math.floor(m.age))hit(m.age>=7?970:610,.1,.085,'Effects')
+  }else if(m.kind==='blast'){
+   if(cue(.38)){burst(3200,.75,.26,220);hit(55,.82,.24,'Effects')}
+   if(cue(1.2)||cue(2.12)){hit(740,.64,.09,'Effects');hit(1020,.62,.1,'Effects',.46)}
+  }else if(m.kind==='rollover'){
    if(a<1.32)sound(5300,1,142,event.other)
    if(cue(1.32)){silence();burst(5000,.33,.43,98);hit(79,.35,.22,'Effects')}
    if(cue(1.6))burst(2900,1.3,.23,630)
    if(cue(2.55)||cue(3.34)||cue(4.18)){burst(1900,.6,.35,85);hit(62,.42,.21,'Effects')}
    if(cue(4.4))burst(740,1.6,.2,126)
+  }else if(m.kind==='grave'){
+   if(cue(.15))burst(730,5,.085,205)
+   if(cue(12.8)){burst(5400,.13,.28,950);hit(1320,.09,.09,'Effects')}
+   if(cue(13.07)){burst(3300,.16,.34,410);hit(432,.12,.17,'Effects')}
+   if(cue(13.82))seanVoice(m)
+   if(cue(graveShot)){
+    silence();burst(6200,.32,.72,275);burst(1030,1.32,.51,64)
+    hit(94,.48,.32,'Effects');hit(54,.95,.21,'Effects',.11)
+   }
   }else if(m.kind==='highway'){
    if(a<9.2)sound(2150+Math.sin(a)*110,0,63,car())
    if(cue(3.15)||cue(7.38)){hit(112,.14,.12,'Effects');burst(1200,.12,.13,230)}
    if(cue(4.1)||cue(6.65))burst(3300,.29,.07,1200)
-   if(cue(9.2)){silence();hit(63,1.2,.35,'Effects');burst(4200,1.55,.55,55)}
+   if(cue(8.34)||cue(8.71)||cue(8.96)||cue(9.1)){hit(114,.13,.17,'Effects');burst(1220,.09,.22,240)}
+   if(cue(9.2)){
+    silence();hit(67,1.7,.36,'Effects');burst(4900,1.35,.56,58)
+    hit(98,.72,.26,'Effects',.08);hit(43,1.2,.31,'Effects',.17)
+   }
+   if(cue(9.39)){burst(760,.95,.46,90);burst(7300,.45,.23,2700)}
+   if(cue(9.67))hit(2310,1.15,.032,'Effects')
    if(cue(9.94))burst(2800,1.2,.24,530)
    if(cue(10.85)){hit(75,.54,.27,'Effects');burst(3600,.76,.5,110)}
    if(cue(10.94))burst(1850,.38,.32,185)
-   if(cue(11.58))silence()
+   if(cue(blackoutAt))silence()
+   if(cue(flatlineAt))flatline()
   }else if(m.kind==='sunday'){
-   const note=[.25,.72,1.15,1.95,2.8,3.25,4.1].findIndex(cue)
-   if(note>=0)hit([330,392,440,392,294,330,262][note],1.1,.065,'Effects')
+   sound(1430+210*Math.sin(m.age*.73),0,32,m.rideCar)
+  }else if(m.kind==='title'||m.kind==='credits'){
+   const offset=m.kind==='title'?0:titleSeconds
+   finaleScore(m.good,offset+a,offset+Math.min(m.age,m.duration))
   }
   if(m.age>=m.duration)leaveMovie()
  }
+ function secretRoute(savedMatt){
+  return !savedMatt&&Math.random()<.1
+ }
  function mattChoice(){
-  startMovie('choice',Infinity,null)
+  startMovie('choice',10,()=>{
+   startMovie('blast',2.8,()=>mattDecision(false,true))
+   burst(5400,.62,.59,120);burst(960,1.8,.46,63)
+   hit(78,1.4,.42,'Effects');hit(46,1.65,.35,'Effects',.08)
+  })
+  offerRescue()
+ }
+ function offerRescue(){
   ask('Red flag','Matt Ant is trapped. He works for Vale.',[
    ['Save Matt',()=>mattDecision(true)],
-   ['Leave him',()=>ask('Leave Matt behind?','Matt will die if you leave. This decision changes how your story ends.',[
-    ['Go back',mattChoice],['Leave him to die',()=>mattDecision(false)]
-   ],102,null,mattChoice)]
+   ['Leave him',()=>ask('Leave Matt behind?','He’s still calling through the radio. The flames are reaching the cab.',[
+    ['Go back',offerRescue],['Keep driving',()=>mattDecision(false)]
+   ],102,null,offerRescue)]
   ],102)
  }
- function mattDecision(savedMatt){
+ function mattDecision(savedMatt,timedOut=false){
   if(s.flags.matt)return
   s.flags.matt=savedMatt?'saved':'left'
+  s.flags.secret=!timedOut&&secretRoute(savedMatt)
   movie=null
   const lines=savedMatt?[
    [-1,'Matt! Look at me. We’re clear of the car. Stay with me.'],
    [102,'I heard somebody calling me. Thought it was my brother.'],
    [-1,'He’s on his way. Kit got through to him.'],
    [102,'I work for Vale. I was there when he brought your dad’s car in.'],
-   [102,'He had us clear the shop. When we came back, the engine was knocking. He told me to keep quiet.'],
+   [102,'Vale cleared the shop. When I came back, I could hear it knocking from the parking lot.'],
+   [-1,'Dad’s car? It never knocked.'],
+   [102,'It was rod knock. A bearing’s shot. Keep driving it like that and a rod’ll punch right through the block.'],
+   [102,'Listen to me. If you get those keys back, don’t start it. That engine’s gonna blow.'],
+   [-1,'Matt, what did he do to it?'],
+   [102,'I’ve got it on tape. Vale paid me to take the camera down.'],
+   [-1,'You took the money?'],
+   [102,'Yeah. My brother needed rent. I took the money and I kept the tape.'],
    [-1,'Why are you telling me this now?'],
    [102,'Because you came back for me. Give me June’s number. I can show her what he changed.']
   ]:[
-   [11,'Where are you going? Matt’s still in there!'],
+   [11,'I can see your taillights. Turn around! Matt’s still in there!'],
    [-1,'I kept driving. I thought somebody behind me would stop.'],
    [11,'You were the last two cars on that road.'],
    [0,'The hospital just called. Matt didn’t make it.'],
@@ -14721,16 +15004,20 @@ const story=(()=>{
    [-1,'Did he say what it was?'],
    [0,'No. I was going to call him back in the morning.']
   ]
+  if(timedOut)lines.splice(0,3,
+   [11,'Get out of there! The cops are coming. I’ve got an ambulance on the way.'],
+   [-1,'I was right there, Kit. I could hear him.'],
+   [11,'I know. Just get back to the shop. I’ll call June.'])
   film={rescue:true,moment:'redFlag',savedMatt,lines,at:0,since:t,start:t,done:()=>finish(true)}
   change('tour')
  }
  function replayBreakfast(){
   ask('One more Sunday','Replay breakfast and the drive with Mom? Your car and progress will stay as they are.',[
-   ['Replay good ending',()=>breakfast(()=>change('room'))],['Back',dismiss]
+   ['Replay good ending',()=>breakfast(()=>returnToGarage())],['Back',dismiss]
   ],MOM,null,dismiss)
   menu.speaker='Mom'
  }
- function breakfast(done){
+ function breakfast(done,secret=false){
   const lines=[
    [MOM,'You’re late.'],
    [-1,'It’s seven oh one.'],
@@ -14742,22 +15029,34 @@ const story=(()=>{
    [-1,'He always took a cup out to the car.'],
    [MOM,'And brought it home to me. Every Sunday.'],
    [-1,'Here. This one’s yours.'],
+   [MOM,'I found something in the glove box. Look at him. That’s the day he finally got it running.'],
+   [-1,'I remember. He kept turning it off and starting it again.'],
+   [MOM,'You were asleep in the back. Every time he shut it off, you woke up.'],
+   [-1,'All this time I thought he just liked the sound.'],
+   [MOM,'He did. So do I.'],
    [MOM,'You still owe me a ride. Where are we going?']
   ]
   film={moment:'breakfast',site:5,partner:MOM,place:'LAST STOP DINER',titleText:'SUNDAY   /   07:01',lines,at:0,since:t,start:t,done:()=>{
    change('room')
    const ride=i=>{
-    startMovie('sunday',7.9,()=>endTitle(true,()=>done(i)))
+    startMovie('sunday',11.8,()=>{
+     if(secret)startMovie('grave',graveShot+2.25,()=>endTitle(false,done,true))
+     else endTitle(true,()=>done(i))
+    })
+    movie.secret=secret
     movie.site=i
     const hellcat=s.fleet.find(v=>v.id===187)||car()
+    movie.rideCar=hellcat
     movie.ride=carSprite({...hellcat,driverPreview:save.driver,passengerPreview:person(MOM)})
    }
    ask('The first ride','I’ve got my coffee. You pick the long way home.',[
     ['Atlas Pier',()=>ride(3)],['Hill Observatory',()=>ride(10)]
    ],MOM)
    menu.speaker='Mom'
+   menu.endingRide=true
   }}
   change('tour')
+  timeCut('Later that morning','Last Stop Diner   /   7:01 AM')
  }
  function phoneSplit(id){
   const {glow}=pens(g)
@@ -14776,42 +15075,327 @@ const story=(()=>{
   panel(285,109,70,30,coal,SUN)
   for(let j=0;j<11;j++){const h=3+Math.abs(Math.sin(motion()*6+j*31.4+j))*13;B(293+j*5,124-h/2,3,h,SUN)}
  }
+ // Ten bars at 80 BPM. Play from the story clock so the score pauses with the scene.
+ function finaleScore(good,from,to){
+  if(!audio||!buses.Music||Math.ceil(from/.375)*.375>=to)return
+  const chords=good?
+   [[48,55,64,67],[43,50,59,62],[45,52,60,64],[41,48,57,60],[48,55,64,67],
+    [47,55,62,67],[45,52,60,64],[41,48,57,64],[43,50,59,65],[48,55,60,64]]:
+   [[45,52,60,64],[41,48,57,60],[38,45,53,57],[40,47,56,62],[45,52,60,64],
+    [43,50,59,62],[41,48,57,60],[38,45,53,60],[40,47,56,62],[45,52,59,60]]
+  const melody=good?
+   [[64,67,69,67],[62,64,59],[60,64,67,64],[65,64,60],[76,79,81,79],
+    [74,71,67],[72,71,69,64],[65,69,72],[71,69,67,62],[64,67,72]]:
+   [[64,67,62,60],[57,60,64],[65,64,62,57],[59,56,52],[76,79,74,72],
+    [71,67,62],[69,67,64,60],[62,65,64],[59,56,52],[57,52,45]]
+  const hz=n=>440*2**((n-69)/12)
+  for(let i=Math.ceil(from/.375);i*.375<to;i++){
+   const bar=i>>3,beat=i%8,chord=chords[bar],left=30-i*.375
+   if(!beat){
+    for(const n of [chord[0]-12,chord[1],chord[2]])memoryChord(hz(n),Math.min(left,3.8),.027,.44)
+   }
+   const note=melody[bar][[0,2,4,7].indexOf(beat)]
+   if(note)memoryChord(hz(note),Math.min(left,bar===9?2.9:1.9),.061)
+   if(bar>=4&&bar<9){
+    const n=chord[[0,1,2,1,3,2,1,2][beat]]
+    memoryChord(hz(n),.82,.018)
+   }
+  }
+ }
+ function memoryChord(hz,length,volume,attack=.045,output=buses.Music){
+  if(!audio||!buses.Music)return
+  const start=audio.currentTime
+  for(const [ratio,gain] of [[.5,.45],[1,1],[2.006,.21]]){
+   const osc=audio.createOscillator(),amp=audio.createGain()
+   osc.frequency.value=hz*ratio
+   amp.gain.setValueAtTime(0,start)
+   amp.gain.linearRampToValueAtTime(volume*gain,start+attack)
+   amp.gain.exponentialRampToValueAtTime(.0001,start+length)
+   osc.connect(amp);amp.connect(output);osc.start(start);osc.stop(start+length)
+  }
+ }
+ // Four-bar dialogue cues. The melody rests between phrases so the voices come through.
+ const dialogueThemes={
+  pursuit:{bpm:132,chords:[[38,45,50,53],[38,45,51,57],[34,41,50,53],[33,40,49,55]],
+   notes:[[62,65],[63,69,65],[70,69,65],[64,61,67,69]],beats:[2,5,6,7],pulse:[0,2,3,4,6,7]},
+  evidence:{bpm:76,chords:[[40,47,54,55],[36,43,52,59],[45,52,55,60],[47,54,57,63]],
+   notes:[[71,66,67],[64,62],[60,64,67],[66,63]],beats:[0,3,5],pulse:[0,1,5]},
+  rematch:{bpm:112,chords:[[38,45,53,60],[34,41,50,57],[41,48,57,64],[36,43,52,62]],
+   notes:[[62,65,69,72],[70,69,65],[65,69,72,76],[74,72,67]],beats:[0,2,5,7],pulse:[0,3,4,6]},
+  home:{bpm:72,chords:[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,59,64]],
+   notes:[[64,67,69,67],[64,60,59],[57,60,64,67],[62,59,55]],beats:[0,2,3,6]},
+  clues:{bpm:84,chords:[[38,45,53,64],[41,48,57,64],[36,43,52,62],[43,50,57,65]],
+   notes:[[69,64,65],[64,60],[67,62,64],[62,57]],beats:[1,4,6],pulse:[0,3,5]},
+  rivalry:{bpm:104,chords:[[40,47,55,62],[40,47,55,60],[36,43,52,59],[38,45,54,60]],
+   notes:[[64,67,71],[72,71,67],[67,64,59],[62,66,69]],beats:[0,3,6],pulse:[0,2,3,5,7]},
+  danger:{bpm:96,chords:[[38,45,53,57],[38,45,51,57],[34,41,50,57],[33,40,49,55]],
+   notes:[[65,64],[63],[62,57],[61]],beats:[0,5],pulse:[0,1,4,5]},
+  loss:{bpm:56,chords:[[45,52,60,64],[41,48,57,64],[38,45,53,60],[40,47,55,59]],
+   notes:[[64,67],[64],[62,60],[59]],beats:[0,4]},
+  garage:{bpm:90,chords:[[41,48,57,64],[43,50,59,62],[45,52,60,67],[48,55,64,69]],
+   notes:[[60,64,67],[62,59],[64,67,69],[67,64]],beats:[1,4,7],pulse:[0,3,6]},
+  dawn:{bpm:80,chords:[[48,55,64,67],[43,50,59,62],[41,48,57,64],[48,55,62,67]],
+   notes:[[64,67,69,67],[62,64],[65,69,72],[71,67,64]],beats:[0,2,4,6],pulse:[0,4]}
+ }
+ function dialogueMood(){
+  if(mode==='breakin')return theft.age<5.52?'evidence':'pursuit'
+  if(mode==='keys')return shot===5?(answeredAt===null?null:'clues'):'rivalry'
+  if(mode==='tour'&&film){
+   const f=film,k=f.moment
+   if(t<f.since)return null
+   if(f.rescue)return f.at<3?'danger':f.savedMatt?'clues':'loss'
+   if(f.handoff)return 'garage'
+   if(f.q)return 'loss'
+   if(f.reel===6||k==='breakfast')return null
+   if(f.reel===0)return f.at<6?'home':'evidence'
+   if(f.reel===1)return f.at<2?'garage':'evidence'
+   if(f.reel===2)return f.at===2?null:'evidence'
+   if(f.reel===3)return f.at===0?'evidence':f.at<4?'danger':'clues'
+   if(f.reel===4)return f.at<2?null:'rematch'
+   if(f.reel===5)return f.at<2?'rematch':'rivalry'
+   if(k===14||k===46)return 'rivalry'
+   if(k===47)return s.flags.matt==='left'?'loss':'dawn'
+   if([4,5,11,17,23,35,45].includes(k))return 'home'
+   if(k===25||k===22)return 'loss'
+   if(f.i!=null||['fit','favor',1,2,27].includes(k))return 'garage'
+   return 'clues'
+  }
+  if(mode==='movie'){
+   if(movie?.kind==='rollover'&&movie.age<1.32)return 'pursuit'
+   return movie?.kind==='choice'?'danger':null
+  }
+  if(!menu||menu.endingRide||menu.shop||menu.paused||mode==='title'||menu.face<0)return null
+  if(menu.face===MOM)return 'home'
+  if(menu.receipt&&event?.q?.special===2)return s.flags.matt==='left'?'loss':'clues'
+  if(menu.receipt)return 'dawn'
+  if(menu.face===2||s?.recover)return 'danger'
+  if(menu.brief||menu.face===103||menu.preview&&menu.face>=14)return 'rivalry'
+  return [0,1,4,5].includes(menu.face)?'garage':'clues'
+ }
+ let underscore=null
+ function fadeDialogue(){
+  if(!underscore)return
+  underscore.bus.gain.setTargetAtTime(0,audio.currentTime,.08)
+  underscore=null
+ }
+ function dialogueScore(){
+  const theme=audio&&buses.Music&&dialogueThemes[dialogueMood()]
+  if(underscore&&underscore.theme!==theme)fadeDialogue()
+  if(!theme)return
+  if(!underscore){
+   const bus=audio.createGain()
+   bus.connect(buses.Music)
+   underscore={theme,bus,start:t,last:-1}
+  }
+  const {bus,start}=underscore,unit=30/theme.bpm
+  const tick=Math.floor((t-start)/unit)
+  if(tick===underscore.last)return
+  underscore.last=tick
+  const beat=tick%8,bar=Math.floor(tick/8)%4,chord=theme.chords[bar]
+  const hz=n=>440*2**((n-69)/12)
+  if(beat===0){
+   for(const n of chord)memoryChord(hz(n),unit*9,.012,unit*1.4,bus)
+  }
+  if(theme.pulse?.includes(beat)){
+   const bass=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
+   bass.type='triangle';bass.frequency.value=hz(chord[beat===6?1:0])
+   gain.gain.setValueAtTime(0,now)
+   gain.gain.linearRampToValueAtTime(.031,now+.024)
+   gain.gain.exponentialRampToValueAtTime(.0001,now+unit*1.5)
+   bass.connect(gain);gain.connect(bus);bass.start(now);bass.stop(now+unit*1.5)
+  }
+  const note=theme.notes[bar][theme.beats.indexOf(beat)]
+  if(note)memoryChord(hz(note),unit*4,.021,.048,bus)
+ }
+ function creditsCard(m){
+  const a=m.age,c=m.good?SUN:coral
+  g.save()
+  g.globalAlpha=still?1:easeTime(a,0,1.25)*(1-easeTime(a,m.duration-1.8,1.8))
+  g.drawImage(bridge(),-65+(still?0:a*3),0,716,360)
+  fade(0,0,640,360,m.good?'#30233fd9':'#020611e6','#03050ce8')
+  if(!m.good)drizzle(640,360)
+  B(108,75,424,1,'#ffffff38');B(108,286,424,1,'#ffffff38')
+  stripes(300,69,5,c)
+  caption('Lead Devs',320,114,15,c,'center',410,true)
+  caption('Austin and Codex',320,150,30,WHITE,'center')
+  caption('Main Game Testers',320,204,15,c,'center',410,true)
+  caption('Austin and Ethan',320,240,30,WHITE,'center')
+  g.restore()
+ }
+ const graveShot=17.35,seanWords='This is for Matt, you coward.'
+ function seanVoice(m){
+  if(save.muted||!save.levels.Effects||typeof SpeechSynthesisUtterance==='undefined')return
+  const synth=window.speechSynthesis
+  if(!synth||synth.speaking||synth.pending)return
+  const voices=synth.getVoices().filter(v=>v.localService&&/^en/i.test(v.lang))
+  if(!voices.length)return
+  const line=new SpeechSynthesisUtterance(seanWords)
+  line.voice=voices.find(v=>/David|Mark|Alex|Daniel|George/i.test(v.name))||voices[0]
+  line.volume=Math.min(1,save.levels.Effects/100);line.pitch=.78;line.rate=.95
+  line.onerror=()=>{m.spoken=false}
+  m.spoken=true;synth.speak(line)
+ }
+ function graveView(m){
+  const a=m.age
+  if(a>=graveShot)return
+  if(a<cutSeconds)return drawTimeCut(a,'One week later','Port Meridian')
+  const {line,poly,glow,disc}=pens(g)
+  const wind=still?0:a,lean=still?.74:easeTime(a,.35,5.2)-.21*easeTime(a,12.8,.6)
+  const breath=still?0:Math.sin(a*1.86)*1.2
+  g.save();g.beginPath();g.rect(0,26,640,268);g.clip()
+  g.translate(320,166+breath-lean*23);g.scale(1+lean*.23,1+lean*.23);g.translate(-320,-166)
+  fade(0,0,640,144,'#3a415e','#e3a284')
+  disc(470,77,19,'#ffddb0');glow(470,77,84,'#ffb07785')
+  for(let j=0;j<36;j++)B((j*137+wind*2)%790-100,36+j*31%62,26+j*7%85,2+j%4,'#ffd7bb38')
+  // Port Meridian beyond the cemetery fence.
+  for(let j=0;j<53;j++){
+   const x=j*13,y=113-j*11%37
+   B(x,y,12,134-y,'#6d5970')
+   for(let k=0;k<4;k++)B(x+1+k%2*6,y+5+8*Math.floor(k/2),3,2,'#ffaa8788')
+  }
+  fade(0,105,640,245,'#554956','#101b27')
+  for(let j=0;j<65;j++){
+   B(j*10,99,2,32,'#302c3e');B(j*10,96,2,2,SUN)
+  }
+  B(0,104,640,2,'#302c3e');B(0,118,640,2,'#302c3e')
+  for(const side of [-1,1]){
+   g.save();if(side===1){g.translate(640,0);g.scale(-1,1)}
+   for(let j=0;j<4;j++){
+    const x=28+j*54,y=148-j*7,h=187-j*42
+    B(x-4,y-h,9,h,'#231f32')
+    for(let k=0;k<20;k++){
+     const w=6+k*1.3+Math.sin(k*24+j)*5
+     B(x-w,y-h+k*h/26,w*2,12,j<2?'#192330':'#31303f')
+    }
+   }
+   g.restore()
+  }
+  for(let j=0;j<20;j++){
+   const x=j*89%640,y=138+j*13%45,w=8+(y-138)*.24
+   B(x-w,y-w*1.8,w*2,w*1.8,'#302d3c');disc(x,y-w*1.8,w,'#302d3c')
+   B(x-w-3,y,w*2+6,4,'#211f30');B(x-w*.5,y-w*1.6,w,2,'#625468')
+  }
+  fade(0,101,640,112,'#ffbf911a','#161e2d66')
+  for(let j=0;j<430;j++){
+   const x=j*157%640,y=154+j*109%167
+   B(x,y,3+j%10,1+j%2,j%3?'#10182759':'#90806a44')
+  }
+  // Granite arch, inset lettering and the small checkered flag.
+  poly('#171d29',165,272,217,229,419,228,497,273)
+  for(const [dx,dy,color] of [[7,-4,'#beb3a2'],[5,-2,'#776f72'],[0,0,'#313544']]){
+   g.save();g.translate(dx,dy)
+   for(let i=0;i<51;i+=2){
+    const half=Math.round(Math.sqrt(1-(1-i/51)**2)*99)
+    B(320-half,86+i,half*2,3,color)
+   }
+   B(221,136,198,112,color);g.restore()
+  }
+  fade(222,136,196,111,'#313544','#212634')
+  for(let j=0;j<480;j++){
+   const x=j*113%194-97,y=89+j*83%156
+   if(y>136||x*x/9801+(136-y)**2/2500<1)B(320+x,y,1+j%3,1,j%2?'#b7c6cf24':'#12172966')
+  }
+  for(let i=0;i<4;i++)for(let j=0;j<8;j++)B(300+j*5,105+i*5,5,5,(i+j)%2?'#d4c7ac':'#161d29')
+  for(const y of [134,179]){B(245,y,150,1,'#a09a94');B(245,y+1,150,1,'#111827')}
+  caption('MATT ANT',320,159,28,'#111827','center',171)
+  caption('MATT ANT',320,157,28,'#ebe3cd','center',171)
+  caption('SON   •   BROTHER',320,196,11,'#d8cdb5','center')
+  caption('Always on our frequency',320,217,11,'#b0b4bc','center',170,true)
+  B(206,241,228,22,'#1b202c');B(206,241,228,4,'#6a6770')
+  B(198,259,244,10,'#171c26');B(198,259,244,2,'#8d8180')
+  for(let j=0;j<13;j++){
+   const x=211+j*29%59,y=232+j*19%31
+   line(245,272,x,y,'#6b885d');disc(x,y,6,j%3?'#dfbaa7':'#ae4152');disc(x+2,y-1,3,'#ffe3bd')
+  }
+  B(388,238,15,23,'#993945');B(390,239,10,17,'#f58343')
+  disc(396,234,3,'#fffabc');glow(396,237,34+Math.sin(wind*8)*3,'#ff983a99')
+  // The player's hand rises into the foreground. The camera never turns away.
+  const reach=easeTime(a,4.4,1.8)-easeTime(a,10.9,1.65)
+  if(reach>0){
+   const skin=complexions[save.driver.skin],sleeve=driverColor(save.driver,0)
+   g.save();g.translate(375+62*(1-reach),185+158*(1-reach));g.rotate(-.26)
+   poly(shade(sleeve,.72),-10,65,37,56,104,171,6,171)
+   poly(sleeve,-6,71,30,64,84,171,21,171)
+   poly(shade(skin,.68),-7,31,2,18,30,15,34,59,-3,67)
+   for(let j=3;j>=0;j--){
+    const x=j*9,y=[0,5,12,20][j]
+    B(x,y,8,36-y,skin);B(x+1,y-2,6,4,skin);B(x+1,y+1,5,6,shade(skin,1.18))
+   }
+   poly(skin,0,26,34,29,32,53,1,62,-15,37,-14,30,-9,30,1,40)
+   poly(ink,-6,63,36,54,40,64,-4,73);g.restore()
+  }
+  fade(0,221,640,99,'#090c1500','#050711ae')
+  g.restore()
+  if(!still&&a<3.25)B(0,26,640,268,'rgba(0,0,0,'+(1-easeTime(a,cutSeconds,3.25-cutSeconds))+')')
+  const lineData=a<3.25?null:a<6.6?[3.25,'Matt, I heard you on the radio. Every word.']:
+   a<9.9?[6.6,'I watched your brother’s truck disappear in my mirror.']:
+   a<12.75?[9.9,'I’m sorry, Matt. I should’ve gone back for you.']:
+   a<13.82?[12.75,'[A gun cocks behind you.]']:[13.82,seanWords]
+  if(!lineData)return
+  const [start,words]=lineData,sean=start===13.82,fx=start===12.75
+  if(!fx){
+   caption(sean?'SEAN   /   BEHIND YOU':'YOU',320,309,10,sean?SUN:MINT,'center')
+   if(!sean||!m.spoken)voiceLine(words,sean?101:-1,words,a-start)
+  }
+  caption(words,320,332,fx?13:16,fx?DIM:WHITE,'center',590,fx)
+ }
  function drawMovie(){
   const m=movie,a=m.age
   B(0,0,640,360,'#000000')
   if(m.kind==='highway')return lastDrive(a)
+  if(m.kind==='grave')return graveView(m)
+  if(m.kind==='credits')return creditsCard(m)
   if(m.kind==='title'){
-   const u=still?1:easeTime(a,.22,1.1)
-   g.save();g.globalAlpha=u;g.translate(320,174);g.scale(1.1-u*.1,1.1-u*.1)
+   const u=still?1:easeTime(a,.22,2.1)
+   g.save()
+   if(!still)g.globalAlpha=1-easeTime(a,m.duration-1.5,1.5)
+   g.save();g.globalAlpha*=u;g.translate(320,174);g.scale(1.1-u*.1,1.1-u*.1)
    stamp('LAST',-264,-48,261,92,WHITE);stamp('EXIT',24,-48,240,92,coral)
    g.restore()
-   if(a>1.42)caption(m.good?'G O O D    E N D I N G':'B A D    E N D I N G',320,251,13,m.good?MINT:RED,'center')
-   if(a>2.2){
-    caption(m.good?'E    /    CONTINUE':'E    /    RETURN TO BEFORE THE REMATCH',320,325,12,DIM,'center')
-    hot.push({x:0,y:278,w:640,h:82,fn:leaveMovie})
-   }
+   if(a>2.4)caption(m.secret?'S E C R E T    E N D I N G':m.good?'G O O D    E N D I N G':'B A D    E N D I N G',320,251,13,m.secret?SUN:m.good?MINT:RED,'center')
+   g.restore()
    return
   }
   g.save();g.beginPath();g.rect(0,32,640,272);g.clip()
-  if(m.kind==='rollover'||m.kind==='choice')rollShot(m.kind==='choice'?6.3:a)
+  if(m.kind==='rollover')rollShot(a)
+  if(m.kind==='choice'||m.kind==='blast')rollShot(6.3)
+  if(m.kind==='blast'){
+   const swell=still?1:easeTime(a,0,.19)*(1-easeTime(a,.38,1.55)*.66)
+   fireball(344,214,a+.19,2.75*swell)
+   fireball(455,211,a+.08,2.1*swell)
+   fireball(400,213,a+.24,2.38*swell)
+   if(!still){
+    fragments(390,213,a,80,355)
+    g.globalAlpha=.75*(1-easeTime(a,0,.24));B(0,32,640,272,'#fff1c7')
+   }
+  }
   if(m.kind==='sunday')sunrise(a,m.site)
   g.restore()
   if(m.kind==='choice')return
+  if(m.kind==='blast'){
+   caption('RED FLAG   /   FINAL STRAIGHT',22,17,12,RED,'left')
+   caption(a<1.2?'YOU    Matt!':'KIT    Back up! You can’t get through that fire!',320,331,15,WHITE,'center',598)
+   return
+  }
   filmRail(m.kind==='sunday'?sites[m.site].toUpperCase():'THE FINAL STRAIGHT',m.kind==='sunday'?'THE LONG WAY HOME':'MATT ANT   /   HEAT 02',SUN,leaveMovie)
   if(m.kind==='sunday'){
    const pier=m.site===3
-   const line=a<2.65?(pier?'MOM    That ferry. We missed it on our first date.':'MOM    We came here the night you were born.') :
-    a<5.2?(pier?'YOU    Dad said you got there early.':'YOU    The hospital’s on the other side of town.') :
-    (pier?'MOM    We did. We were halfway through a song.':'MOM    You finally fell asleep. Neither of us dared stop driving.')
+   const line=a<2.85?(pier?'MOM    That ferry. We missed it on our first date.':'MOM    We came here the night you were born.') :
+    a<5.55?(pier?'YOU    Dad said you got there early.':'YOU    The hospital’s on the other side of town.') :
+    a>8.75?(m.secret?'YOU    Mom, there’s somewhere I need to go.':'YOU    Let’s go around again.'):(pier?'MOM    We did. We were halfway through a song.':'MOM    You finally fell asleep. Neither of us dared stop driving.')
    caption(line,320,331,14,WHITE,'center',592)
   }else caption(a<1.32?'240 FT TO FINISH':a<4.25?'KIT    Red flag! Everybody stop!':'MATT    Can anybody hear me?',320,331,14,WHITE,'center')
  }
  function drawDecision(){
+  const left=Math.max(0,movie.duration-movie.age),color=left<=3?RED:SUN
+  caption('RED FLAG   /   FINAL STRAIGHT',22,16,12,WHITE,'left')
+  B(296,14,244,5,'#343748');B(296,14,244*left/movie.duration,5,color)
+  caption((Math.ceil(left*10)/10).toFixed(1)+' s',618,16,17,color,'right')
   B(0,237,640,123,coal);B(0,237,640,2,RED)
   portraitCard(102,22,252,91,91,RED)
   caption('MATT ANT',139,260,18,WHITE,'left',170,true)
   caption('VALE’S CREW',615,260,11,RED,'right')
-  caption('He’s trapped in the Durango. What do you do?',139,286,14,WHITE)
+  caption(menu.back?menu.text:'“Please. I can hear you. I can’t get the belt off.”',139,286,14,WHITE,'left',475)
   menu.options.forEach(([label],i)=>button(label,137+i*244,306,233,36,()=>choose(i),menu.at===i))
  }
 
@@ -14911,7 +15495,19 @@ const story=(()=>{
    fragments(x+61,221,blow,34,158)
   }
   for(const beat of [2.58,3.35,4.18])fragments(x-30,ground,a-beat,32,227)
-  if(hitTime>0)fireball(x-77,190,hitTime-.2,1.04)
+  if(hitTime>0){
+   const burn=hitTime+(movie.kind==='choice'?movie.age:movie.kind==='blast'?10+movie.age:0)
+   const {glow}=pens(g)
+   glow(x-69,219,145,'#ff682075')
+   for(let j=0;j<34;j++)B(x-145+j*7%117,220+j*23%42,3+j%15,1,'#ff995054')
+   fireball(x-77,190,burn-.2,1.04)
+   fireball(x-42,212,burn-.66,.63)
+   if(burn>1.1){
+    const phase=still?0:Math.sin(burn*5)
+    glow(62,171,166+50*phase,'#ff374a46')
+    glow(620,165,154-50*phase,'#368aff4c')
+   }
+  }
   g.restore()
  }
  function drawRescue(f){
@@ -14946,13 +15542,13 @@ const story=(()=>{
    }
   }
   g.restore()
-  filmRail(late?'BAY 09':'RED FLAG',late?'THE NEXT MORNING':f.savedMatt?'BEHIND THE BARRIER':'NO ONE BEHIND YOU',c,()=>advanceFilm(true))
+  filmRail(late?'BAY 09':'RED FLAG',late?'AFTER THE CALL':f.savedMatt?'BEHIND THE BARRIER':'NO ONE BEHIND YOU',c,()=>advanceFilm(true))
   voiceLine(f.lines[f.at],id,line,age)
   speechCard(id,id===102?'Matt Ant':id===-1?save.driver.name:owners[id],id===102?'VALE’S CREW':id===-1?'DRIVER':late?'BAY 09':'RADIO',line,c,f.at,f.lines.length,still||f.revealed?Infinity:Math.ceil(age*56),'E   NEXT',()=>advanceFilm())
   hot.push({x:0,y:226,w:436,h:134,fn:()=>advanceFilm()})
  }
  function sunrise(a,site){
-  const u=still?3:Math.min(a,7),pier=site===3
+  const u=still?3:a,pier=site===3
   const {disc,glow,poly,line}=pens(g)
   fade(0,32,640,188,'#6964a6','#ffbf81')
   disc(454,108,35,'#fff4c2');glow(454,108,121,'#ffdf94c2')
@@ -14984,9 +15580,29 @@ const story=(()=>{
   B(0,206,640,12,'#34314d');B(0,206,640,2,'#ffd48e')
   fade(0,216,640,88,'#544056','#171426')
   for(let i=0;i<9;i++){let x=i*107-(u*190)%107;B(x,215,6,22,ink);B(x,276,56,4,'#ffd996')}
-  movie.ride(g,146+u*7,144,332,u*9,false)
+  const away=still?0:easeTime(a,6.8,4.4)
+  const carX=146+u*7+away*485
+  for(let j=0;j<7;j++){
+   const x=j*133-(still?0:a*186)%133
+   B(x,187,4,29,'#29233c')
+  }
+  B(0,189,640,3,'#211e36');B(0,189,640,1,'#ffc883')
+  B(0,195,640,1,'#302238')
+  glow(carX+281,228,94,'#ffbf665e')
+  movie.ride(g,carX,144,332,(still?0:a)*9,false)
+  fade(0,32,640,230,'#ffba5d12','#fc85401c')
+  for(let j=0;j<6;j++){
+   const x=62+j*27+(still?0:a*9),y=73+Math.sin(j*3)*18
+   const wing=still?3:Math.sin(a*5+j)*3
+   line(x-6,y-wing,x,y,'#483854');line(x,y,x+6,y-wing,'#483854')
+  }
+  if(!still){
+   const post=760-(a*410)%1680
+   B(post,32,12,272,'#231d33');B(post,32,2,272,'#665169')
+   B(post-4,171,20,46,'#2d2841')
+  }
   fade(0,282,640,22,'#00000000','#000000')
-  g.globalAlpha=easeTime(a,6.94,.84);B(0,32,640,272,'#000000')
+  g.globalAlpha=easeTime(a,10.55,1.12);B(0,32,640,272,'#000000')
  }
 
  function familyPrint(x,y,scale,angle){
@@ -15016,15 +15632,54 @@ const story=(()=>{
   g.save();g.translate(76,0)
   if(a>=9.2){
    const blast=a-9.2
-   const ebb=easeTime(blast,.43,.62)
-   fireball(374+ebb*79,230,blast,2.2-ebb*1.58)
-   const spread=(still?1:easeTime(blast,0,.25))*(1-ebb)
-   glow(374,207,280*spread+1,'#ffaf478c')
+   const ebb=easeTime(blast,.38,.7),rise=1-(1-unitTime(blast,0,.24))**3
+   const force=rise*(1-ebb),time=still?.42:blast
+   const {disc}=pens(g)
+   // A pressure wave lifts both sides of the hood before the flame front clears the glass.
+   const buckle=rise*(1-.76*ebb)
+   for(const side of [-1,1]){
+    g.save();g.translate(308,234);g.scale(side,1)
+    poly(shade(dash,.46),0,6,24,-buckle*83,74,-buckle*58,104,-buckle*69,245,7)
+    poly(shade(dash,1.45),24,-buckle*83,72,-buckle*54,100,-buckle*69,219,4,96,-buckle*58,73,-buckle*46)
+    line(100,-buckle*69,203,1,'#ffbc78');g.restore()
+   }
+   glow(315,181,360*force+5,'#ff5b0de0')
+   // Rising smoke separates around the center so the moving traffic comes back into view.
+   for(let j=0;j<54;j++){
+    const side=j%2?1:-1,q=(time*.83+j*.137)%1
+    if(q>blast*2.2)continue
+    const x=306+side*(57+ebb*146+q*72+Math.sin(j*8)*51),y=231-260*q
+    disc(x,y,12+q*59,j%3?'#1c1824af':'#493239ad')
+   }
+   for(let j=0;j<7;j++){
+    const dx=(j-3)*74
+    const fuel=force*(1-Math.abs(dx)/630)
+    if(fuel>.01)fireball(310+dx*rise,235,blast+.09*j,3.25*fuel)
+   }
+   for(let j=0;j<32;j++){
+    const q=(time*1.3+j*.231)%1
+    const x=310+Math.sin(j*19+q*.46)*force*(145+q*135),y=229-q*193*force
+    const size=force*(24+21*Math.sin(j*14)**2)*(1-.49*q)
+    if(size<1)continue
+    const skew=(x-310)*.23
+    for(let layer=0;layer<3;layer++){
+     const r=size*(1-layer*.27)
+     poly(['#ff520593','#ffac1aaa','#fff19bd9'][layer],x-r,y+16,x-r*.94,y-r*.6,x+skew-r*.55,y-r*1.65,x+skew*.5,y-r*.76,x+skew+r*.5,y-r*2.3,x+r,y-r*.35,x+r*.8,y+r,x-r*.5,y+r*1.8)
+    }
+   }
+   fireball(467,235,blast,1.25-.45*ebb)
+   fireball(154,235,blast,.91-.42*ebb)
+   const spread=rise*(1-.62*ebb)
    fragments(374,220,blast,84,320)
-   for(let i=0;i<19&&ebb<1;i++){
-    const dx=Math.sin(33*i)*220*spread,dy=(1+i*27%15)*11*spread
-    B(373+dx,216-dy,5+i%12,4+i%6,i%3?'#442527':SUN)
-    line(373+dx,216-dy,373+dx*.63,216-dy*.58,'#ffb439b5')
+   glow(374,207,280*spread+1,'#ffaf478c')
+   for(let i=0;i<58&&blast<1.3;i++){
+    const life=blast-(i%9)*.038
+    if(life<0)continue
+    const dx=Math.sin(33*i)*life*690-65,dy=(230+i*89%520)*life-560*life*life
+    if(dy<0)continue
+    B(373+dx,216-dy,3+i%10,3+i%5,i%3?'#342333':SUN)
+    line(373+dx,216-dy,373+dx*.88,216-dy*.89,'#ffbf49db')
+
    }
   }
   if(impact>0){
@@ -15061,6 +15716,41 @@ const story=(()=>{
   const zoom=640/768*(1+2.65*look)
   g.save();g.translate(320,180);g.scale(zoom,zoom);g.translate(-384-276*look,-216-148*look)
   cockpitPaint(r,v,paint=>finaleHood(a,impact,paint))
+  // The scratch from Dad's watch catches the light when the glove box opens.
+  const {line}=pens(g)
+  line(597,308,621,311,'#a7adbf');line(621,311,626,309,'#e0ccba')
+  if(a>8.3&&a<9.2){
+   B(368,333,32,10,'#890a16')
+   caption('OIL',384,338,9,WHITE,'center')
+  }
+  if(a>=9.2){
+   const b=a-9.2,flash=still?0:Math.exp(-b*7)
+   g.save();g.globalAlpha=flash*.82;B(0,0,768,432,'#fff3c5');g.restore()
+   const heat=1-easeTime(b,.44,.87)
+   if(heat>0){
+    g.save();g.globalAlpha=heat
+    glow(379,262,385,'#ff5b1166');B(120,244,520,2,'#ffba5fbb')
+    g.restore()
+   }
+   if(b>.26){
+    g.save();g.beginPath();g.rect(100,51,556,178);g.clip()
+    for(const [x,y,amount] of [[191,138,b-.26],[513,175,impact]]){
+     if(amount<=0)continue
+     const f=easeTime(amount,0,.11)
+     for(let j=0;j<11;j++){
+      let px=x,py=y
+      for(let k=1;k<=5;k++){
+       const angle=j*.571+.24*Math.sin(j*13+k*6.5),rr=f*k*(8+(j*17)%16)
+       const tx=x+rr*Math.cos(angle),ty=y+rr*Math.sin(angle)
+       line(px,py,tx,ty,k<3?'#effaffcb':'#dbf9ff84')
+       if(k===3)line(tx,ty,tx+14*Math.sin(j),ty+11*Math.cos(j),'#fbffff6f')
+       px=tx;py=ty
+      }
+     }
+    }
+    g.restore()
+   }
+  }
   if(!look){g.restore();return}
   g.globalAlpha=Math.min(1,look*4)
   g.translate(660,364);g.scale(.5,.65);g.translate(-610,-350)
@@ -15093,17 +15783,20 @@ const story=(()=>{
   }
  }
  function lastDrive(age){
-  if(age>=11.58)return
+  if(age>=blackoutAt)return
   const a=still?(age<2.7?2:age<4?3.8:age<6.6?5.5:age<7.25?7.04:age<7.9?7.5:age<9.2?8.6:age<9.9?9.68:age<10.5?10.32:age<10.85?10.81:age<10.94?10.93:11.19):age
   const impact=Math.max(0,a-10.85)
-  const jolt=still?0:Math.sin(impact*55)*Math.max(0,1-impact*3.7)
+  const blast=a-9.2
+  const jolt=still?0:Math.sin(impact*55)*Math.max(0,1-impact*3.7)+(blast<0?0:Math.cos(blast*42)*Math.exp(-blast*4))
   g.save();g.translate(320,180+9*jolt);g.scale(1+.055*Math.abs(jolt),1+.055*Math.abs(jolt));g.translate(-320,-180)
   gloveShot(a)
   if(impact>.09){
    const driver=1-(1-unitTime(impact,.09,.16))**3
    const passenger=1-(1-unitTime(impact,.12,.19))**3
    if(passenger)impactBag(g,522,262-71*passenger,151*passenger,111*passenger,true)
-   impactBag(g,320,337-83*driver,145*driver,119*driver,false)
+   // After deployment the driver's view closes against the cushion.
+   const contact=still?1:easeTime(impact,.18,.26)
+   impactBag(g,320,337-83*driver-74*contact,145*driver+336*contact,119*driver+264*contact,false)
   }
   g.restore()
  }
@@ -15111,19 +15804,30 @@ const story=(()=>{
  function storyScene(n,done){
   const [place,titleText,partner,lines]=reels[n]
   film={reel:n,place,titleText,partner,lines,at:0,since:t,start:t,done}
-  if(n===6&&s.flags.matt==='left')film.lines=[...lines.slice(0,4),
+  if(n===6&&s.flags.matt==='left'&&s.flags.secret)film.lines=[...lines.slice(0,4),
+   [0,'Your mom called. She’s at the diner. I told her I’d drive you over.',3],
+   [-1,'I thought getting the keys back would make it stop.',1],
+   [0,'What would stop?',3],
+   [-1,'Hearing Matt on the radio.',1],
+   [0,'Come on. Let’s get you to breakfast.',4]]
+  else if(n===6&&s.flags.matt==='left')film.lines=[...lines.slice(0,4),
+   [0,'You left the radio on. Kit’s playing the tape again.',3],
+   [-1,'I heard him the first time.',1],
    [0,'Want me to ride back with you?',3],
    [-1,'I need a minute on my own. Tell Mom I’ll meet her at the diner.',1],
    [0,'Okay. Call when you get there.',3],
    [-1,'I will.',4]]
   if(n===6&&s.flags.matt==='saved')film.lines=[...lines.slice(0,4),
-   [0,'Kit got the footage from Matt. While Vale was handing over the keys, we checked the engine. Matt was right.',3],
+   [0,'Matt’s tape caught Vale swapping the oil pump. Kit’s crew put the original back and rebuilt the bottom end.',3],
+   [-1,'Where’s Matt now?',1],
+   [0,'Listening from his hospital bed. I promised him he’d hear it start.',3],
    [0,'We put it right. It’s yours. No bill, no favors.',3],...lines.slice(4)]
   change('tour');hit(n===6?164:88,.68,.13,'Effects')
  }
  function reelCue(){
   if(film?.reel==null)return
   const k=film.lines[film.at][2]
+  if(film.reel===6&&film.at===3){hit(1680,.2,.105,'Effects');hit(990,.35,.08,'Effects',.11)}
   if(k===2){
    hit(1250,.07,.08,'Effects');hit(550,.09,.06,'Effects',.085)
    if(film.reel===0||film.reel===2)hit(98,.42,.1,'Effects',.55)
@@ -15250,11 +15954,17 @@ const story=(()=>{
    g.drawImage(portrait(who),x-h*.32,211-h+(still?0:Math.round(Math.sin(t*3+who))),h*.64,h)
   }
   cast(-1,269,93)
-  if(k!==4)cast(id>=0?id:f.partner,371,95)
+  if(k!==4)cast(id>=0?id:n===6&&f.at>3?0:f.partner,371,95)
   if(n!==6&&n!==4)drizzle(640,230)
-  if(n===6&&k===4){glow(225,162,75,'#fff0bf77');if(audio)motor(865,0,0,false,0,false,exhaustTone(car()),false,null,car())}
+  if(n===6&&k===4){
+   const start=still?1:easeTime(age,.2,.46)
+   glow(225,162,30+start*97,'#fff0bf99')
+   roadPolygon(g,'#ffefb931',236,163,513,188,578,206,235,170)
+   if(audio)motor(865+Math.round(870*Math.exp(-age*2)),0,0,false,0,false,exhaustTone(car()),false,null,car())
+  }
   g.restore()
   if(k===2)insertShot(n,age)
+  if(n===6&&f.at===3)keepsake({moment:23},age)
   if(!still&&age<.16)B(0,32,640,194,'rgba(0,4,12,'+(.45*(1-age/.16))+')')
   filmRail(f.place,f.titleText,c,()=>advanceFilm(true))
   voiceLine(f.lines[f.at],id,line,age)
@@ -15262,14 +15972,38 @@ const story=(()=>{
   hot.push({x:0,y:226,w:436,h:134,fn:()=>advanceFilm()})
  }
 
+ const cutSeconds=2.55
+ function timeCut(when,place){
+  film.cut={when,place,at:t}
+  film.start=film.since=t+cutSeconds
+  hot=[];silence()
+ }
+ function drawTimeCut(age,when,place){
+  B(0,0,640,360,'#02050b')
+  g.save()
+  if(!still)g.globalAlpha=easeTime(age,0,.4)*(1-easeTime(age,cutSeconds-.46,.46))
+  g.drawImage(bridge(),-36,0,712,360)
+  fade(0,0,640,360,'#060a15dc','#02040bf9')
+  const w=still?126:126*easeTime(age,.08,.65)
+  B(301-w,132,w,1,'#ab8b56');B(339,132,w,1,'#ab8b56')
+  stripes(313,128,3,SUN)
+  caption(when.toUpperCase(),320,177,30,WHITE,'center',540,true)
+  caption(place.toUpperCase(),320,214,13,SUN,'center',485)
+  g.restore()
+ }
  function advanceFilm(skip=false){
   if(!film||!skip&&t-film.since<.16)return
   if(!skip&&film.moment!=null&&!film.revealed&&!still&&(t-film.since)*56<film.lines[film.at][1].length){film.revealed=true;return}
   if(!skip&&film.reel!=null&&!still&&(t-film.since)*56<film.lines[film.at][1].length){film.since=t-3;return}
   if(skip||++film.at>=film.lines.length){const fn=film.done;film=null;fn()}
-  else {if(film.moment==='fit'&&film.at===3)silence();film.since=t;film.revealed=false;reelCue()}
+  else {
+   if(film.moment==='fit'&&film.at===3)silence()
+   film.since=t;film.revealed=false;reelCue()
+   if(film.rescue&&!film.savedMatt&&film.at===3)timeCut('A few hours later','Bay 09')
+  }
  }
  function drawFilm(){
+  if(film.cut&&t<film.since)return drawTimeCut(t-film.cut.at,film.cut.when,film.cut.place)
   if(film.rescue)return drawRescue(film)
   if(film.moment!=null)return drawMoment(film)
   if(film.reel!=null)return drawReel(film)
@@ -15280,6 +16014,23 @@ const story=(()=>{
    const u=still?0:Math.max(0,1-(t-f.since)*1.2)*5
    sprite(car())(g,27-u,119,214,0,false);sprite(event.other)(g,386+u,116,218,0,false)
    actor(-1,272,200);actor(f.q.npc,350,200)
+   if(f.handoff){
+    // Keep the key tag among the items on the hood, without a cutaway.
+    g.save();g.translate(0,still?0:Math.round(40*(1-easeTime(t-f.start,0,.34))))
+    const paint=carColor(event.other)
+    roadPolygon(g,shade(paint,.55),399,226,431,196,639,196,639,226)
+    B(432,196,208,2,shade(paint,1.4))
+    B(541,202,43,5,'#09122199')
+    panel(549,165,26,38,'#334258',ink);B(551,169,4,31,'#7a8a9c')
+    B(546,162,32,6,ink);B(550,160,24,2,steel);B(550,177,24,2,coral)
+    if(f.at===0){
+     g.translate(489,211);g.rotate(-.13)
+     disk(0,0,8,steel);disk(0,0,6,ink)
+     B(5,-2,30,4,'#caa35b');B(24,0,3,5,'#caa35b');B(31,0,4,6,'#caa35b')
+     panel(-40,-7,36,14,'#8c897e',ink);caption('VALE',-22,0,8,'#56534b','center')
+    }
+    g.restore()
+   }
   }else{
    const zoom=still?1:1.12+.04*clamp(age,0,2)
    g.save();g.translate(clamp(320-x*zoom,640-640*zoom,0),clamp(138-y*zoom,215-316*zoom,-43*zoom+27));g.scale(zoom,zoom);drawRoom();g.restore()
@@ -15358,6 +16109,7 @@ const story=(()=>{
     caption(file.name,136,y+16,15,WHITE,'left',154,true)
     text(clock(file.play),383,y+16,10,DIM,'right')
     caption(file.route[file.wins]?.name||'Free drive',136,y+36,11,c,'left',158,true)
+    progressStrip(136,y+48,240,file.wins,c)
     caption(money(file.cash),383,y+36,12,SUN,'right')
     const v=file.fleet[file.active]
     if(v&&cars[v.id]&&v.equipped)sprite(v)(g,408,y+3,116,0,false)
@@ -15370,7 +16122,10 @@ const story=(()=>{
    if(on)stripes(549,y+23,3,c)
    hot.push({x:62,y,w:516,h:54,fn:()=>choose(i)})
   })
-  button('Back',62,272,516,30,()=>choose(3),m.at===3)
+  if(m.options.length===5){
+   button(m.options[3][0],62,272,383,30,()=>choose(3),m.at===3)
+   button('Back',452,272,126,30,()=>choose(4),m.at===4)
+  }else button('Back',62,272,516,30,()=>choose(3),m.at===3)
   hints(62,328,[['↑ ↓','Select'],['ENTER','Confirm'],['ESC','Back']])
  }
  function raceDesk(m){
@@ -15400,6 +16155,7 @@ const story=(()=>{
   B(0,0,640,43,coal);fade(0,0,463,42,'#172c43',coal,true)
   B(0,42,640,1,'#465972');B(0,0,4,43,c)
   caption('ACT 0'+(part+1)+'   /   '+episodes[part][0].toUpperCase(),14,12,10,c,'left',160,true)
+  progressStrip(6,41,352,s.wins,c)
   B(180,4,176,16,'#071323');B(180,4,2,16,c)
   if(door>=0)venueIcon(door,188,5,c);else stripes(190,8,2,c)
   caption(door<0?'PORT MERIDIAN':sites[door].toUpperCase(),350,13,12,WHITE,'right',141,true)
@@ -15513,6 +16269,11 @@ const story=(()=>{
   for(let k=2;k<path.length;k+=2){
    const x=Math.min(path[k-2],path[k]),y=Math.min(path[k-1],path[k+1]),w=Math.abs(path[k]-path[k-2]),h=Math.abs(path[k+1]-path[k-1])
    B(x-2,y-2,w+5,h+5,'#443d35');B(x-1,y-1,w+3,h+3,SUN)
+   const length=w+h
+   for(let p=(still?0:motion()*30)%28;p<length;p+=28){
+    const dx=path[k]<path[k-2]?w-p:p,dy=path[k+1]<path[k-1]?h-p:p
+    B(x+(w?dx:0)-1,y+(h?dy:0)-1,3,3,WHITE)
+   }
   }
   for(let i=0;i<12;i++){
    const x=42+i%4*144,y=60+Math.floor(i/4)*69,c=i===goal?SUN:colors[i]
@@ -15922,6 +16683,7 @@ const story=(()=>{
  }
  function step(dt){
   t+=dt
+  dialogueScore()
   if(mode==='movie'){stepMovie(dt);return}
   if(mode==='keys'&&shot===5&&answeredAt===null)ringJune()
   if(mode==='breakin'){advanceTheft(dt);return}
@@ -15936,9 +16698,11 @@ const story=(()=>{
 
   }
  }
+ document.addEventListener('visibilitychange',()=>{if(mode==='movie')last=performance.now()})
  function loop(now){
   if(!mode)return
-  const dt=Math.min(.07,Math.max(0,(now-last)/1000));last=now
+  const elapsed=Math.max(0,(now-last)/1000);last=now
+  const dt=mode==='movie'&&movie.kind==='choice'?elapsed:Math.min(.07,elapsed)
   if(!document.hidden){step(dt);draw()}
   raf=requestAnimationFrame(loop)
  }
