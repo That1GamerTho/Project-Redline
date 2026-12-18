@@ -777,6 +777,12 @@ main:has(.mack) header, main:has(.mack) nav{display:none}main:has(.mack) section
 .onlineDriver strong,.onlineDriver span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .onlineDriver span{color:#bdd1eb}
 .onlineDriver small,#onlineTotal{color:#80ffdf}
+.creatorBadge{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:2px 6px;border:1px solid #ffce60;border-radius:4px;background:linear-gradient(110deg,#452708,#211823);color:#ffdb83;font:900 12px/1.1 Arial;letter-spacing:.2px;text-transform:none;vertical-align:middle;white-space:nowrap}
+.creatorBadge:before{content:"";width:14px;height:11px;background:#ffce51;clip-path:polygon(0 16%,29% 51%,50% 0,71% 51%,100% 16%,88% 80%,12% 80%,12% 89%,88% 89%,88% 100%,12% 100%)}
+.onlineDriver .creatorBadge,.crewLine .creatorBadge,#worldPlace .creatorBadge{display:flex;margin-top:3px}
+.palRow .creatorBadge{margin-left:7px}
+.worldLine .worldDriver:has(.creatorBadge){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px}
+.worldDriver .creatorBadge{grid-column:1/3;font-size:11px;padding-block:1px}
 .directory footer{display:flex;align-items:center;gap:16px;border-top:1px solid #354861;padding:15px 26px}
 .directory footer small{font-size:14px;letter-spacing:.4px}
 #onlineList p{text-align:center;margin-top:140px}
@@ -5050,7 +5056,78 @@ function h2Cockpit(r,v){
  if(v.radar)windshieldUnit(r,v.radar)
 }
 
+function mowerCockpit(r,v){
+ const g=r.g,{box:b,poly:p,disc:d,label}=pens(g)
+ const paint=paints[tier('paint',v)-1]||'#252c34',t=f=>shade(paint,f),yellow='#ffcc37'
+ const rpm=Math.round(r.rpm||0),turn=r.steer||0
+ throughGlass(r,0,0,768,432,false)
+ g.save()
+ for(const side of [-1,1]){
+  g.save();g.translate(384,0);g.scale(side,1)
+  // Exposed front wheels, tie rods and the slotted deck.
+  p(ink,0,344,232,310,233,344,0,398)
+  p('#8897a6',110,344,223,321,223,327,110,351)
+  g.save();g.translate(241,322);g.rotate(side*turn*.21)
+  p('#090d15',-54,43,-50,-22,-39,-50,-29,-56,30,-56,41,-51,52,-20,56,43)
+  for(let i=0;i<8;i++){
+   const u=i+((r.d||0)*1.5%1),y=-55+u*(6+u),w=30+Math.min(21,u*5)
+   for(let s of [-1,1]){
+    p('#27303b',s*2,y+5,s*w,y,s*w,y+4+u,s*2,y+9+u)
+    p('#475361',s*3,y+5,s*w,y,s*w,y+2,s*3,y+7)
+   }
+  }
+  g.restore()
+  p(ink,88,347,280,347,383,424,383,432,74,432)
+  p(t(1.24),103,351,278,351,367,420,91,420)
+  p(t(.68),101,357,270,357,352,420,87,420)
+  for(let i=0;i<6;i++)b(174,364+i*10,81+i*12,5,ink)
+  // Mirror stalks and polished exhaust headers.
+  p(ink,151,330,289,217,301,217,168,330)
+  p('#9daebb',157,329,291,219,294,219,160,329)
+  for(let i=0;i<4;i++){
+   const x=139+i*14,y=259+i*18
+   for(const [w,c] of [[26,ink],[21,'#576677'],[14,'#b2c3cd'],[6,'#fff8df']]){
+    g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x-46,y);g.quadraticCurveTo(x+22,y-12,x,y+65);g.stroke()
+   }
+  }
+  g.restore()
+ }
+ driverMirror(r,32,174,104,49,-1);driverMirror(r,632,174,104,49,1)
+ // Folded steel hood and twin banks of cooling louvers.
+ p(ink,197,355,276,234,297,226,471,226,492,234,571,355,539,432,229,432)
+ p(paint,203,355,279,236,297,229,471,229,489,236,565,355)
+ for(const s of [-1,1]){
+  g.save();g.translate(384,0);g.scale(s,1)
+  p(t(1.36),84,230,104,236,179,354,139,354)
+  p(yellow,78,230,81,230,132,352,124,352)
+  for(let i=0;i<5;i++){
+   const y=239+i*7,x=64+i*3
+   b(32,y,x-32,4,ink);b(32,y+4,x-32,1,t(1.49))
+  }
+  g.restore()
+ }
+ g.textAlign='center';g.textBaseline='alphabetic'
+ label('88',384,263,31,yellow,'bold italic')
+ p('#111620',212,432,252,297,271,275,497,275,516,297,556,432)
+ b(274,280,220,68,'#586673');b(276,282,216,64,'#050910')
+ for(let i=0;i<20;i++)b(285+i*10,287,8,5,rpm>i*400?(i>16?'#ff4827':yellow):'#29323b')
+ label(Math.round(r.speed||0),375,324,35,snow);label('MPH',375,339,12,yellow)
+ label(r.gear||'N',310,323,29,yellow);label('GEAR',310,339,11,steel)
+ label(rpm+' RPM',449,308,12,snow)
+ label(Math.round((r.boost||0)*boostLimit(v))+' PSI',449,323,12,yellow)
+ label(Math.round(r.nos||0)+'% NOS',449,338,12,'#63edff')
+ for(const x of [264,504]){d(x,312,6,ink);d(x,312,4,steel);b(x-3,311,7,2,ink)}
+ g.translate(384,419);g.save();g.scale(1,.47);g.rotate(turn)
+ g.drawImage(steeringWheel(v.rim),-159,-159,318,318)
+ g.restore();g.rotate(turn)
+ d(0,0,23,ink);d(0,0,19,yellow);label('88',0,7,21,ink,'bold italic')
+ g.restore()
+ if(r.failure==='engine')h2EngineFire(r)
+ if(v.radar)windshieldUnit(r,v.radar)
+}
+
 function cockpitPaint(r,v=vehicle(),hoodEffect){
+ if(v.id===mowerID)return mowerCockpit(r,v)
  if(v.id===bikeID)return h2Cockpit(r,v)
  const g=r.g,{box:b,grad,glow}=pens(g),paint=driverPaint(v)
  throughGlass(r,0,0,768,275,false)
@@ -5840,7 +5917,7 @@ function crewPage(){
   html=crewHeader('Crew leaderboard',btn('cBoard','Refresh')+btn('cBack','Back'))+
    '<div class="crewTable"><div class="crewLine"><b>Rank</b><b>Crew</b><b>Tier</b><b>Run time</b><b>Crew total</b></div>'+
    (cc.rows.some(x=>'nickname' in x)?'<p>Run Crew-5.0.2.sql in Supabase to enable crew records.</p>':
-    cc.rows.map(x=>'<div class="crewLine"><b>#'+x.place+'</b><span>'+mpEsc(x.title)+'</span><span>'+crewMark(x.total)+'</span><span>'+crewTime(x.elapsed)+'</span><strong>'+crewNum(x.total)+'</strong></div>').join('')||'<p>No ranked runs yet.</p>')+'</div><p>Best run per crew name. Tied scores share a rank.</p>'
+    cc.rows.map(x=>'<div class="crewLine"><b>#'+x.place+'</b><span>'+mpEsc(x.title)+creatorBadge(x.creator)+'</span><span>'+crewMark(x.total)+'</span><span>'+crewTime(x.elapsed)+'</span><strong>'+crewNum(x.total)+'</strong></div>').join('')||'<p>No ranked runs yet.</p>')+'</div><p>Best run per crew name. Tied scores share a rank.</p>'
  }else if(!room){
   html=crewHeader('NoHesi',btn('cBoard','Crew leaderboard','swimSelected')+btn('cBack','Drag racing'))+
   `<div class="crewGrid"><div class="panel"><small class="kicker">First person · 2–4 drivers</small><h2>Create a crew</h2>
@@ -6800,6 +6877,9 @@ function friendsOpen(directory=false){
  friendsCall('sync')
  $('social').querySelector('button').focus()
 }
+function creatorBadge(active){
+ return active===true?'<i class="creatorBadge">Game Creator</i>':''
+}
 function friendRow(p,room){
  const online=p.car!=null,car=online&&Number.isInteger(p.car)?cars[p.car]:null
  const key=act=>'pal-'+act+'-'+p.tag
@@ -6817,7 +6897,7 @@ function friendRow(p,room){
    controls+=b('ask','Remove')
   }
  }else controls=(p.state==='in'?b('accept','Accept friend','palYes'):'')+b('remove',p.state==='in'?'Decline':'Cancel')
- return '<div class="palRow '+(online?'palLive':'')+'"><div><small>'+status+'</small><strong>'+mpEsc(p.name)+'</strong><span>'+mpEsc(car?.name||p.tag)+'</span></div>'+controls+'</div>'
+ return '<div class="palRow '+(online?'palLive':'')+'"><div><small>'+status+creatorBadge(p.creator)+'</small><strong>'+mpEsc(p.name)+'</strong><span>'+mpEsc(car?.name||p.tag)+'</span></div>'+controls+'</div>'
 }
 function friendInbox(){
  const incoming=pals.rows.filter(p=>p.state==='in')
@@ -6842,7 +6922,7 @@ async function onlinePaint(message=''){
     p.state==='sent'?'<small>REQUEST SENT</small>':!valid?'<small>ONLINE</small>':
     p.state==='in'?btn('online-accept-'+p.key,'Accept request'):btn('online-add-'+p.key,'Add friend')
    const balance=Number.isSafeInteger(p.credits)?money(p.credits):'—'
-   return '<div class="onlineDriver"><i class="driverDot"></i><strong>'+mpEsc(p.name)+'</strong><span>'+mpEsc(car?.name||'In game')+'</span><b aria-label="Credits '+balance+'">'+balance+'</b>'+control+'</div>'
+   return '<div class="onlineDriver"><i class="driverDot"></i><strong>'+mpEsc(p.name)+creatorBadge(p.creator)+'</strong><span>'+mpEsc(car?.name||'In game')+'</span><b aria-label="Credits '+balance+'">'+balance+'</b>'+control+'</div>'
   }).join('')||'<p>No drivers are visible right now.</p>'
   if(list.markup!==markup){list.innerHTML=markup;list.markup=markup}
   total.textContent=rows.length+' ONLINE'
@@ -6866,6 +6946,7 @@ function friendsPaint(){
  const link=pals.rows.filter(p=>p.state==='friend'),online=link.filter(p=>p.car!=null)
  $('palCount').textContent=pals.enabled?online.length+' online / '+link.length+' friends':''
  $('palTag').textContent=pals.tag||'—'
+ $('palTag').previousElementSibling.innerHTML='YOUR FRIEND CODE '+creatorBadge(pals.creator)
  $('palMsg').textContent=pals.busy?'Connecting…':pals.msg
  $('palStatus').textContent=pals.visible?'Appear offline':'Go online'
  $('palHint').textContent=!pals.visible?'Your online entry is hidden.':room?'Invite an online friend to your lobby. Invites expire after two minutes.':'Players can see your name, car and credits in Online.'
@@ -6892,7 +6973,7 @@ function friendsPaint(){
 }
 function friendsUpdate(data){
  if(data.error){pals.msg=data.error;return}
- pals.tag=data.tag;pals.rows=data.rows
+ pals.tag=data.tag;pals.rows=data.rows;pals.creator=data.creator===true
  const {alerts}=friendInbox()
  const ids=new Set(alerts.map(p=>p.tag+(p.invite||'request')))
  const fresh=alerts.find(p=>!pals.news.has(p.tag+(p.invite||'request')))
@@ -7580,6 +7661,7 @@ function worldRow(x){
  driver.className='worldDriver';name.textContent=x.nickname;name.title=x.nickname;driver.append(name)
  if(x.points>=whiteGoal||x.mine&&save.swimBest>=whiteGoal)driver.insertAdjacentHTML('beforeend',eliteBadge());else if(worldRed(x))driver.insertAdjacentHTML('beforeend',redMark());else if(certified)driver.insertAdjacentHTML('beforeend',swimmerMark())
  if(x.crew!=null||x.mine&&save.crewBest!=null)driver.insertAdjacentHTML('beforeend',crewMark(x.crew??save.crewBest))
+ if(x.creator)driver.insertAdjacentHTML('beforeend',creatorBadge(x.creator))
  row.append(driver)
  for(const val of [cars[variant??x.car]?.name||'Unknown',x.combo+' cuts',x.mph+' MPH',boardDuration(x.duration_ms),runNumber(x.points)]){
   const cell=document.createElement('span');cell.textContent=val;cell.title=val;row.append(cell)
@@ -7610,6 +7692,7 @@ function worldPage(){
   if(mine){$('worldPlace').textContent='World #'+mine.place;$('worldScore').textContent=mine.points.toLocaleString()+' pts • '+boardDuration(mine.duration_ms)+' · '+board.total.toLocaleString()+' drivers'}
   if(mine&&save.swimBest>=whiteGoal)$('worldPlace').insertAdjacentHTML('beforeend',eliteBadge());else if(mine&&worldRed(mine))$('worldPlace').insertAdjacentHTML('beforeend',redMark());else if(mine&&worldCertified(mine))$('worldPlace').insertAdjacentHTML('beforeend',swimmerMark())
   if(mine?.crew!=null)$('worldPlace').insertAdjacentHTML('beforeend',crewMark(mine.crew))
+  if(mine?.creator)$('worldPlace').insertAdjacentHTML('beforeend',creatorBadge(mine.creator))
   if(!board.rows.length){blank('No ranked runs yet. Set the first score.');return}
   list.className='';list.replaceChildren(...board.rows.filter(x=>x.place<=100).map(worldRow))
  }).catch(e=>blank(e.message))
@@ -11010,6 +11093,22 @@ async function unlockSpecial(){
   return
  }
  if(!field.isConnected)return
+ if(normalized==='63640264849a87c90356129d99ea165e37aa5fabc1fea46906df1a7ca50db492'){
+  const status=$('entryStatus')
+  status.textContent='Checking online profile…'
+  try{
+   const claimed=await worldSerial(async()=>{
+    await worldSession(true)
+    return worldRPC('claim_creator',{secret:raw.trim()})
+   })
+   if(claimed!==true)throw Error()
+   pals.creator=true
+   status.textContent='Game Creator badge active on your online profile.'
+  }catch{
+   status.textContent='Could not activate the badge. Check your connection and server setup, then try again.'
+  }finally{field.disabled=false}
+  return
+ }
  if(normalized==='b5d5573a77699e2cb8b16cfc2878c06818036ccc2ad609347402cb6a8f90db5d'){
   field.disabled=false;storyAccess=true
   const button=$('storyBtn')
