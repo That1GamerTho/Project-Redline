@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Redline • 7.0</title>
+<title>Project Redline • 7.0.1</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff5136;--muted:#9aaabe;--line:#364157;--gold:#ffc25b}
 body{margin:0;overflow:hidden;background:#050812;color:#eef5ff;font: bold 18px Arial,sans-serif;user-select:none}
@@ -1061,7 +1061,7 @@ header #newsButton{font-size:14px;padding:9px}
   <div class="loadLine"></div><b>Loading garage</b>
  </div>
  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsTitle">
-  <div class="row"><h1 id="newsTitle">Redline Updates</h1><span class="release">Version 7.0 • Story Mode out now</span><button id="closeNews" aria-label="Close updates">×</button></div>
+  <div class="row"><h1 id="newsTitle">Redline Updates</h1><span class="release">Version 7.0.1 • Story Mode out now • Online reconnect fix</span><button id="closeNews" aria-label="Close updates">×</button></div>
   <div id="premiere"><canvas id="launchArt" width="1080" height="330" role="img" aria-label="Last Exit. Dad’s red Hellcat on Atlas Bridge at 2:13 AM."></canvas></div>
   <div class="row pitch"><div><h2>Win back Dad’s Hellcat.</h2>
    <p>Vale took the keys. June thinks he cheated. Search Port Meridian for proof<br>and earn a rematch on Atlas Bridge.</p></div>
@@ -6981,7 +6981,7 @@ async function worldPost(path,body,token){
   const res=await fetch(worldURL+path,{method:'POST',headers,body:JSON.stringify(body),signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'})
   if(!res.ok){
    const data=await res.json().catch(()=>null)
-   const code=String(data?.code||data?.error_code||'')
+   const code=String(data?.error_code||data?.code||'')
    const tag='HTTP '+res.status+(/^[a-z0-9_]{3,40}$/i.test(code)?' / '+code:'')
    const auth=path.startsWith('/auth')
    if(path.includes('/redline_online')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Online features need the 6.14 server update.')
@@ -6991,38 +6991,58 @@ async function worldPost(path,body,token){
    if(path.endsWith('/redline_swap')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run Multiplayer-Car-Switch.sql in Supabase SQL Editor.')
    if(path.endsWith('/redline_mp')&&(code==='PGRST202'||res.status===404||code==='42501'))throw Error('Run multiplayer.sql in Supabase SQL Editor. ('+tag+')')
    const hint=res.status===429?'Too many attempts. Try again later.':
+    auth&&path.includes('refresh_token')?'Could not renew your online session. Your local save is safe.':
     auth?'Sign-in failed. Check anonymous access.':
     code==='PGRST202'?'Leaderboard function missing or outdated. Run leaderboard.sql in your Supabase project.':
     code==='42501'?'Database permission denied. Restore the grants in leaderboard.sql.':
     res.status===404?'Check the project URL, Data API and leaderboard.sql installation.':
     res.status===403?'Access denied. Check the Data API and function permissions.':
-    res.status===401?(token?'Session expired. Rejoin the board.':'Check the project URL and publishable key.'):
+    res.status===401?(token?'Online sign-in was rejected. Try Refresh.':'Check the project URL and publishable key.'):
     res.status===400&&path.endsWith('_finish')?'Run rejected or expired.':
     res.status>=500?'Check project status and database logs. Retry shortly.':
     'Check the Supabase Data API and database setup.'
-   throw Error(hint+' ('+tag+')')
+   throw Object.assign(Error(hint+' ('+tag+')'),{status:res.status,code,auth})
   }
   return res.status===204?null:res.json()
- }catch(e){throw Error(e.name==='AbortError'||e instanceof TypeError?'Connection unavailable. Local play still works.':e.message)}
+ }catch(e){
+  if(e.name==='AbortError'||e instanceof TypeError)throw Error('Connection unavailable. Local play still works.')
+  throw e
+ }
  finally{clearTimeout(timer)}
 }
-async function worldSession(join=false){
- const old=worldRead(':session')
- if(old?.expires>Date.now()+60000)return old.access
- if(!old?.refresh&&!join)throw Error('Rejoin to submit scores.')
- let data
- try{
-  data=old?.refresh?await worldPost('/auth/v1/token?grant_type=refresh_token',{refresh_token:old.refresh}):await worldPost('/auth/v1/signup',{data:{}})
- }catch(e){
-  if(!join||!old?.refresh||!e.message.includes('Sign-in failed'))throw e
-  data=await worldPost('/auth/v1/signup',{data:{}})
+// Friends, presence and racing can all notice an expiry on the same frame.
+// Share a renewal and re-read storage inside the lock in case another tab won.
+let sessionRenewal=null
+async function worldSession(join=false,rejected=null){
+ const usable=s=>s?.access&&s.access!==rejected&&s.expires>Date.now()+60000
+ const current=worldRead(':session')
+ if(usable(current))return current.access
+ if(sessionRenewal)return sessionRenewal
+ const renew=async()=>{
+  const old=worldRead(':session')
+  if(usable(old))return old.access
+  if(!old?.refresh&&(old||!join))throw Error('Online session unavailable. Open Friends and try Refresh.')
+  const data=old?.refresh
+   ?await worldPost('/auth/v1/token?grant_type=refresh_token',{refresh_token:old.refresh})
+   :await worldPost('/auth/v1/signup',{data:{}})
+  if(!data?.access_token||!data.refresh_token)throw Error('Could not renew online sign-in. Try Refresh.')
+  const next={access:data.access_token,refresh:data.refresh_token,expires:Date.now()+(Number(data.expires_in)||3600)*1000}
+  localStorage.setItem(worldStore+':session',JSON.stringify(next))
+  return next.access
  }
- if(!data.access_token||!data.refresh_token)throw Error('Enable anonymous sign-ins.')
- localStorage.setItem(worldStore+':session',JSON.stringify({access:data.access_token,refresh:data.refresh_token,expires:Date.now()+data.expires_in*1000}))
- return data.access_token
+ sessionRenewal=navigator.locks?.request?navigator.locks.request(worldStore+':renew',renew):renew()
+ try{return await sessionRenewal}finally{sessionRenewal=null}
 }
 async function worldRPC(name,body={},auth=true){
- return worldPost('/rest/v1/rpc/redline_'+name,body,auth?await worldSession():null)
+ const path='/rest/v1/rpc/redline_'+name
+ if(!auth)return worldPost(path,body,null)
+ const access=await worldSession()
+ try{return await worldPost(path,body,access)}
+ catch(e){
+  // Only retry a rejected login, never a timeout or an ambiguous write.
+  if(e.status!==401||e.code==='42501')throw e
+  return worldPost(path,body,await worldSession(false,access))
+ }
 }
 // Multiplayer • room snapshots are authoritative. Broadcasts only animate opponents.
 const pals={enabled:true,visible:worldRead(':hide')!==true,tag:'',rows:[],busy:false,open:false,news:new Set(),msg:'',confirm:'',timer:0}
@@ -7097,11 +7117,12 @@ function friendInbox(){
  $('friendsBtn').classList.toggle('palAlert',count>0)
  return {incoming,invites,alerts,count}
 }
-async function onlinePaint(message=''){
+async function onlinePaint(message='',signInError=null){
  const list=$('onlineList'),status=$('onlineStatus'),total=$('onlineTotal'),refresh=$('palSync')
  if(refresh.disabled){list.pending=message||list.pending||true;return}
  refresh.disabled=true
  try{
+  if(signInError)throw signInError
   const rows=await worldRPC('online')
   if(!Array.isArray(rows))throw Error('Online list unavailable. Try Refresh.')
   const markup=rows.map(p=>{
@@ -7189,6 +7210,7 @@ function friendPoll(){
 }
 async function friendsCall(op,tag,key){
  if(pals.busy)return
+ let signInError=null
  pals.busy=true;pals.syncing=op==='sync';clearTimeout(pals.timer)
  const visibility=op==='toggle'?!pals.visible:pals.visible
  if(op!=='sync')pals.msg=''
@@ -7211,10 +7233,11 @@ async function friendsCall(op,tag,key){
   friendsUpdate(data)
   if(data.dest)await friendJoin(data.dest)
  }catch(e){
+  if(e.auth||e.status===401)signInError=e
   pals.msg=e.message||'Friends unavailable. Check your connection.'
   if(op==='sync'){pals.rows=pals.rows.map(p=>({...p,car:null,invite:null}));friendInbox()}
   }finally{
-  if(pals.directory&&!document.hidden)onlinePaint(key?pals.msg:'')
+  if(pals.directory&&!document.hidden)onlinePaint(key?pals.msg:'',signInError)
   pals.busy=false;pals.syncing=false
   const next=pals.next;pals.next=null
   friendsPaint();friendPoll()
